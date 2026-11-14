@@ -1,5 +1,9 @@
 data/
-outputs/
+outputs/*
+!outputs/a2/
+outputs/a2/models/
+outputs/a2/logs/
+outputs/a2/runs/
 __pycache__/
 *.pyc
 .ipynb_checkpoints/

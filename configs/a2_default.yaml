@@ -1,0 +1,72 @@
+# SemEval-2027 Task 1 (RETECO) Sub-track 1a - Assignment 2 Configuration
+# Seed pinning across all frameworks
+seed: 42
+
+# Target Domains
+domains:
+  - quant
+  - law
+  - workplace
+
+# Directory paths
+paths:
+  data_root: "data/raw/track1_tempo"
+  cache_dir: "outputs/embeddings_cache"
+  output_root: "outputs/a2"
+  run_dir: "outputs/a2/runs"
+  table_dir: "outputs/a2/tables"
+  figure_dir: "outputs/a2/figures"
+  log_dir: "outputs/a2/logs"
+  model_dir: "outputs/a2/models"
+
+# First-stage Retrieval Configurations
+retrieval:
+  bm25:
+    k1: 0.9
+    b: 0.4
+    top_k: 100
+  dense:
+    model_name: "BAAI/bge-small-en-v1.5"
+    batch_size: 32
+    max_seq_len: 256
+    top_k: 100
+    query_instruction: "Represent this sentence for searching relevant passages: "
+  candidate_pool:
+    dense_k: 60
+    bm25_k: 60
+    max_candidates: 100
+
+# Feature Extraction Settings
+features:
+  use_dense_features: true
+  use_lexical_features: true
+  use_temporal_features: true
+  use_length_features: true
+  temporal_half_life_years: 5.0
+
+# Supervised LambdaMART Reranker Settings
+reranker:
+  model_type: "lightgbm_lambdarank"
+  n_estimators: 150
+  learning_rate: 0.05
+  num_leaves: 15
+  max_depth: 4
+  min_child_samples: 5
+  subsample: 0.85
+  colsample_bytree: 0.85
+  n_folds: 4  # GroupKFold by query_id on TRAIN queries
+
+# Temporal Proximity Decay Rescoring
+temporal_postprocess:
+  enabled: true
+  alpha_temporal: 0.15
+  penalty_per_year_gap: 0.05
+
+# Evaluation Settings
+evaluation:
+  official_metric: "ndcg_cut_10"
+  secondary_metrics:
+    - "map_cut_10"
+    - "recall_10"
+    - "recip_rank"
+  top_k_run: 100
