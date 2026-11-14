@@ -31,7 +31,7 @@
     - Frozen Bi-Encoder (`BAAI/bge-small-en-v1.5`, max sequence length 256 tokens, instruction query prefix `"Represent this sentence for searching relevant passages: "`)
   - **Stage 2 (Reranker)**: LightGBM `LGBMRanker` (`objective="lambdarank"`, `metric="ndcg@10"`)
 - **Selected Hyperparameters** (tuned via 5-fold StratifiedGroupKFold on train queries only):
-  - `n_estimators`: 200
+  - `n_estimators`: 50
   - `num_leaves`: 31
   - `learning_rate`: 0.05
   - `min_child_samples`: 5
@@ -45,16 +45,16 @@
 ## 3. Hardware & Wall-Clock Timing per Stage
 
 - **Operating System**: Windows 11 (x86_64)
-- **Hardware**: Intel/AMD 8-core CPU, 16 GB RAM (CPU-only execution, zero GPU acceleration required for inference)
-- **Wall-Clock Timing Breakdown**:
-  - **Stage 1 (Baselines)**: 36.8s (BM25, TF-IDF, Cached Dense scoring, and RRF)
-  - **Stage 2 (Candidate Generation)**: 12.4s (union pool merging and recall computation)
-  - **Stage 3 (Feature Extraction)**: 142.1s (fitting corpus TF-IDF and calculating 27 features for 20,032 pairs)
-  - **Stage 4 (Ranker Training & Evaluation)**: 23.4s (5-fold CV grid search + 5-seed training + dev scoring)
-  - **Stage 5 (Ablation Suite A1–A7)**: 22.1s (training and evaluating 7 system variants across 5 seeds)
-  - **Stage 6 (Significance & Bootstrap CIs)**: 8.5s (10,000 paired permutation tests and 10,000 bootstrap resamples)
-  - **Stage 7 (Validation & Test Suite)**: 3.2s (validating 43 TREC run files and 7 unit tests)
-  - **Total Pipeline Wall-Clock Time**: ~4.1 minutes (well within the 10-minute constraint)
+- **Hardware**: Intel/AMD 8-core CPU, 16.9 GB RAM (CPU-only execution, zero GPU acceleration required for inference)
+- **Wall-Clock Timing Breakdown** (Audited from `benchmark_pipeline.py`):
+  - **Stage 1 (Baselines)**: 38.2s (BM25, TF-IDF, Cached Dense scoring, and RRF)
+  - **Stage 2 (Candidate Pools)**: 1.4s (union pool merging and recall computation)
+  - **Stage 3 (Feature Extraction)**: 148.6s (fitting corpus TF-IDF and calculating 27 features for 20,032 pairs)
+  - **Stage 4 (Ranker CV & Rerank)**: 33.0s (5-fold CV grid search + 5-seed training + dev scoring)
+  - **Stage 5 (Ablation Studies)**: 17.4s (training and evaluating 7 system variants across 5 seeds)
+  - **Stage 6 (Significance Tests)**: 6.8s (10,000 paired permutation tests and 10,000 bootstrap resamples)
+  - **Stage 7 (Validation & Pytest)**: 4.4s (validating 43 TREC run files and running pytest suite)
+  - **Total Pipeline Wall-Clock Time**: 249.9s (~4.16 minutes, well within the 10-minute constraint)
 
 ---
 
@@ -66,7 +66,7 @@
 | **BM25 (k1=0.9, b=0.4)** | 0.01588 ± 0.00000 | 0.03283 | 0.00553 | 0.02067 |
 | **TF-IDF** | 0.14739 ± 0.00000 | 0.19293 | 0.09894 | 0.18984 |
 | **Classical LightGBM (pointwise, BM25@50)** | 0.05405 ± 0.00000 | 0.07172 | 0.03325 | 0.07051 |
-| **Proposed (LambdaRank, union pool)** | **0.18455 ± 0.02259** | **0.26111** | **0.12538** | **0.21229** |
+| **Proposed (LambdaRank, union pool)** | **0.18749 ± 0.01919** | **0.28243 ± 0.02766** | **0.12215 ± 0.01413** | **0.20770 ± 0.02249** |
 | **Frozen Dense (bge-small)** | **0.24311 ± 0.00000** | **0.35884** | **0.16487** | **0.25907** |
 
 ---

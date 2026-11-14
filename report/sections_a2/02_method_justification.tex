@@ -8,6 +8,7 @@ Every architectural design decision in our proposed system is grounded in empiri
 \small
 \caption{\textbf{Empirical Grounding and Method Justification Matrix.} Each design choice directly addresses an audited empirical observation from Assignment 1 and aligns with findings in recent reasoning-oriented retrieval literature.}
 \label{tab:justification}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{p{4.2cm}p{5.0cm}p{6.0cm}}
 \toprule
 \textbf{Evidence from Assignment 1} & \textbf{Design Decision} & \textbf{Expected Effect and Justification} \\
@@ -16,23 +17,24 @@ Every architectural design decision in our proposed system is grounded in empiri
 Adopt frozen \texttt{bge-small-en-v1.5} bi-encoder as the primary candidate generator and include dense score/rank features. &
 Overcomes vocabulary mismatch in Stack Exchange queries where semantic concepts lack lexical overlap~\cite{bge_models,bright}. \\
 \midrule
-\textbf{Observation 2}: Audited Jaccard overlap between query and gold documents is low (median 0.040--0.052), yet BM25 suffers zero-recall queries in \texttt{quant} (0.0\%). &
+\textbf{Observation 2}: Audited Jaccard overlap between query and gold documents is low (median 0.109--0.132 for word tokens, 0.040--0.052 for alphanumeric), yet BM25 suffers zero-recall queries in \texttt{quant} (0.0\%). &
 Form a merged Candidate Union pool $\mathcal{C}(Q) = \mathcal{L}_{\text{BM25}} \cup \mathcal{L}_{\text{Dense}}$ rather than relying solely on BM25. &
-Elevates the gold document recall ceiling from 18.2\% (BM25@50) to 67.4\% (Union), preventing the reranker from being starved of relevant candidates~\cite{recor,tempo}. \\
+Elevates the gold document recall ceiling from 11.7\% (BM25@50 dev) to 67.4\% (Union dev), preventing the reranker from being starved of relevant candidates~\cite{recor,tempo}. \\
 \midrule
-\textbf{Observation 3}: Feature importance shows temporal features (\texttt{year\_overlap}, \texttt{has\_year}) among top predictors; error analysis reveals temporal mismatches. &
+\textbf{Observation 3}: Error analysis in Assignment 1 reveals temporal mismatches where retrieved documents refer to obsolete eras or conflicting dates. &
 Expand temporal feature set to 11 explicit features: $\min$ year distance, query coverage, doc span, and explicit range containment. &
 Directly penalizes chronologically conflicting documents (e.g., retrieving a 2012 tax law article for a 2021 legislative query)~\cite{timeqa,tempo}. \\
 \midrule
-\textbf{Observation 4}: Document lengths are strongly right-skewed (median 110--138 tokens, max 3,000+); dense encoder truncates at 256 tokens. &
+\textbf{Observation 4}: Document lengths are strongly right-skewed (median 145--151 tokens, max 3,000+); dense encoder truncates at 256 tokens. &
 Extract document-level length, log-length, length ratios, and full-text temporal statistics across untruncated text. &
 Supplies global document context and compensates for truncation loss in the bi-encoder without exceeding CPU compute limits. \\
 \midrule
-\textbf{Observation 5}: Classical pointwise GBDT reranker achieves only 0.0541 nDCG@10 due to treating all document pairs uniformly. &
-Transition to pairwise LambdaRank~\cite{lightgbm} optimizing nDCG@10 with query group structures and negative downsampling. &
-Focuses gradient updates on top-rank swaps via $|\Delta\text{nDCG}|$, aligning the training objective with the competition evaluation metric~\cite{rankr1}. \\
+\textbf{Observation 5}: Classical pointwise GBDT reranker achieved only 0.0541 nDCG@10, primarily crippled by being restricted to BM25 top-50 candidates (ceiling 11.7\% recall). &
+Expand candidate pool to BM25+Dense union and optimize listwise/pairwise ranking with LightGBM LambdaRank~\cite{lightgbm}. &
+Eliminates candidate starvation while directly optimizing top-rank document order via $|\Delta\text{nDCG}|$ gradient weighting~\cite{rankr1}. \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table*}
 
 \subsection{Alignment with Related Work}

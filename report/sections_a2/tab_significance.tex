@@ -3,20 +3,22 @@
 \small
 \caption{\textbf{Statistical Significance and Bootstrap Reliability Analysis.} Paired two-sided permutation tests (10,000 permutations) and non-parametric bootstrap 95\% confidence intervals (10,000 resamples). Multiplicity control via Holm--Bonferroni step-down across the family of 10 hypothesis tests.}
 \label{tab:significance}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{lcccccc}
 \toprule
 \textbf{Comparison (System A vs. B)} & \textbf{Mean Diff.} & \textbf{95\% Bootstrap CI} & \textbf{$p_{\text{raw}}$} & \textbf{$p_{\text{Holm}}$} & \textbf{Wins / Ties / Losses} & \textbf{Signif. ($\alpha=0.05$)} \\
 \midrule
-Proposed vs Frozen dense & -0.05882 & [-0.1333, +0.0119] & 0.1326 & 0.6629 & 8 / 13 / 11 & No \\
-Proposed vs Classical LightGBM & +0.13327 & [+0.0556, +0.2200] & 0.0024 & 0.0168 & 13 / 15 / 4 & \textbf{Yes} \\
+Proposed vs Frozen dense & -0.05620 & [-0.1197, +0.0046] & 0.0955 & 0.5411 & 8 / 14 / 10 & No \\
+Proposed vs Classical LightGBM & +0.13589 & [+0.0651, +0.2129] & 0.0006 & 0.0042 & 16 / 13 / 3 & \textbf{Yes} \\
 Frozen dense vs BM25 & +0.23146 & [+0.1433, +0.3254] & 0.0001 & 0.0010 & 18 / 14 / 0 & \textbf{Yes} \\
-Proposed vs BM25 & +0.17264 & [+0.0917, +0.2615] & 0.0002 & 0.0018 & 15 / 16 / 1 & \textbf{Yes} \\
-Full Proposed vs A1 No Temporal & +0.00321 & [-0.0150, +0.0223] & 0.7460 & 1.0000 & 9 / 15 / 8 & No \\
-Full Proposed vs A2 No Dense & +0.05089 & [-0.0119, +0.1233] & 0.1557 & 0.6629 & 9 / 15 / 8 & No \\
-Full Proposed vs A3 No Lexical & +0.00331 & [-0.0307, +0.0364] & 0.8519 & 1.0000 & 9 / 14 / 9 & No \\
-Full Proposed vs A4 Pointwise Logloss & +0.02203 & [+0.0026, +0.0453] & 0.0509 & 0.3054 & 11 / 17 / 4 & No \\
-Full Proposed vs A5a Pool: BM25@50 Only & +0.13398 & [+0.0579, +0.2175] & 0.0008 & 0.0064 & 14 / 15 / 3 & \textbf{Yes} \\
-Full Proposed vs A5b Pool: Dense@100 Only & -0.00245 & [-0.0252, +0.0173] & 0.8399 & 1.0000 & 6 / 17 / 9 & No \\
+Proposed vs BM25 & +0.17526 & [+0.1012, +0.2570] & 0.0001 & 0.0010 & 18 / 14 / 0 & \textbf{Yes} \\
+Full Proposed vs A1 No Temporal & +0.00404 & [-0.0144, +0.0243] & 0.7056 & 1.0000 & 12 / 14 / 6 & No \\
+Full Proposed vs A2 No Dense & +0.05672 & [-0.0029, +0.1225] & 0.0902 & 0.5411 & 12 / 13 / 7 & No \\
+Full Proposed vs A3 No Lexical & -0.01695 & [-0.0531, +0.0163] & 0.3622 & 1.0000 & 9 / 12 / 11 & No \\
+Full Proposed vs A4 Pointwise Logloss & +0.01204 & [-0.0119, +0.0386] & 0.3738 & 1.0000 & 11 / 13 / 8 & No \\
+Full Proposed vs A5a Pool: BM25@50 Only & +0.13772 & [+0.0696, +0.2120] & 0.0001 & 0.0010 & 16 / 13 / 3 & \textbf{Yes} \\
+Full Proposed vs A5b Pool: Dense@100 Only & -0.00080 & [-0.0191, +0.0166] & 0.9315 & 1.0000 & 9 / 16 / 7 & No \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table*}

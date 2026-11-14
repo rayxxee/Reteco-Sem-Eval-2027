@@ -1,0 +1,12 @@
+feature,train_nonzero_pct,dev_nonzero_pct
+year_overlap,3.55,3.27
+year_overlap_frac,3.55,3.27
+has_year_query,28.45,21.54
+has_year_doc,48.77,49.5
+min_year_distance,96.45,96.73
+mean_year_distance,99.96,99.79
+query_year_coverage,3.55,3.27
+doc_year_count,48.77,49.5
+doc_year_span,34.66,34.54
+has_year_range_query,0.0,0.0
+range_covered,0.0,0.0

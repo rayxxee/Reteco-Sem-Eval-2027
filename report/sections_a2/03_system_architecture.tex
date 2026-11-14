@@ -14,8 +14,8 @@ The end-to-end architecture of our proposed retrieval-and-reranking system is de
 A core design principle of our system is minimizing the number of trainable parameters to avoid catastrophic overfitting on small benchmark splits:
 \begin{itemize}
     \item \textbf{Frozen Components (Snowflake Badge $\mathbf{\snow}$)}: The bi-encoder retriever (\texttt{BAAI/bge-small-en-v1.5}) remains completely frozen. Pretrained on extensive semantic text corpora, it provides robust 384-dimensional dense embeddings without requiring fine-tuning on the 73 training queries. Corpus embeddings are precomputed and cached as `.npy` matrices.
-    \item \textbf{Deterministic Rule-Based Components}: BM25 index scoring ($k_1=0.9, b=0.4$), TF-IDF vectorization (fitted strictly on the corpus without label access), Reciprocal Rank Fusion ($k=60$), alphanumeric tokenization, and regex-based year extraction operate deterministically without parameters.
-    \item \textbf{Trained Components (Star Badge $\mathbf{\star}$)}: The single trained component is the LightGBM LambdaRank tree ensemble (200 trees, 31 leaves, learning rate 0.05). It is trained exclusively on the 73 training queries using 5-fold cross-validation.
+    \item \textbf{Deterministic Rule-Based Components}: BM25 scoring ($k_1=0.9, b=0.4$), TF-IDF vectorization (fitted strictly on corpus text), Reciprocal Rank Fusion ($k=60$), tokenization, and regex-based year extraction operate deterministically without parameters.
+    \item \textbf{Trained Components (Star Badge $\mathbf{\star}$)}: The single trained component is the LightGBM LambdaRank tree ensemble (50 trees, 31 leaves, learning rate 0.05, chosen via 5-fold cross-validation). It is trained exclusively on the 73 training queries across 5 seeds (42--46).
 \end{itemize}
 
 \subsection{The 27-Dimensional Feature Space}
@@ -25,7 +25,7 @@ For every candidate document in the union pool, we extract 27 features categoriz
     \item \textbf{Dense Semantic Group (4 features)}: Dense bi-encoder cosine similarity, query-normalized dense similarity ($\tilde{s}_{\text{Dense}}$), dense candidate rank, and a binary indicator \texttt{in\_dense}.
     \item \textbf{Positional \& Fusion Group (3 features)}: BM25 candidate rank, binary indicator \texttt{in\_bm25}, and reciprocal rank fusion score $\text{RRF} = 1/(60 + \text{rank}_{\text{BM25}}) + 1/(60 + \text{rank}_{\text{Dense}})$.
     \item \textbf{Document Length Group (2 features)}: $\log(\text{len\_doc})$ and length ratio $\text{len\_query} / \text{len\_doc}$.
-    \item \textbf{Advanced Temporal Reasoning Group (11 features)}:
+    \item \textbf{Advanced Temporal Reasoning Group (11 features)}: Includes \texttt{has\_year\_query}, \texttt{has\_year\_doc}, \texttt{year\_overlap}, \texttt{year\_overlap\_frac}, \texttt{min\_year\_distance}, \texttt{mean\_year\_distance}, \texttt{query\_year\_coverage}, \texttt{doc\_year\_count}, \texttt{doc\_year\_span}, \texttt{has\_year\_range\_query}, and \texttt{range\_covered}. Detailed definitions:
     \begin{itemize}
         \item \texttt{has\_year\_query}, \texttt{has\_year\_doc}: Binary indicators for whether four-digit years $Y \in [1000, 2099]$ are detected.
         \item \texttt{year\_overlap}: Count of overlapping years between query and document.

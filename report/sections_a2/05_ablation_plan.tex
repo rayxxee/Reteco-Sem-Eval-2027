@@ -8,6 +8,7 @@ To evaluate the marginal contribution of each architectural component, we conduc
 \small
 \caption{\textbf{Systematic Ablation Experiment Design.} Each ablation isolates a specific feature group, training objective, or candidate retrieval mechanism to verify empirical hypotheses.}
 \label{tab:ablation_plan}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{lp{4.2cm}p{5.0cm}p{4.2cm}}
 \toprule
 \textbf{Ablation} & \textbf{Experimental Modification} & \textbf{Driving Hypothesis} & \textbf{Interpretation / Metric Effect} \\
@@ -28,7 +29,8 @@ To evaluate the marginal contribution of each architectural component, we conduc
 \midrule
 \textbf{A7: Query Prefix} & Remove the BGE instruction prefix \texttt{"Represent this sentence..."} from query encoding. & The instruction prefix aligns query representations for asymmetric passage retrieval. & Measures the zero-shot empirical gain provided by model prompt tuning. \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table*}
 
 \subsection{Empirical Ablation Outcomes}

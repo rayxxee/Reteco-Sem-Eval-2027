@@ -17,7 +17,7 @@ seeds:
   - 46
 
 hyperparameters:
-  n_estimators: 200
+  n_estimators: 50
   num_leaves: 31
   learning_rate: 0.05
   min_child_samples: 5

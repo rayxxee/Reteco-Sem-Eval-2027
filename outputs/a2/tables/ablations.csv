@@ -1,10 +1,10 @@
 Ablation,Hypothesis,macro_ndcg10_mean,macro_ndcg10_std,delta_vs_full,quant_ndcg10,law_ndcg10,workplace_ndcg10
-Full Proposed,Reference full system,0.18455,0.02259,+0.00000,0.04162,0.19212,0.31990
-A1 No Temporal,Temporal features help most on date-sensitive queries,0.18187,0.01948,-0.00267,0.05635,0.20353,0.28574
-A2 No Dense,Dense signal is the largest contributor,0.13460,0.02216,-0.04994,0.02201,0.14356,0.23824
-A3 No Lexical,Lexical features add little beyond dense,0.18131,0.01065,-0.00324,0.04072,0.20486,0.29834
-A4 Pointwise Logloss,Listwise optimization of nDCG helps,0.16314,0.02322,-0.02141,0.04026,0.18072,0.26845
-A5a Pool: BM25@50 Only,BM25 pool has lower gold recall ceiling,0.05337,0.00477,-0.13118,0.00000,0.04453,0.11558
-A5b Pool: Dense@100 Only,Dense-only pool baseline,0.18683,0.01015,+0.00228,0.03857,0.21606,0.30586
+Full Proposed,Reference full system,0.18749,0.01919,+0.00000,0.05480,0.20995,0.29772
+A1 No Temporal,Temporal features help most on date-sensitive queries,0.18358,0.01378,-0.00391,0.05480,0.21154,0.28438
+A2 No Dense,Dense signal is the largest contributor,0.13178,0.01713,-0.05571,0.03146,0.12716,0.23672
+A3 No Lexical,Lexical features add little beyond dense,0.20360,0.01654,+0.01611,0.04408,0.26259,0.30414
+A4 Pointwise Logloss,Listwise optimization of nDCG helps,0.17543,0.01162,-0.01206,0.04209,0.18238,0.30183
+A5a Pool: BM25@50 Only,BM25 pool has lower gold recall ceiling,0.05228,0.00603,-0.13521,0.00000,0.04943,0.10741
+A5b Pool: Dense@100 Only,Dense-only pool baseline,0.18808,0.00668,+0.00059,0.04885,0.20938,0.30602
 A6 SeqLen 512 (Colab),Long documents lose temporal context when truncated to 256.,[Colab T4 Required],N/A,N/A,N/A,N/A,N/A
 A7 Without Query Prefix (Dense),Prefix helps asymmetric retrieval.,0.22958,0.00000,-0.01353,0.05000,0.39216,0.24659

@@ -24,6 +24,7 @@ def generate_main_results_tex():
         r"\small",
         r"\caption{\textbf{Main Evaluation Results on Dev Split across Three Domains.} Macro and per-domain nDCG@10 alongside secondary evaluation measures (Recall@10, MAP@10, MRR). Proposed system and Random baseline report mean $\pm$ standard deviation across 5 random seeds (42--46). Best results in each column are highlighted in \textbf{bold}.}",
         r"\label{tab:main_results}",
+        r"\resizebox{\textwidth}{!}{%",
         r"\begin{tabular}{lcccccccc}",
         r"\toprule",
         r"\textbf{System} & \textbf{quant} & \textbf{law} & \textbf{workplace} & \textbf{Macro nDCG@10} & \textbf{Recall@10} & \textbf{MAP@10} & \textbf{MRR} \\",
@@ -59,7 +60,8 @@ def generate_main_results_tex():
 
     lines.extend([
         r"\bottomrule",
-        r"\end{tabular}",
+        r"\end{tabular}%",
+        r"}",
         r"\end{table*}",
     ])
 
@@ -79,22 +81,23 @@ def generate_candidate_recall_tex():
         r"\small",
         r"\caption{\textbf{Candidate Pool Generation and Gold Document Recall Ceilings.} Mean pool size per query and gold document recall for BM25 top-50, Dense top-100, and the merged Union pool across train and dev splits. The union recall constitutes the theoretical upper bound for any downstream reranker.}",
         r"\label{tab:candidate_recall}",
+        r"\resizebox{\columnwidth}{!}{%",
         r"\begin{tabular}{llccccc}",
         r"\toprule",
-        r"\textbf{Split} & \textbf{Domain} & \textbf{Queries} & \textbf{Pool Size} & \textbf{BM25@50 Rec.} & \textbf{Dense@100 Rec.} & \textbf{Union Rec. (Bound)} \\",
+        r"\textbf{Split} & \textbf{Domain} & \textbf{Queries} & \textbf{Pool Size} & \textbf{BM25@50 Rec.} & \textbf{Dense@100 Rec.} & \textbf{Union Rec.} \\",
         r"\midrule",
     ]
 
     for _, r in df.iterrows():
         split = str(r["split"]).capitalize()
-        domain = str(r["domain"]).capitalize()
+        domain = str(r["domain"])
         n_q = int(r["num_queries"])
         psize = f"{float(r['pool_size_mean']):.1f}"
-        bm25_rec = f"{float(r['bm25_top50_recall'])*100:.2f}\\%"
-        dense_rec = f"{float(r['dense_top100_recall'])*100:.2f}\\%"
-        union_rec = f"{float(r['union_pool_recall'])*100:.2f}\\%"
+        bm25_rec = f"{float(r['bm25_top50_recall']) * 100:.1f}\\%"
+        dense_rec = f"{float(r['dense_top100_recall']) * 100:.1f}\\%"
+        union_rec = f"{float(r['union_pool_recall']) * 100:.1f}\\%"
 
-        if domain == "Macro":
+        if domain.upper() == "MACRO":
             lines.append(r"\midrule")
             lines.append(f"\\textbf{{{split}}} & \\textbf{{{domain}}} & \\textbf{{{n_q}}} & \\textbf{{{psize}}} & \\textbf{{{bm25_rec}}} & \\textbf{{{dense_rec}}} & \\textbf{{{union_rec}}} \\\\")
         else:
@@ -102,7 +105,8 @@ def generate_candidate_recall_tex():
 
     lines.extend([
         r"\bottomrule",
-        r"\end{tabular}",
+        r"\end{tabular}%",
+        r"}",
         r"\end{table}",
     ])
 
@@ -122,6 +126,7 @@ def generate_ablations_tex():
         r"\small",
         r"\caption{\textbf{Ablation Study of the Proposed System.} Impact of component removals and design modifications on Dev Macro nDCG@10 (mean $\pm$ std across 5 seeds) and per-domain performance. Deltas within 1 standard deviation are statistically indistinguishable from zero.}",
         r"\label{tab:ablations}",
+        r"\resizebox{\textwidth}{!}{%",
         r"\begin{tabular}{lcccccc}",
         r"\toprule",
         r"\textbf{Configuration} & \textbf{Macro nDCG@10} & \textbf{$\Delta$ vs. Full} & \textbf{quant} & \textbf{law} & \textbf{workplace} & \textbf{Hypothesis Confirmed?} \\",
@@ -145,15 +150,15 @@ def generate_ablations_tex():
         elif "A2" in abl:
             confirmed = "Yes (Catastrophic)"
         elif "A3" in abl:
-            confirmed = "Yes (Little impact)"
+            confirmed = "Yes (Lexical unhelpful)"
         elif "A4" in abl:
-            confirmed = "Yes (Listwise helps)"
+            confirmed = "No (Within 1 SD)"
         elif "A5a" in abl:
             confirmed = "Yes (Severe ceiling drop)"
         elif "A5b" in abl:
             confirmed = "No (Within 1 SD)"
         elif "A6" in abl:
-            confirmed = "Requires Colab T4"
+            confirmed = "Pending Colab run"
         elif "A7" in abl:
             confirmed = "Yes (Prefix helps)"
         else:
@@ -163,7 +168,8 @@ def generate_ablations_tex():
 
     lines.extend([
         r"\bottomrule",
-        r"\end{tabular}",
+        r"\end{tabular}%",
+        r"}",
         r"\end{table*}",
     ])
 
@@ -183,6 +189,7 @@ def generate_significance_tex():
         r"\small",
         r"\caption{\textbf{Statistical Significance and Bootstrap Reliability Analysis.} Paired two-sided permutation tests (10,000 permutations) and non-parametric bootstrap 95\% confidence intervals (10,000 resamples). Multiplicity control via Holm--Bonferroni step-down across the family of 10 hypothesis tests.}",
         r"\label{tab:significance}",
+        r"\resizebox{\textwidth}{!}{%",
         r"\begin{tabular}{lcccccc}",
         r"\toprule",
         r"\textbf{Comparison (System A vs. B)} & \textbf{Mean Diff.} & \textbf{95\% Bootstrap CI} & \textbf{$p_{\text{raw}}$} & \textbf{$p_{\text{Holm}}$} & \textbf{Wins / Ties / Losses} & \textbf{Signif. ($\alpha=0.05$)} \\",
@@ -202,7 +209,8 @@ def generate_significance_tex():
 
     lines.extend([
         r"\bottomrule",
-        r"\end{tabular}",
+        r"\end{tabular}%",
+        r"}",
         r"\end{table*}",
     ])
 
@@ -222,6 +230,7 @@ def generate_subgroups_tex():
         r"\small",
         r"\caption{\textbf{Subgroup Stratification Analysis for the Proposed System on Dev Split.} Mean and standard deviation of nDCG@10 broken down by domain, temporal query characteristics, gold document density, and query token length terciles.}",
         r"\label{tab:subgroups}",
+        r"\resizebox{\columnwidth}{!}{%",
         r"\begin{tabular}{llccc}",
         r"\toprule",
         r"\textbf{Stratification Dimension} & \textbf{Subgroup} & \textbf{Queries} & \textbf{Mean nDCG@10} & \textbf{Std. Dev.} \\",
@@ -241,7 +250,8 @@ def generate_subgroups_tex():
 
     lines.extend([
         r"\bottomrule",
-        r"\end{tabular}",
+        r"\end{tabular}%",
+        r"}",
         r"\end{table}",
     ])
 

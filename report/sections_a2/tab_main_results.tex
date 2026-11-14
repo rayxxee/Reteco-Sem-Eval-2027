@@ -3,6 +3,7 @@
 \small
 \caption{\textbf{Main Evaluation Results on Dev Split across Three Domains.} Macro and per-domain nDCG@10 alongside secondary evaluation measures (Recall@10, MAP@10, MRR). Proposed system and Random baseline report mean $\pm$ standard deviation across 5 random seeds (42--46). Best results in each column are highlighted in \textbf{bold}.}
 \label{tab:main_results}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{lcccccccc}
 \toprule
 \textbf{System} & \textbf{quant} & \textbf{law} & \textbf{workplace} & \textbf{Macro nDCG@10} & \textbf{Recall@10} & \textbf{MAP@10} & \textbf{MRR} \\
@@ -12,7 +13,8 @@ BM25 (k1=0.9, b=0.4) & 0.0 & 0.02926 & 0.01837 & 0.01588 & 0.03283 & 0.00553 & 0
 TF-IDF & 0.12021 & 0.18319 & 0.13878 & 0.14739 & 0.19293 & 0.09894 & 0.18984 \\
 \textbf{Frozen dense (bge-small)} & 0.09194 & 0.36974 & 0.26764 & \textbf{0.24311} & \textbf{0.35884} & \textbf{0.16487} & \textbf{0.25907} \\
 Classical LightGBM (pointwise, BM25 top-50) & 0.00000 & 0.05201 & 0.11014 & 0.05405 & 0.07172 & 0.03325 & 0.07051 \\
-Proposed (LambdaRank, union) & 0.04162 $\pm$ 0.00826 & 0.19212 $\pm$ 0.03355 & 0.31990 $\pm$ 0.03449 & 0.18455 $\pm$ 0.02259 & 0.26111 $\pm$ 0.01906 & 0.12538 $\pm$ 0.02130 & 0.21229 $\pm$ 0.03430 \\
+Proposed (LambdaRank, union) & 0.05480 $\pm$ 0.01668 & 0.20995 $\pm$ 0.03262 & 0.29772 $\pm$ 0.02590 & 0.18749 $\pm$ 0.01919 & 0.28243 $\pm$ 0.02766 & 0.12215 $\pm$ 0.01413 & 0.20770 $\pm$ 0.02249 \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table*}

@@ -3,20 +3,20 @@
 ## Key Findings
 
 1. **A2 No Dense is catastrophic**:
-   - Macro nDCG@10 drops from **0.18455** to **0.13460** (delta: **-0.04994**).
+   - Macro nDCG@10 drops from **0.18749** to **0.13178** (delta: **-0.05571**).
    - Confirms hypothesis: dense representation is the primary driver of ranking quality.
 
 2. **A1 Temporal Features Impact**:
-   - Removing all 11 temporal features changes macro nDCG@10 from **0.18455** to **0.18187** (delta: **-0.00267**).
-   - **Crucial statistical note**: The delta is well within the 1-standard-deviation error bar (±0.01948). In accordance with scientific rigor, this difference cannot be interpreted as a statistically verified degradation.
+   - Removing all 11 temporal features changes macro nDCG@10 from **0.18749** to **0.18358** (delta: **-0.00391**).
+   - **Crucial statistical note**: The delta is well within the 1-standard-deviation error bar (±0.01378). In accordance with scientific rigor, this difference cannot be interpreted as a statistically verified degradation.
 
 3. **A4 Pointwise vs LambdaRank**:
-   - Pointwise binary logloss scores **0.16314** vs LambdaRank **0.18455**.
+   - Pointwise binary logloss scores **0.17543** vs LambdaRank **0.18749**.
    - Pairwise listwise optimization shows a moderate advantage for top-10 ranking cutoffs.
 
 4. **A5 Candidate Pool Ceiling**:
-   - BM25-only top-50 candidate pool yields **0.05337**.
-   - Dense-only top-100 pool yields **0.18683**.
+   - BM25-only top-50 candidate pool yields **0.05228**.
+   - Dense-only top-100 pool yields **0.18808**.
    - Union pool provides higher candidate gold recall ceiling (67.37% macro-dev).
 
 5. **Do Aggregate Scores Hide Weaknesses? (Subgroup Analysis)**:

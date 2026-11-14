@@ -6,16 +6,16 @@ Tests conducted: Paired two-sided permutation test (10,000 permutations) and non
 
 | Comparison | Mean Diff (A - B) | 95% Bootstrap CI | p-value (raw) | p-value (Holm) | W / T / L | Significant (α=0.05)? |
 |---|---|---|---|---|---|---|
-| Proposed vs Frozen dense | -0.05882 | [-0.13334, +0.01187] | 0.1326 | 0.6629 | 8 / 13 / 11 | No |
-| Proposed vs Classical LightGBM | +0.13327 | [+0.05557, +0.22001] | 0.0024 | 0.0168 | 13 / 15 / 4 | **Yes** |
+| Proposed vs Frozen dense | -0.05620 | [-0.11965, +0.00457] | 0.0955 | 0.5411 | 8 / 14 / 10 | No |
+| Proposed vs Classical LightGBM | +0.13589 | [+0.06508, +0.21288] | 0.0006 | 0.0042 | 16 / 13 / 3 | **Yes** |
 | Frozen dense vs BM25 | +0.23146 | [+0.14326, +0.32536] | 0.0001 | 0.0010 | 18 / 14 / 0 | **Yes** |
-| Proposed vs BM25 | +0.17264 | [+0.09171, +0.26149] | 0.0002 | 0.0018 | 15 / 16 / 1 | **Yes** |
-| Full Proposed vs A1 No Temporal | +0.00321 | [-0.01500, +0.02231] | 0.7460 | 1.0000 | 9 / 15 / 8 | No |
-| Full Proposed vs A2 No Dense | +0.05089 | [-0.01189, +0.12335] | 0.1557 | 0.6629 | 9 / 15 / 8 | No |
-| Full Proposed vs A3 No Lexical | +0.00331 | [-0.03069, +0.03635] | 0.8519 | 1.0000 | 9 / 14 / 9 | No |
-| Full Proposed vs A4 Pointwise Logloss | +0.02203 | [+0.00264, +0.04526] | 0.0509 | 0.3054 | 11 / 17 / 4 | No |
-| Full Proposed vs A5a Pool: BM25@50 Only | +0.13398 | [+0.05787, +0.21749] | 0.0008 | 0.0064 | 14 / 15 / 3 | **Yes** |
-| Full Proposed vs A5b Pool: Dense@100 Only | -0.00245 | [-0.02524, +0.01725] | 0.8399 | 1.0000 | 6 / 17 / 9 | No |
+| Proposed vs BM25 | +0.17526 | [+0.10119, +0.25696] | 0.0001 | 0.0010 | 18 / 14 / 0 | **Yes** |
+| Full Proposed vs A1 No Temporal | +0.00404 | [-0.01444, +0.02427] | 0.7056 | 1.0000 | 12 / 14 / 6 | No |
+| Full Proposed vs A2 No Dense | +0.05672 | [-0.00287, +0.12245] | 0.0902 | 0.5411 | 12 / 13 / 7 | No |
+| Full Proposed vs A3 No Lexical | -0.01695 | [-0.05311, +0.01629] | 0.3622 | 1.0000 | 9 / 12 / 11 | No |
+| Full Proposed vs A4 Pointwise Logloss | +0.01204 | [-0.01187, +0.03861] | 0.3738 | 1.0000 | 11 / 13 / 8 | No |
+| Full Proposed vs A5a Pool: BM25@50 Only | +0.13772 | [+0.06957, +0.21202] | 0.0001 | 0.0010 | 16 / 13 / 3 | **Yes** |
+| Full Proposed vs A5b Pool: Dense@100 Only | -0.00080 | [-0.01915, +0.01661] | 0.9315 | 1.0000 | 9 / 16 / 7 | No |
 
 ## Plain-Language Interpretation
 

@@ -128,10 +128,11 @@ def run_proposed_cv(
 ) -> Tuple[dict, pd.DataFrame]:
     """
     Grouped 5-Fold Cross Validation over TRAIN QUERIES only.
-    Selects best (n_estimators, num_leaves) by mean CV nDCG@10.
+    Selects best (n_estimators, num_leaves) by mean CV nDCG@10 using fixed trees (NO early stopping on held-out fold).
+    Also computes frozen dense nDCG@10 on the identical train folds for direct CV comparison.
     """
     print("\n" + "=" * 80)
-    print("RUNNING 5-FOLD GROUPED CV ON TRAIN QUERIES (Zero Dev Leakage)")
+    print("RUNNING 5-FOLD GROUPED CV ON TRAIN QUERIES (Zero Dev Leakage, Fixed Trees)")
     print("=" * 80)
 
     # Use query_id as grouping column
@@ -139,13 +140,11 @@ def run_proposed_cv(
     
     # StratifiedGroupKFold on domain
     sgkf = StratifiedGroupKFold(n_splits=cv_cfg.get("n_splits", 5), shuffle=True, random_state=seed)
-    
     folds = list(sgkf.split(unique_queries, unique_queries["domain"], groups=unique_queries["query_id"]))
 
     grid_n_est = cv_cfg["grid"]["n_estimators"]
     grid_leaves = cv_cfg["grid"]["num_leaves"]
 
-    # We need train qrels for CV fold evaluation
     # Extract train qrels directly from train_df labels
     train_qrels = {}
     for _, row in train_df[train_df["label"] > 0].iterrows():
@@ -153,6 +152,24 @@ def run_proposed_cv(
         if qid not in train_qrels:
             train_qrels[qid] = {}
         train_qrels[qid][str(row["doc_id"])] = int(row["label"])
+
+    # Compute Frozen Dense CV baseline on identical train folds
+    fold_dense_ndcgs = []
+    for fold_idx, (train_q_idx, val_q_idx) in enumerate(folds):
+        val_qids = set(unique_queries.iloc[val_q_idx]["query_id"])
+        f_val_df = train_df[train_df["query_id"].isin(val_qids)]
+        dense_run = {}
+        for qid, grp in f_val_df.groupby("query_id"):
+            top = grp.sort_values(by="dense_score", ascending=False).head(100)
+            dense_run[str(qid)] = [(str(r["doc_id"]), float(r["dense_score"])) for _, r in top.iterrows()]
+        val_qrels_fold = {q: train_qrels[q] for q in val_qids if q in train_qrels}
+        ev = evaluate_run_per_query(dense_run, val_qrels_fold)
+        m = np.mean([v["ndcg_cut_10"] for v in ev.values()]) if ev else 0.0
+        fold_dense_ndcgs.append(m)
+
+    dense_cv_mean = float(np.mean(fold_dense_ndcgs))
+    dense_cv_std = float(np.std(fold_dense_ndcgs))
+    print(f"  FROZEN DENSE TRAIN CV nDCG@10: {dense_cv_mean:.5f} (+/- {dense_cv_std:.5f})")
 
     cv_results = []
 
@@ -176,6 +193,7 @@ def run_proposed_cv(
                 X_tr, y_tr, g_tr, _ = prepare_lgbm_data(f_train_down, features, is_ranker=True)
                 X_va, y_va, g_va, s_va_df = prepare_lgbm_data(f_val_df, features, is_ranker=True)
 
+                # Train fixed trees without early stopping on the validation fold
                 ranker = lgb.LGBMRanker(
                     objective="lambdarank",
                     n_estimators=n_est,
@@ -190,16 +208,7 @@ def run_proposed_cv(
                     verbose=-1,
                 )
 
-                ranker.fit(
-                    X_tr,
-                    y_tr,
-                    group=g_tr,
-                    eval_set=[(X_va, y_va)],
-                    eval_group=[g_va],
-                    eval_metric="ndcg",
-                    eval_at=[10],
-                    callbacks=[lgb.early_stopping(stopping_rounds=20, verbose=False)],
-                )
+                ranker.fit(X_tr, y_tr, group=g_tr)
 
                 preds = ranker.predict(X_va)
                 val_run = evaluate_predictions_to_run(s_va_df, preds, top_k=100)
@@ -213,19 +222,21 @@ def run_proposed_cv(
 
             mean_cv_ndcg = float(np.mean(fold_ndcgs))
             std_cv_ndcg = float(np.std(fold_ndcgs))
-            print(f"  n_estimators={n_est:<4} | num_leaves={n_leaves:<2} -> CV nDCG@10: {mean_cv_ndcg:.5f} (+/- {std_cv_ndcg:.5f})")
+            print(f"  n_estimators={n_est:<4} | num_leaves={n_leaves:<2} -> CV nDCG@10: {mean_cv_ndcg:.5f} (+/- {std_cv_ndcg:.5f}) (Dense baseline: {dense_cv_mean:.5f})")
             
             cv_results.append({
                 "n_estimators": n_est,
                 "num_leaves": n_leaves,
                 "mean_cv_ndcg10": mean_cv_ndcg,
                 "std_cv_ndcg10": std_cv_ndcg,
+                "dense_cv_ndcg10": dense_cv_mean,
+                "dense_cv_std": dense_cv_std,
             })
 
     cv_df = pd.DataFrame(cv_results).sort_values(by="mean_cv_ndcg10", ascending=False).reset_index(drop=True)
     best_params = cv_df.iloc[0].to_dict()
     print("=" * 80)
-    print(f"BEST CV CONFIG: n_estimators={int(best_params['n_estimators'])}, num_leaves={int(best_params['num_leaves'])} (CV nDCG@10: {best_params['mean_cv_ndcg10']:.5f})")
+    print(f"BEST CV CONFIG: n_estimators={int(best_params['n_estimators'])}, num_leaves={int(best_params['num_leaves'])} (CV nDCG@10: {best_params['mean_cv_ndcg10']:.5f} vs Dense {dense_cv_mean:.5f})")
     print("=" * 80)
     return best_params, cv_df
 
@@ -397,7 +408,7 @@ def main():
             ranker.booster_.save_model(str(ckpt_file))
             dev_preds = ranker.predict(dev_df[p_features].values.astype(np.float32))
 
-            feature_importances_gain.append(ranker.feature_importances_)
+            feature_importances_gain.append(ranker.booster_.feature_importance(importance_type="gain"))
             feature_importances_split.append(ranker.booster_.feature_importance(importance_type="split"))
 
         # Generate run

@@ -12,8 +12,8 @@ Table~\ref{tab:main_results} reports the primary comparison across the five syst
 
 Key observations from the main results:
 \begin{itemize}
-    \item \textbf{Proposed vs. Classical Supervised Baseline}: The proposed LambdaMART system (Macro nDCG@10 = $0.18455 \pm 0.02259$) substantially outperforms the Assignment 1 classical pointwise GBDT baseline ($0.05405$) by $+241\%$, as well as lexical BM25 ($0.01588$).
-    \item \textbf{Proposed vs. Frozen Dense Baseline}: Frozen \texttt{bge-small-en-v1.5} achieves the highest overall macro score ($0.24311$), outperforming the proposed system by $+0.05856$ ($+24.1\%$). However, on the \texttt{workplace} domain, the proposed ranker successfully refines dense retrieval ($0.31990$ vs. $0.26764$, a $+19.5\%$ gain).
+    \item \textbf{Proposed vs. Classical Supervised Baseline}: The proposed LambdaRank system (Macro nDCG@10 = $0.18749 \pm 0.01919$) substantially outperforms the Assignment 1 classical pointwise GBDT baseline ($0.05405$) by $+247\%$, as well as lexical BM25 ($0.01588$).
+    \item \textbf{Proposed vs. Frozen Dense Baseline}: Frozen \texttt{bge-small-en-v1.5} achieves the highest overall macro score ($0.24311$), outperforming the proposed system by $+0.05562$ ($+29.7\%$). On the \texttt{workplace} domain, the proposed ranker refines dense retrieval ($0.29772$ vs. $0.26764$, a $+11.2\%$ gain), but falls short on \texttt{law} ($0.20995$ vs. $0.36974$).
     \item \textbf{Underlying Mechanism}: Tree rankers trained on only 73 queries struggle to outperform 384-dimensional dense semantic geometry in out-of-domain settings, particularly in \texttt{quant} where candidate recall is capped at 45.0\%.
 \end{itemize}
 
@@ -25,15 +25,18 @@ Table~\ref{tab:ablations} summarizes the ablation experiments (A1--A7).
 \begin{figure}[h]
 \centering
 \includegraphics[width=\columnwidth]{ablation_bar.pdf}
-\caption{\textbf{Ablation Study Macro nDCG@10 Comparison.} Mean $\pm$ 1 standard deviation across 5 seeds. The dashed red line marks the full proposed system ($0.18455$). Removing dense features (A2) causes a catastrophic drop, while temporal (A1) and lexical (A3) removals produce deltas within the 1-SD margin of error.}
+\caption{\textbf{Ablation Study Macro nDCG@10 Comparison.} Mean $\pm$ 1 standard deviation across 5 seeds. The dashed red line marks the full proposed system ($0.18749$). Removing dense features (A2) causes a severe drop, while temporal (A1) and dense pool only (A5b) removals produce deltas within the 1-SD margin of error.}
 \label{fig:ablation_bar}
 \end{figure}
 
 \begin{itemize}
-    \item \textbf{A2 (No Dense)}: Performance collapses from $0.18455$ to $0.13460$ ($\Delta = -0.04994$), proving that dense semantic signals are the dominant predictor.
-    \item \textbf{A5a (BM25 Pool Only)}: Restricting candidates to BM25 top-50 reduces performance to $0.05337$ ($\Delta = -0.13118$), confirming that lexical candidate generation creates an impassable bottleneck.
-    \item \textbf{A1 (No Temporal) and A3 (No Lexical)}: Removing temporal features ($\Delta = -0.00267$) or lexical features ($\Delta = -0.00324$) yields performance shifts that fall strictly within the random seed standard deviation ($\pm 0.01948$ and $\pm 0.01065$). These differences cannot be interpreted as statistically reliable degradations.
+    \item \textbf{A2 (No Dense)}: Performance drops from $0.18749$ to $0.13178$ ($\Delta = -0.05571$), confirming that dense semantic similarity is the dominant predictor.
+    \item \textbf{A5a (BM25 Pool Only)}: Restricting candidates to BM25 top-50 reduces performance to $0.05228$ ($\Delta = -0.13521$), confirming that lexical candidate generation creates an impassable bottleneck.
+    \item \textbf{A1 (No Temporal) and A4 (Pointwise Logloss)}: Removing temporal features ($\Delta = -0.00391$) or switching to pointwise logloss ($\Delta = -0.01206$) yields performance shifts that fall strictly within the random seed standard deviation ($\pm 0.01919$). These differences cannot be interpreted as statistically reliable degradations.
 \end{itemize}
+
+\subsection{Findings About Temporal Feature Sparsity}
+We performed a dedicated audit of the temporal feature distributions across all 19,417 candidate pairs to understand the lack of sensitivity in Ablation A1. Only $21.9\%$ of dev queries (7 of 32) and $28.8\%$ of train queries (21 of 73) contain an explicit 4-digit year. Furthermore, $0.0\%$ of queries across both splits contain explicit range syntax (e.g., ``between $X$ and $Y$''). Consequently, explicit year overlap is non-zero on only $3.27\%$ of dev candidate pairs and $3.55\%$ of train pairs. Because temporal features remain constant or inactive for over $78\%$ of queries, removing them produces virtually no measurable change in macro nDCG@10 on the developmental benchmark. Realizing temporal sensitivity requires semantic date resolution and implicit temporal anchoring rather than relying solely on surface year strings.
 
 \subsection{Statistical Significance and Reliability}
 Table~\ref{tab:significance} presents paired permutation tests ($10,000$ permutations), bootstrap 95\% confidence intervals ($10,000$ resamples), and Holm--Bonferroni family-wise error rate corrections.
@@ -41,8 +44,9 @@ Table~\ref{tab:significance} presents paired permutation tests ($10,000$ permuta
 \input{sections_a2/tab_significance.tex}
 
 \begin{itemize}
-    \item The improvement of Proposed over Classical LightGBM is statistically significant ($p_{\text{Holm}} = 0.0168$, 95\% CI: $[+0.0556, +0.2200]$, 13 wins, 15 ties, 4 losses).
-    \item The difference between Proposed and Frozen Dense is \textbf{not statistically significant} ($p_{\text{Holm}} = 0.6629$, 95\% CI: $[-0.1333, +0.0119]$ crosses zero, 8 wins, 13 ties, 11 losses).
+    \item The improvement of Proposed over Classical LightGBM is statistically significant ($p_{\text{Holm}} = 0.0042$, 95\% CI: $[+0.0651, +0.2129]$, 16 wins, 13 ties, 3 losses).
+    \item The difference between Proposed and Frozen Dense is \textbf{not statistically significant} ($p_{\text{Holm}} = 0.5411$, 95\% CI: $[-0.1197, +0.0046]$ spans zero, 8 wins, 14 ties, 10 losses).
+    \item The improvement of Proposed over lexical BM25 is statistically significant ($p_{\text{Holm}} = 0.0010$, 95\% CI: $[+0.1012, +0.2570]$, 18 wins, 14 ties, 0 losses).
 \end{itemize}
 
 \subsection{Subgroup Stratification Analysis}
@@ -51,6 +55,9 @@ Table~\ref{tab:subgroups} breaks down dev performance along query sub-categories
 \input{sections_a2/tab_subgroups.tex}
 
 \begin{itemize}
-    \item \textbf{Domain Disparity}: Macro scores obscure extreme variance across domains: \texttt{workplace} excels ($0.31990$), while \texttt{quant} collapses ($0.04162$) due to mathematical formula mismatch.
-    \item \textbf{Gold Document Multiplicity}: Queries with $\ge 3$ gold documents achieve significantly higher nDCG@10 ($0.24439$) than single-gold queries ($0.08206$).
+    \item \textbf{Domain Disparity}: Macro scores obscure extreme variance across domains: \texttt{workplace} excels ($0.29772$), while \texttt{quant} struggles ($0.05479$) due to candidate recall limitations (45.0\%).
+    \item \textbf{Gold Document Multiplicity}: Queries with $\ge 3$ gold documents achieve higher nDCG@10 ($0.25059$) than single-gold queries ($0.07989$).
 \end{itemize}
+
+\subsection{Pipeline Timing and Verification Artifacts}
+Under automated CPU benchmarking on our 8-core host (AMD64, 16.9~GB RAM), the full end-to-end pipeline executes in $249.9$~seconds ($4.16$~minutes), well below the 10-minute constraint. Timings per stage are: Baselines $38.2$s, Candidate Pools $1.4$s, Feature Extraction $148.6$s, Ranker CV and Rerank $33.0$s, Ablation Suite $17.4$s, Significance Testing $6.8$s, and Validation/Tests $4.4$s. Verification logs and sample top-3 retrieval snippets are permanently archived in \texttt{outputs/a2/preliminary\_verification.md}.
