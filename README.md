@@ -134,3 +134,54 @@ All experiments fix `SEED = 42`. Documented in each notebook cell.
   year   = {2027},
 }
 ```
+
+---
+
+## Assignment 2 Reproduction
+
+Assignment 2 introduces the proposed two-stage retrieval-and-reranking system, a 27-feature candidate pool representation, 5-fold grouped cross-validation, ablation experiments (A1–A7), and rigorous statistical significance testing.
+
+### Reproduction Commands
+
+```powershell
+# Windows PowerShell (Full Reproduction)
+.\run_all_a2.ps1
+
+# Windows PowerShell (Fast Smoke Test)
+.\run_all_a2.ps1 -Smoke
+
+# Bash (Linux/macOS)
+bash run_all_a2.sh
+bash run_all_a2.sh --smoke
+```
+
+### Stage Execution Order and Runtimes (Windows 11 CPU, 8-cores)
+
+1. `src/a2/run_baselines.py configs/base.yaml` (~37s) -> outputs audited BM25, TF-IDF, Dense, and RRF runs and tables
+2. `src/a2/candidates.py configs/base.yaml` (~12s) -> builds union candidate pools and `candidate_recall.csv`
+3. `src/a2/features_a2.py configs/base.yaml` (~142s) -> extracts 27 leakage-free candidate features into Parquet
+4. `src/a2/rerank_a2.py --config configs/proposed.yaml` (~23s) -> runs 5-fold CV and evaluates Proposed vs Classical ranker across 5 seeds
+5. `src/a2/ablations.py --config configs/ablations.yaml` (~22s) -> executes ablation study A1–A7, generates bar chart and subgroup analysis
+6. `src/a2/stats.py` (~9s) -> computes 10,000 paired permutation tests, 10,000 bootstrap CIs, and Holm-Bonferroni correction
+7. `pytest tests/ -v` (~3s) -> validates all unit tests and asserts TREC run format integrity
+
+### Expected Outputs Directory Structure
+
+All Assignment 2 outputs are isolated under `outputs/a2/`:
+- **Runs (`outputs/a2/runs/`)**: 43 validated 6-column TREC run files (`proposed_seed*.run`, `classical_seed*.run`, `bm25_*.run`, `dense_*.run`, etc.)
+- **Checkpoints (`outputs/a2/checkpoints/`)**: Saved LightGBM models (`proposed_lambdarank_seed*.txt`, `classical_pointwise_seed*.txt`)
+- **Tables (`outputs/a2/tables/`)**:
+  - `main_results.csv`: Consolidated macro & per-domain metrics across all systems
+  - `candidate_recall.csv`: Reranker ceiling upper bounds
+  - `cv_results_proposed.csv`: Grouped 5-fold CV grid search
+  - `ablations.csv`: A1–A7 macro deltas and per-domain results
+  - `subgroups.csv`: Query-length, gold-count, and year-presence stratification
+  - `significance.csv`: Permutation test p-values and bootstrap CIs
+  - `proposed_feature_importances.csv`: Feature gain and split importance rankings
+- **Figures (`outputs/a2/figures/`)**: `ablation_bar.pdf`
+- **Verification & Reports (`outputs/a2/`)**:
+  - `preliminary_verification.md`: Preliminary verification report with query samples
+  - `environment.txt`: Complete package freeze, OS, Python version, and commit hash
+  - `stats_notes.md`: Plain-language statistical reading and power caveats
+  - `ablation_notes.md`: Feature group sensitivity observations
+
