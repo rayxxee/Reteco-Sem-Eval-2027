@@ -6,7 +6,7 @@ We propose a two-stage retrieval-and-reranking framework specifically engineered
 \subsection{Input, Output, and Prediction Target}
 \begin{itemize}
     \item \textbf{Input}: A natural language query $Q$ (containing temporal operators, anchors, or bounds) and a domain corpus $\mathcal{C}$ containing between 25,000 and 45,000 documents.
-    \item \textbf{Output}: A ranked permutation of the top-10 most relevant documents $\mathcal{R}_{10}(Q) = \langle D_{(1)}, \dots, D_{(10)} \rangle$ formatted in standard 6-column TREC format.
+    \item \textbf{Output}: A ranked top-10 document list $\mathcal{R}_{10}(Q) = \langle D_{(1)}, \dots, D_{(10)} \rangle$ formatted in standard 6-column TREC format.
     \item \textbf{Prediction Target}: Binary relevance $y_{q,d} \in \{0, 1\}$ indicating whether document $d$ satisfies the temporal and semantic constraints of query $q$.
 \end{itemize}
 
@@ -39,7 +39,7 @@ By weighting gradient updates by $|\Delta \text{nDCG}_{ij}|$, the optimizer aggr
 \subsection{Design Decisions for Task-Specific Challenges}
 \begin{itemize}
     \item \textbf{Extreme Needle-in-a-Haystack Imbalance}: In our candidate pools, positive density is only $0.86\%$--$1.02\%$ ($\approx 1$ to 3 gold documents among $\sim 190$ candidates). We downsample non-gold candidates to at most 50 negatives per query during training while preserving $100\%$ of gold documents.
-    \item \textbf{Cross-Domain Variation}: Technical vocabulary differs substantially across Stack Exchange sub-communities (e.g., quantitative finance calculus versus employment law statutes). To prevent domain-specific scale distortions, all score features (BM25 and dense similarity) undergo query-level min-max normalization:
+    \item \textbf{Cross-Domain Variation}: Technical vocabulary differs substantially across Stack Exchange domains. To prevent domain scale distortions, score features undergo query-level min-max normalization:
     \begin{equation}
     \tilde{s}_{q,d} = \frac{s_{q,d} - \min_{d' \in \mathcal{C}(q)} s_{q,d'}}{\max_{d' \in \mathcal{C}(q)} s_{q,d'} - \min_{d' \in \mathcal{C}(q)} s_{q,d'} + \epsilon}
     \end{equation}

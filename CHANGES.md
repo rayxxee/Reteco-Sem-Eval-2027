@@ -56,6 +56,14 @@ This document records every code, metric, configuration, and documentation fix m
   - **Total Pipeline Execution**: 249.9s (4.16 min).
 - Updated `outputs/a2/preliminary_verification.md` and Section 9 with verified figures.
 
+### Issue 10: Ingestion of Colab T4 Embeddings & Completion of Ablation A6
+- **Colab Ingestion & Integrity Verification**: Verified 48 files in `data/processed/a2/colab/`. Executed `src/a2/verify_colab_embeddings.py` (60/60 checks PASSED, cosine similarity against local 256-token cache: mean = 1.00000, min = 1.00000).
+- **A6a (Frozen Dense 256 vs. 512)**: Frozen Dense 512 achieves Macro nDCG@10 = $0.27669$ vs. $0.24783$ ($\Delta = +0.02886$; $p_{\text{Holm}} = 0.6064$; 95% CI: $[+0.0041, +0.0608]$). Direction is positive, but not statistically significant after Holm correction.
+- **A6b (Full Proposed 512-token)**: Rebuilt union candidate pools with 512-token dense retrieval; retrained LambdaRank across 5 seeds (42--46): Dev Macro nDCG@10 = $0.22046 \pm 0.01373$ ($\Delta = +0.03297$ vs. Full Proposed $0.18749 \pm 0.01919$; $p_{\text{Holm}} = 0.6174$; 95% CI: $[-0.0019, +0.0731]$). Confidence interval spans zero; no statistically reliable improvement claimed.
+- **A6c (MaxP Chunking)**: Chunked max-pooling achieves Macro nDCG@10 = $0.09989$ ($\Delta = -0.14794$ vs. Dense 256; $p_{\text{Holm}} = 0.0954$). Uncontextualized chunks severely degrade retrieval ranking.
+- **Gold Length Analysis**: Whitespace-token proxy revealed 0% long gold docs in `quant` and `law`, but 75.9% in `workplace` (27.8% macro). Long documents are primarily concentrated in employment workplace discussions.
+- **Report & Package Updates**: Updated LaTeX report Sections 5, 7, and 9; eliminated all overfull hboxes > 10pt; regenerated tables and figures; assembled `review_package_v2/` and `review_package_v2.zip`.
+
 ---
 
 ## 2. Quantitative Metric Comparison (Old vs. New)
@@ -64,8 +72,8 @@ This document records every code, metric, configuration, and documentation fix m
 | :--- | :---: | :---: | :--- |
 | **BM25 Macro nDCG@10** | 0.01588 | **0.01588** | Ground-truth starter-kit verified; matched saved runs. |
 | **TF-IDF Macro nDCG@10** | 0.14739 | **0.14739** | Sublinear TF-IDF index across full corpus. |
-| **Frozen Dense Macro nDCG@10** | 0.24311 | **0.24311** | BGE-small bi-encoder with query instruction prefix. |
-| **Classical LightGBM (BM25@50)** | 0.05405 | **0.05405** | Pointwise binary logloss on BM25 top-50 pool. |
+| **Frozen Dense Macro nDCG@10** | 0.24311 | **0.24783** | BGE-small bi-encoder with query instruction prefix (seedless). |
+| **Classical LightGBM (BM25@50)** | 0.05405 | **0.05574** | Pointwise binary logloss on BM25 top-50 pool. |
 | **Proposed Full (LambdaRank, union)** | 0.18455 $\pm$ 0.02259 | **0.18749 $\pm$ 0.01919** | Improved via non-leaking CV grid search (50 trees, 31 leaves). |
 | **A1 (No Temporal)** | 0.18188 | **0.18358 $\pm$ 0.01378** | $\Delta = -0.00391$ (within 1 SD, not statistically significant). |
 | **A2 (No Dense)** | 0.13460 | **0.13178 $\pm$ 0.01713** | $\Delta = -0.05571$ (severe degradation). |
@@ -73,5 +81,7 @@ This document records every code, metric, configuration, and documentation fix m
 | **A4 (Pointwise Logloss)** | 0.17249 | **0.17543 $\pm$ 0.01162** | $\Delta = -0.01206$ (within 1 SD, not statistically significant). |
 | **A5a (BM25 Pool Only)** | 0.05337 | **0.05228 $\pm$ 0.00603** | $\Delta = -0.13521$ (severe ceiling drop). |
 | **A5b (Dense Pool Only)** | 0.18514 | **0.18808 $\pm$ 0.00668** | $\Delta = +0.00059$ (within 1 SD). |
-| **A6 (512-token sequence)** | Pending | **Pending Colab run** | Re-encoding corpus deferred to Colab T4 GPU. |
+| **A6a (Dense 512 Frozen)** | Pending | **0.27669** | $\Delta = +0.02886$ vs. Dense 256 ($p_{\text{Holm}}=0.6064$). |
+| **A6b (Proposed 512-token)** | Pending | **0.22046 $\pm$ 0.01373** | $\Delta = +0.03297$ vs. Proposed 256 (CI spans zero). |
+| **A6c (MaxP Chunking)** | Pending | **0.09989** | $\Delta = -0.14794$ vs. Dense 256 (severe noise degradation). |
 | **A7 (Without Prefix)** | 0.22958 | **0.22958** | Dense baseline drops by $-0.01353$ without prefix. |

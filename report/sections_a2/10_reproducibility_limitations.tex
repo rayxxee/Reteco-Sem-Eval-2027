@@ -22,5 +22,5 @@ We explicitly acknowledge five key limitations in our current experimental setup
     \item \textbf{Subset of Benchmark Domains (3 of 13)}: Experiments are restricted to \texttt{quant}, \texttt{law}, and \texttt{workplace}. The official hidden test set spans 13 distinct domains, introducing substantial potential for domain shift.
     \item \textbf{Candidate Pool Recall Bottleneck}: The first-stage candidate union caps dev gold document recall at 67.37\% (and only 45.0\% in \texttt{quant}). No downstream reranker can recover relevant documents omitted from the candidate pool.
     \item \textbf{CPU Compute Constraints}: Local execution without GPU prevents end-to-end fine-tuning of deep transformer bi-encoders or cross-encoders.
-    \item \textbf{General-Purpose Semantic Mismatch on Technical Formulas}: The \texttt{bge-small-en-v1.5} encoder was pretrained on natural language text, limiting its ability to parse LaTeX formulas and financial calculus in the \texttt{quant} domain.
+    \item \textbf{General-Purpose Semantic Mismatch on Formulas}: Dense encoders pretrained on natural text struggle to parse mathematical notation and calculus in the \texttt{quant} domain.
 \end{enumerate}

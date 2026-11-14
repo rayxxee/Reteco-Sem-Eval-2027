@@ -390,27 +390,13 @@ LaTeX Font Info:    Trying to load font information for U+msb on input line 25.
 
  (umsb.fd
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
-) (sections_a2/01_proposed_approach.tex
-Overfull \hbox (37.90477pt too wide) in paragraph at lines 9--10
-[]\TU/lmr/bx/n/10.95 Output\TU/lmr/m/n/10.95 : A ranked permutation of the top-
-10 most relevant documents $\OMS/cmsy/m/n/10.95 R[]\OT1/cmr/m/n/10.95 (\OML/cmm
-/m/it/10.95 Q\OT1/cmr/m/n/10.95 ) = \OMS/cmsy/m/n/10.95 h\OML/cmm/m/it/10.95 D[
-]; [] ; D[]\OMS/cmsy/m/n/10.95 i$
- []
-
-[1
+) (sections_a2/01_proposed_approach.tex [1
 
 ]
 Overfull \hbox (2.67331pt too wide) in paragraph at lines 23--24
 []\TU/lmr/bx/n/10.95 Stage 2: Supervised Reranking via LambdaRank\TU/lmr/m/n/10
 .95 . For every candidate pair $\OT1/cmr/m/n/10.95 (\OML/cmm/m/it/10.95 Q; D\OT
 1/cmr/m/n/10.95 ) \OMS/cmsy/m/n/10.95 2
- []
-
-
-Overfull \hbox (10.64632pt too wide) in paragraph at lines 42--43
-\TU/lmr/m/n/10.95 change sub-communities (e.g., quantitative finance calculus v
-ersus employment law statutes).
  []
 
 [2]) (sections_a2/02_method_justification.tex
@@ -526,189 +512,213 @@ Underfull \hbox (badness 10000) in paragraph at lines 37--37
 ) (sections_a2/03_system_architecture.tex
 File: architecture.pdf Graphic file (type pdf)
 <use architecture.pdf>
-
-Overfull \hbox (53.05159pt too wide) in paragraph at lines 16--17
-[]\TU/lmr/bx/n/10.95 Frozen Components (Snowflake Badge $[]$)\TU/lmr/m/n/10.95 
-: The bi-encoder retriever (\TU/lmtt/m/n/10.95 BAAI/bge-small-en-v1.5\TU/lmr/m/
-n/10.95 )
- []
-
-[3]
+ [3]
 Overfull \hbox (7.31721pt too wide) in paragraph at lines 25--26
 \TU/lmr/m/n/10.95 normalized dense similarity ($[]$), dense candidate rank, and
  a binary indicator \TU/lmtt/m/n/10.95 in_dense\TU/lmr/m/n/10.95 . 
  []
 
 [4]
-Overfull \hbox (20.9511pt too wide) in paragraph at lines 27--28
-[]\TU/lmr/bx/n/10.95 Document Length Group (2 features)\TU/lmr/m/n/10.95 : $[]\
-OT1/cmr/m/n/10.95 ([])$ \TU/lmr/m/n/10.95 and length ratio $[]\OML/cmm/m/it/10.
-95 =[]$\TU/lmr/m/n/10.95 . 
- []
-
-
-Overfull \hbox (37.22847pt too wide) in paragraph at lines 28--29
-\TU/lmtt/m/n/10.95 has_year_doc\TU/lmr/m/n/10.95 , \TU/lmtt/m/n/10.95 year_over
-lap\TU/lmr/m/n/10.95 , \TU/lmtt/m/n/10.95 year_overlap_frac\TU/lmr/m/n/10.95 , 
-\TU/lmtt/m/n/10.95 min_year_distance\TU/lmr/m/n/10.95 , \TU/lmtt/m/n/10.95 mean
-_year_distance\TU/lmr/m/n/10.95 ,
- []
-
 File: workflow.pdf Graphic file (type pdf)
 <use workflow.pdf>
-[5]) (sections_a2/04_comparison_systems.tex [6])
+ [5]) (sections_a2/04_comparison_systems.tex [6])
 (sections_a2/05_ablation_plan.tex
-Underfull \hbox (badness 10000) in paragraph at lines 33--33
+Underfull \hbox (badness 10000) in paragraph at lines 37--37
 []|\TU/lmr/m/n/10 Remove all 11 tempo-
  []
 
 
-Underfull \hbox (badness 4001) in paragraph at lines 33--33
+Underfull \hbox (badness 4001) in paragraph at lines 37--37
 \TU/lmr/m/n/10 ing is necessary beyond
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 33--33
+Underfull \hbox (badness 10000) in paragraph at lines 37--37
 \TU/lmr/m/n/10 features (\TU/lmtt/m/n/10 dense_score\TU/lmr/m/n/10 ,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 33--33
+Underfull \hbox (badness 10000) in paragraph at lines 37--37
 \TU/lmtt/m/n/10 dense_rank\TU/lmr/m/n/10 , norm,
  []
 
 
-Underfull \hbox (badness 1248) in paragraph at lines 33--33
+Underfull \hbox (badness 1248) in paragraph at lines 37--37
 \TU/lmr/m/n/10 provide the primary relevance
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 33--33
+Underfull \hbox (badness 10000) in paragraph at lines 37--37
 []|\TU/lmr/m/n/10 Tests whether lexical
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 33--33
+Underfull \hbox (badness 10000) in paragraph at lines 37--37
 \TU/lmr/m/n/10 and temporal features
  []
 
 
-Underfull \hbox (badness 1596) in paragraph at lines 33--33
+Underfull \hbox (badness 1596) in paragraph at lines 37--37
 \TU/lmr/m/n/10 can maintain competitive
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 33--33
+Underfull \hbox (badness 10000) in paragraph at lines 37--37
 \TU/lmr/m/n/10 ranking without dense
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 33--33
+Underfull \hbox (badness 10000) in paragraph at lines 37--37
 []|\TU/lmr/m/n/10 Remove BM25 scores,
  []
 
 
-Underfull \hbox (badness 1590) in paragraph at lines 33--33
+Underfull \hbox (badness 1590) in paragraph at lines 37--37
 []|\TU/lmr/m/n/10 Lexical features add marginal
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 33--33
+Underfull \hbox (badness 10000) in paragraph at lines 37--37
 []|\TU/lmr/m/n/10 Replace pairwise Lamb-
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 33--33
+Underfull \hbox (badness 10000) in paragraph at lines 37--37
 \TU/lmr/m/n/10 daRank with pointwise
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 33--33
+Underfull \hbox (badness 10000) in paragraph at lines 37--37
 \TU/lmr/m/n/10 binary cross-entropy on
  []
 
 
-Underfull \hbox (badness 1635) in paragraph at lines 33--33
+Underfull \hbox (badness 1635) in paragraph at lines 37--37
 \TU/lmr/m/n/10 efit derived strictly from
  []
 
 
-Underfull \hbox (badness 1622) in paragraph at lines 33--33
+Underfull \hbox (badness 1622) in paragraph at lines 37--37
 []|\TU/lmr/m/n/10 BM25 candidate recall ceiling
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 33--33
+Underfull \hbox (badness 10000) in paragraph at lines 37--37
 \TU/lmr/m/n/10 severely cripples downstream
  []
 
 
-Underfull \hbox (badness 1997) in paragraph at lines 33--33
+Underfull \hbox (badness 1997) in paragraph at lines 37--37
 []|\TU/lmr/m/n/10 Highlights the danger of
  []
 
 
-Underfull \hbox (badness 7326) in paragraph at lines 33--33
+Underfull \hbox (badness 7326) in paragraph at lines 37--37
 \TU/lmr/m/n/10 lexical candidate bottle-
  []
 
 
-Underfull \hbox (badness 4403) in paragraph at lines 33--33
+Underfull \hbox (badness 4403) in paragraph at lines 37--37
 \TU/lmr/m/n/10 to Dense top-100 docu-
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 33--33
+Underfull \hbox (badness 10000) in paragraph at lines 37--37
 []|\TU/lmr/m/n/10 Tests whether hybrid
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 33--33
+Underfull \hbox (badness 10000) in paragraph at lines 37--37
 \TU/lmr/m/n/10 lexical-dense union is
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 33--33
+Underfull \hbox (badness 10000) in paragraph at lines 37--37
 \TU/lmr/m/n/10 genuinely superior to
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 33--33
-[]|\TU/lmr/m/n/10 Encode documents with
+Underfull \hbox (badness 1142) in paragraph at lines 37--37
+[]|\TU/lmr/m/n/10 Encode all documents at
  []
 
 
-Underfull \hbox (badness 4108) in paragraph at lines 33--33
-[]|\TU/lmr/m/n/10 Evaluates whether docu-
+Underfull \hbox (badness 3312) in paragraph at lines 37--37
+[]|\TU/lmr/m/n/10 Measures whether longer
  []
 
 
-Underfull \hbox (badness 2426) in paragraph at lines 33--33
-\TU/lmr/m/n/10 ment tail truncation ex-
+Underfull \hbox (badness 2042) in paragraph at lines 37--37
+\TU/lmr/m/n/10 encoding improves frozen
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 33--33
+Underfull \hbox (badness 2495) in paragraph at lines 37--37
+[]|\TU/lmr/m/n/10 Richer document context im-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 37--37
+\TU/lmr/m/n/10 proves LambdaRank feature
+ []
+
+
+Underfull \hbox (badness 3919) in paragraph at lines 37--37
+[]|\TU/lmr/m/n/10 Measures end-to-end im-
+ []
+
+
+Underfull \hbox (badness 3872) in paragraph at lines 37--37
+\TU/lmr/m/n/10 coding in full reranking
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 37--37
+[]|\TU/lmr/m/n/10 Score each 256-token
+ []
+
+
+Underfull \hbox (badness 4144) in paragraph at lines 37--37
+[]|\TU/lmr/m/n/10 MaxP pooling recovers long-
+ []
+
+
+Underfull \hbox (badness 1629) in paragraph at lines 37--37
+\TU/lmr/m/n/10 document signal discarded by
+ []
+
+
+Underfull \hbox (badness 4416) in paragraph at lines 37--37
+[]|\TU/lmr/m/n/10 Evaluates whether chun-
+ []
+
+
+Underfull \hbox (badness 1694) in paragraph at lines 37--37
+\TU/lmr/m/n/10 ked aggregation improves
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 37--37
 \TU/lmr/m/n/10 tion prefix \TU/lmtt/m/n/10 "Represent
  []
 
 
-Underfull \hbox (badness 6252) in paragraph at lines 33--33
+Underfull \hbox (badness 6252) in paragraph at lines 37--37
 \TU/lmtt/m/n/10 this sentence..." \TU/lmr/m/n/10 from
  []
 
 
-Underfull \hbox (badness 4608) in paragraph at lines 33--33
+Underfull \hbox (badness 4608) in paragraph at lines 37--37
 []|\TU/lmr/m/n/10 The instruction prefix aligns
  []
 
 
-Underfull \hbox (badness 3000) in paragraph at lines 33--33
+Underfull \hbox (badness 3000) in paragraph at lines 37--37
 \TU/lmr/m/n/10 pirical gain provided by
  []
 
-) (sections_a2/06_evaluation_measures.tex [7] [8])
-(sections_a2/07_experimental_protocol.tex [9]
+) (sections_a2/06_evaluation_measures.tex [7])
+(sections_a2/07_experimental_protocol.tex [8] [9]
 Overfull \hbox (3.06047pt too wide) in paragraph at lines 33--34
 []\TU/lmr/bx/n/10.95 Software Stack\TU/lmr/m/n/10.95 : Python 3.12.10, \TU/lmtt
 /m/n/10.95 lightgbm 4.6.0\TU/lmr/m/n/10.95 , \TU/lmtt/m/n/10.95 pytrec_eval 0.5
@@ -716,55 +726,26 @@ Overfull \hbox (3.06047pt too wide) in paragraph at lines 33--34
  []
 
 ) (sections_a2/08_initial_implementation.tex [10]
-Overfull \hbox (30.49316pt too wide) in paragraph at lines 20--21
-[]\TU/lmtt/m/n/10.95 configs/proposed.yaml\TU/lmr/m/n/10.95 : Reranker hyperpar
-ameters, negative downsampling limits ($\OT1/cmr/m/n/10.95 50\OML/cmm/m/it/10.9
-5 =[]$\TU/lmr/m/n/10.95 ),
- []
-
-
-Overfull \hbox (4.5449pt too wide) in paragraph at lines 23--24
-\TU/lmr/m/n/10.95 (\TU/lmtt/m/n/10.95 proposed_lambdarank_seed{42-46}.txt \TU/l
-mr/m/n/10.95 and \TU/lmtt/m/n/10.95 classical_pointwise_seed{42-46}.txt\TU/lmr/
-m/n/10.95 ). Re-
- []
-
 (sections_a2/tab_candidate_recall.tex
 
 LaTeX Warning: `h' float specifier changed to `ht'.
 
-)) (sections_a2/09_preliminary_results.tex (sections_a2/tab_main_results.tex
-[11]) (sections_a2/tab_ablations.tex)
+)) (sections_a2/09_preliminary_results.tex (sections_a2/tab_main_results.tex)
+(sections_a2/tab_ablations.tex)
 File: ablation_bar.pdf Graphic file (type pdf)
 <use ablation_bar.pdf>
 
 
 LaTeX Warning: `h' float specifier changed to `ht'.
 
-[12] (sections_a2/tab_significance.tex [13]) (sections_a2/tab_subgroups.tex)
-Overfull \hbox (6.7105pt too wide) in paragraph at lines 58--59
-\TU/lmr/m/n/10.95 excels ($\OT1/cmr/m/n/10.95 0\OML/cmm/m/it/10.95 :\OT1/cmr/m/
-n/10.95 29772$\TU/lmr/m/n/10.95 ), while \TU/lmtt/m/n/10.95 quant \TU/lmr/m/n/1
-0.95 struggles ($\OT1/cmr/m/n/10.95 0\OML/cmm/m/it/10.95 :\OT1/cmr/m/n/10.95 05
-479$\TU/lmr/m/n/10.95 ) due to candidate recall limitations (45.0%). 
- []
+[11] [12] (sections_a2/tab_significance.tex) (sections_a2/tab_subgroups.tex
 
+LaTeX Warning: `h' float specifier changed to `ht'.
 
-Overfull \hbox (12.98433pt too wide) in paragraph at lines 59--60
-[]\TU/lmr/bx/n/10.95 Gold Document Multiplicity\TU/lmr/m/n/10.95 : Queries with
- $\OMS/cmsy/m/n/10.95 ^^U \OT1/cmr/m/n/10.95 3$ \TU/lmr/m/n/10.95 gold document
-s achieve higher nDCG@10
- []
-
-) (sections_a2/10_reproducibility_limitations.tex [14]
-Overfull \hbox (26.2934pt too wide) in paragraph at lines 25--26
-[]\TU/lmr/bx/n/10.95 General-Purpose Semantic Mismatch on Technical Formulas\TU
-/lmr/m/n/10.95 : The \TU/lmtt/m/n/10.95 bge-small-en-v1.5
- []
-
-) (sections_a2/11_planned_experiments.tex [15]) (main_a2.bbl [16]) [17]
-(main_a2.aux)
+)) (sections_a2/10_reproducibility_limitations.tex [13])
+(sections_a2/11_planned_experiments.tex [14]) (main_a2.bbl [15]) [16] [17]
+[18] [19] (main_a2.aux)
 Package rerunfilecheck Info: File `main_a2.out' has not changed.
-(rerunfilecheck)             Checksum: C676D239EA239757BFEBF3E348CCCAFD;11621.
+(rerunfilecheck)             Checksum: 68BE923DAFD89C23D7FE558624A4A619;11915.
  )
-Output written on main_a2.xdv (17 pages, 455176 bytes).
+Output written on main_a2.xdv (19 pages, 480876 bytes).

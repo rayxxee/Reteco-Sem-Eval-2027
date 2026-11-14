@@ -25,7 +25,11 @@ To evaluate the marginal contribution of each architectural component, we conduc
 \midrule
 \textbf{A5b: Dense Pool Only} & Restrict candidates strictly to Dense top-100 documents per query. & Dense pool captures almost all relevant documents without requiring lexical union. & Tests whether hybrid lexical-dense union is genuinely superior to dense-only generation. \\
 \midrule
-\textbf{A6: Max Seq Length} & Encode documents with max length 512 vs. 256 tokens (requires Colab T4 GPU). & Truncating documents at 256 tokens discards critical temporal anchors in long posts. & Evaluates whether document tail truncation explains retrieval failures on long documents. \\
+\textbf{A6a: Dense 512 Frozen} & Encode all documents at max length 512 tokens (Colab T4 GPU, BAAI/bge-small-en-v1.5). Frozen retrieval only. & Truncating at 256 tokens discards temporal anchors in long posts. & Measures whether longer encoding improves frozen dense retrieval nDCG@10 and Recall@100. \\
+\midrule
+\textbf{A6b: Proposed 512-token} & Rebuild full proposed system using 512-token dense embeddings; retrain across 5 seeds. & Richer document context improves LambdaRank feature quality. & Measures end-to-end improvement from longer encoding in full reranking pipeline. \\
+\midrule
+\textbf{A6c: MaxP Chunking} & Score each 256-token chunk; aggregate by doc-level max. & MaxP pooling recovers long-document signal discarded by fixed-length truncation. & Evaluates whether chunked aggregation improves dense-only retrieval. \\
 \midrule
 \textbf{A7: Query Prefix} & Remove the BGE instruction prefix \texttt{"Represent this sentence..."} from query encoding. & The instruction prefix aligns query representations for asymmetric passage retrieval. & Measures the zero-shot empirical gain provided by model prompt tuning. \\
 \bottomrule

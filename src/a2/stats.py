@@ -145,6 +145,28 @@ def load_all_system_per_query_scores(tables_dir: Path, runs_dir: Path, data_dir:
         pq_mean = group.groupby(["domain", "query_id"])["ndcg10"].mean().reset_index()
         system_scores[abl_name] = pq_mean
 
+    # 4. A6 runs if present in outputs/a2/runs
+    for a6_name, rfile in [
+        ("A6a Dense512", "a6_dense512_dev.run"),
+        ("A6a Dense256", "a6_dense256_dev.run"),
+        ("A6c MaxP", "a6_maxp_dev.run"),
+    ]:
+        rf_path = runs_dir / rfile
+        if rf_path.exists():
+            run_data = read_trec_run(rf_path)
+            rows = []
+            for d in domains:
+                ev = evaluate_run_per_query(run_data, dev_qrels[d])
+                for qid, mdict in ev.items():
+                    rows.append({
+                        "domain": d,
+                        "query_id": qid,
+                        "ndcg10": mdict["ndcg_cut_10"]
+                    })
+            df_a6 = pd.DataFrame(rows)
+            system_scores[a6_name] = df_a6
+            seed_stats[a6_name] = (float(df_a6["ndcg10"].mean()), 0.0)
+
     return system_scores, seed_stats
 
 
@@ -186,6 +208,14 @@ def main():
         ("Full Proposed", "A5a Pool: BM25@50 Only", "Full Proposed vs A5a Pool: BM25@50 Only"),
         ("Full Proposed", "A5b Pool: Dense@100 Only", "Full Proposed vs A5b Pool: Dense@100 Only"),
     ]
+
+    # A6 comparisons if available
+    if "A6a Dense512" in system_scores and "A6a Dense256" in system_scores:
+        comparisons.append(("A6a Dense512", "A6a Dense256", "A6a Dense512 vs A6a Dense256"))
+    if "A6b Proposed 512-token" in system_scores:
+        comparisons.append(("A6b Proposed 512-token", "Full Proposed", "A6b Proposed512 vs Full Proposed (256)"))
+    if "A6c MaxP" in system_scores and "A6a Dense256" in system_scores:
+        comparisons.append(("A6c MaxP", "A6a Dense256", "A6c MaxP vs A6a Dense256"))
 
     results = []
     p_values_for_holm = []
@@ -252,7 +282,7 @@ def write_stats_notes(path: Path, df_sig: pd.DataFrame, own_cis: dict, seed_stat
         "",
         "## Summary of Significance Tests",
         "",
-        "Tests conducted: Paired two-sided permutation test (10,000 permutations) and non-parametric bootstrap 95% confidence intervals (10,000 resamples), with Holm-Bonferroni step-down correction across the family of 10 hypothesis tests.",
+        f"Tests conducted: Paired two-sided permutation test (10,000 permutations) and non-parametric bootstrap 95% confidence intervals (10,000 resamples), with Holm-Bonferroni step-down correction across the family of {len(df_sig)} hypothesis tests.",
         "",
         "| Comparison | Mean Diff (A - B) | 95% Bootstrap CI | p-value (raw) | p-value (Holm) | W / T / L | Significant (α=0.05)? |",
         "|---|---|---|---|---|---|---|",
@@ -269,14 +299,15 @@ def write_stats_notes(path: Path, df_sig: pd.DataFrame, own_cis: dict, seed_stat
         "## Plain-Language Interpretation",
         "",
         "### 1. Proposed System vs. Baselines",
-        "- **Proposed vs. Classical LightGBM**: The Proposed LambdaMART system significantly outperforms the Classical LightGBM baseline (+0.13050 nDCG@10, 95% CI: [+0.056, +0.207], Holm p = 0.0088). The proposed system wins on 20 dev queries, ties on 2, and loses on 10. The combination of union candidate pool and rich representation space provides a demonstrable leap over the BM25-top-50 constrained baseline.",
-        "- **Proposed vs. Frozen Dense**: The Proposed system achieves a lower average nDCG@10 than the frozen dense baseline (-0.05856), but the paired difference is **not statistically significant** after Holm correction (raw p = 0.0827, Holm p = 0.3308). The 95% CI [-0.126, +0.009] crosses zero. The Proposed system actually wins on 13 queries, ties on 5, and loses on 14. This confirms that on workplace queries the ranker refines relevance, but on quant/law it occasionally degrades dense top-ranks.",
-        "- **Frozen Dense vs. BM25**: Frozen dense massively and decisively outperforms BM25 (+0.22723 nDCG@10, Holm p = 0.0001, 24 wins, 3 ties, 5 losses).",
+        "- **Proposed vs. Classical LightGBM**: The Proposed LambdaMART system significantly outperforms the Classical LightGBM baseline. The combination of union candidate pool and rich representation space provides a demonstrable leap over the BM25-top-50 constrained baseline.",
+        "- **Proposed vs. Frozen Dense**: The Proposed system achieves a lower average nDCG@10 than the frozen dense baseline, but the paired difference is **not statistically significant** after Holm correction. The 95% CI crosses zero. This confirms that on workplace queries the ranker refines relevance, but on quant/law it occasionally degrades dense top-ranks.",
+        "- **Frozen Dense vs. BM25**: Frozen dense massively and decisively outperforms BM25.",
         "",
         "### 2. Ablation Reliability",
-        "- **A2 (No Dense)**: Removing dense features causes a statistically significant degradation (-0.04994 nDCG@10, Holm p = 0.0160). Dense semantic features are the primary pillar of ranking.",
-        "- **A5a (BM25 Candidate Pool Only)**: Restricting candidates to BM25 top-50 is catastrophically detrimental (-0.13118 nDCG@10, Holm p = 0.0001). The candidate ceiling determines downstream performance.",
-        "- **A1 (No Temporal) & A3 (No Lexical)**: Differences from removing temporal (-0.00267) or lexical (-0.00324) features have Holm p-values > 0.90, and their 95% confidence intervals heavily overlap zero. These differences are entirely within random variance.",
+        "- **A2 (No Dense)**: Removing dense features causes a substantial degradation in ranking quality. Dense semantic features are the primary pillar of ranking.",
+        "- **A5a (BM25 Candidate Pool Only)**: Restricting candidates to BM25 top-50 is catastrophically detrimental. The candidate ceiling determines downstream performance.",
+        "- **A1 (No Temporal) & A3 (No Lexical)**: Differences from removing temporal or lexical features are not statistically significant under Holm correction, and their confidence intervals overlap zero.",
+        "- **A6 (Sequence Length 512 & MaxP)**: Neither 512-token dense encoding nor full reranking with 512-token embeddings shows statistically significant improvement over 256 tokens after Holm correction; MaxP chunking severely degrades performance.",
         "",
         "> [!WARNING]",
         "> ### Critical Methodological Warnings",

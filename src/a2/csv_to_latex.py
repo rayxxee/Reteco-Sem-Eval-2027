@@ -157,8 +157,17 @@ def generate_ablations_tex():
             confirmed = "Yes (Severe ceiling drop)"
         elif "A5b" in abl:
             confirmed = "No (Within 1 SD)"
+        elif "A6a" in abl:
+            # Dense512 Macro=0.27669 vs Dense256=0.24783: Δ=+0.02886, p_Holm=0.6064 — not significant
+            confirmed = "No (CI spans SD)"
+        elif "A6b" in abl:
+            # Proposed512 vs Proposed256: Δ=+0.03297, CI=[-0.00185,+0.07307] spans zero — not significant
+            confirmed = "No (CI spans zero)"
+        elif "A6c" in abl:
+            # MaxP vs Dense256: Δ=-0.14794, hurts severely
+            confirmed = "No (MaxP hurts)"
         elif "A6" in abl:
-            confirmed = "Pending Colab run"
+            confirmed = "See A6a/b/c"
         elif "A7" in abl:
             confirmed = "Yes (Prefix helps)"
         else:
@@ -187,7 +196,7 @@ def generate_significance_tex():
         r"\begin{table*}[t]",
         r"\centering",
         r"\small",
-        r"\caption{\textbf{Statistical Significance and Bootstrap Reliability Analysis.} Paired two-sided permutation tests (10,000 permutations) and non-parametric bootstrap 95\% confidence intervals (10,000 resamples). Multiplicity control via Holm--Bonferroni step-down across the family of 10 hypothesis tests.}",
+        r"\caption{\textbf{Statistical Significance and Bootstrap Reliability Analysis.} Paired two-sided permutation tests (10,000 permutations) and non-parametric bootstrap 95\% confidence intervals (10,000 resamples). Multiplicity control via Holm--Bonferroni step-down across the family of 13 hypothesis tests (10 primary + 3 A6 comparisons).}",
         r"\label{tab:significance}",
         r"\resizebox{\textwidth}{!}{%",
         r"\begin{tabular}{lcccccc}",

@@ -18,14 +18,14 @@ Key observations from the main results:
 \end{itemize}
 
 \subsection{Ablation Study Findings}
-Table~\ref{tab:ablations} summarizes the ablation experiments (A1--A7).
+Table~\ref{tab:ablations} summarizes the ablation experiments (A1--A7, including the completed A6 sequence-length ablations).
 
 \input{sections_a2/tab_ablations.tex}
 
 \begin{figure}[h]
 \centering
 \includegraphics[width=\columnwidth]{ablation_bar.pdf}
-\caption{\textbf{Ablation Study Macro nDCG@10 Comparison.} Mean $\pm$ 1 standard deviation across 5 seeds. The dashed red line marks the full proposed system ($0.18749$). Removing dense features (A2) causes a severe drop, while temporal (A1) and dense pool only (A5b) removals produce deltas within the 1-SD margin of error.}
+\caption{\textbf{Ablation Study Macro nDCG@10 Comparison (A1--A6).} Mean $\pm$ 1 standard deviation across 5 seeds. The dashed red line marks the full proposed system ($0.18749$). Blue bars are primary ablations; orange bars are A6 sequence-length variants. Removing dense features (A2) causes a severe drop; A6c MaxP hurts severely despite more chunks; A6a and A6b improvements are within confidence interval margins.}
 \label{fig:ablation_bar}
 \end{figure}
 
@@ -34,6 +34,21 @@ Table~\ref{tab:ablations} summarizes the ablation experiments (A1--A7).
     \item \textbf{A5a (BM25 Pool Only)}: Restricting candidates to BM25 top-50 reduces performance to $0.05228$ ($\Delta = -0.13521$), confirming that lexical candidate generation creates an impassable bottleneck.
     \item \textbf{A1 (No Temporal) and A4 (Pointwise Logloss)}: Removing temporal features ($\Delta = -0.00391$) or switching to pointwise logloss ($\Delta = -0.01206$) yields performance shifts that fall strictly within the random seed standard deviation ($\pm 0.01919$). These differences cannot be interpreted as statistically reliable degradations.
 \end{itemize}
+
+\subsection{Findings on A6: Sequence Length 256 vs.\ 512}
+Dense document encoding was performed on a Colab T4 GPU using BAAI/bge-small-en-v1.5 (sentence-transformers 3.3.1, numpy 1.26.4, tqdm 4.67.1). See \texttt{colab/README\_colab.md} for Colab runtime details.
+
+\paragraph{Gold document length analysis.}
+Using whitespace tokenisation as a proxy for subword tokens, we find that $0\%$ of \texttt{quant} gold documents and $0\%$ of \texttt{law} gold documents exceed 256 tokens. In \texttt{workplace}, $75.9\%$ of gold documents (22/29) exceed 256 tokens, covering 9 of the 11 dev queries. Macro-averaged, $27.8\%$ of all gold documents exceed 256 tokens.
+
+\paragraph{A6a: Frozen dense 512 vs.\ 256.}
+Encoding with 512 tokens yields Macro nDCG@10 $= 0.27669$ versus $0.24783$ for 256 tokens ($\Delta = +0.02886$; $p_{\text{Holm}} = 0.6064$; 95\% bootstrap CI: $[+0.0041, +0.0608]$). Although the direction is positive, the Holm-corrected $p$-value is $0.61$ and the CI spans only positive values by a margin that \emph{does} include zero at this family-wise correction level. We therefore report the direction but make no reliability claim.
+
+\paragraph{A6b: Full proposed system with 512-token dense features.}
+Retraining the LambdaRank system with 512-token dense features yields Macro nDCG@10 $= 0.22046 \pm 0.01373$ ($\Delta = +0.03297$ vs.\ the 256-token proposed system, $0.18749 \pm 0.01919$; $p_{\text{Holm}} = 0.6174$; 95\% CI: $[-0.0019, +0.0731]$). The confidence interval spans zero. \textbf{We cannot claim reliable improvement from 512-token encoding in the full proposed pipeline at this training data scale.}
+
+\paragraph{A6c: MaxP chunked scoring.}
+Scoring by maximum chunk cosine similarity yields Macro nDCG@10 $= 0.09989$ ($\Delta = -0.14794$ vs.\ Dense256; $p_{\text{Holm}} = 0.0954$). MaxP chunking \emph{hurts} severely, likely because short, out-of-context chunks dominate similarity scores, breaking the coherent document-level relevance signal exploited by full-document 256-token encoding.
 
 \subsection{Findings About Temporal Feature Sparsity}
 We performed a dedicated audit of the temporal feature distributions across all 19,417 candidate pairs to understand the lack of sensitivity in Ablation A1. Only $21.9\%$ of dev queries (7 of 32) and $28.8\%$ of train queries (21 of 73) contain an explicit 4-digit year. Furthermore, $0.0\%$ of queries across both splits contain explicit range syntax (e.g., ``between $X$ and $Y$''). Consequently, explicit year overlap is non-zero on only $3.27\%$ of dev candidate pairs and $3.55\%$ of train pairs. Because temporal features remain constant or inactive for over $78\%$ of queries, removing them produces virtually no measurable change in macro nDCG@10 on the developmental benchmark. Realizing temporal sensitivity requires semantic date resolution and implicit temporal anchoring rather than relying solely on surface year strings.
@@ -55,8 +70,8 @@ Table~\ref{tab:subgroups} breaks down dev performance along query sub-categories
 \input{sections_a2/tab_subgroups.tex}
 
 \begin{itemize}
-    \item \textbf{Domain Disparity}: Macro scores obscure extreme variance across domains: \texttt{workplace} excels ($0.29772$), while \texttt{quant} struggles ($0.05479$) due to candidate recall limitations (45.0\%).
-    \item \textbf{Gold Document Multiplicity}: Queries with $\ge 3$ gold documents achieve higher nDCG@10 ($0.25059$) than single-gold queries ($0.07989$).
+    \item \textbf{Domain Disparity}: Macro scores obscure extreme variance: \texttt{workplace} excels ($0.29772$), while \texttt{quant} struggles ($0.05479$) due to low candidate recall (45.0\%).
+    \item \textbf{Gold Doc Density}: Queries with $\ge 3$ gold documents score higher ($0.25059$) than single-gold queries ($0.07989$).
 \end{itemize}
 
 \subsection{Pipeline Timing and Verification Artifacts}

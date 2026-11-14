@@ -11,11 +11,13 @@
 Full Proposed & 0.18749 $\pm$ 0.01919 & 0.0 & 0.0548 & 0.20995 & 0.29772 & Reference \\
 A1 No Temporal & 0.18358 $\pm$ 0.01378 & -0.00391 & 0.0548 & 0.21154 & 0.28438 & No (Within 1 SD) \\
 A2 No Dense & 0.13178 $\pm$ 0.01713 & -0.05571 & 0.03146 & 0.12716 & 0.23672 & Yes (Catastrophic) \\
-A3 No Lexical & 0.20360 $\pm$ 0.01654 & 0.01611 & 0.04408 & 0.26259 & 0.30414 & Yes (Lexical unhelpful) \\
+A3 No Lexical & 0.2036 $\pm$ 0.01654 & 0.01611 & 0.04408 & 0.26259 & 0.30414 & Yes (Lexical unhelpful) \\
 A4 Pointwise Logloss & 0.17543 $\pm$ 0.01162 & -0.01206 & 0.04209 & 0.18238 & 0.30183 & No (Within 1 SD) \\
 A5a Pool: BM25@50 Only & 0.05228 $\pm$ 0.00603 & -0.13521 & 0.0 & 0.04943 & 0.10741 & Yes (Severe ceiling drop) \\
 A5b Pool: Dense@100 Only & 0.18808 $\pm$ 0.00668 & 0.00059 & 0.04885 & 0.20938 & 0.30602 & No (Within 1 SD) \\
-A6 SeqLen 512 (Colab) & [Colab T4 Required] $\pm$ nan & nan & nan & nan & nan & Pending Colab run \\
+A6a Dense 512 (Frozen) & 0.27669 & 0.0892 & 0.09241 & 0.36343 & 0.35747 & No (CI spans SD) \\
+A6b Proposed 512-token & 0.22046 $\pm$ 0.01373 & 0.03297 & 0.05353 & 0.25203 & 0.35582 & No (CI spans zero) \\
+A6c MaxP Chunking & 0.09989 & -0.0876 & 0.0 & 0.0 & 0.29058 & No (MaxP hurts) \\
 A7 Without Query Prefix (Dense) & 0.22958 & -0.01353 & 0.05 & 0.39216 & 0.24659 & Yes (Prefix helps) \\
 \bottomrule
 \end{tabular}%
