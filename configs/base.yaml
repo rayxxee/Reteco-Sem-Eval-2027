@@ -1,0 +1,42 @@
+# Shared experiment configuration for Assignment 2
+domains:
+  - quant
+  - law
+  - workplace
+
+seeds:
+  - 42
+  - 43
+  - 44
+  - 45
+  - 46
+
+paths:
+  data_root: "data/raw/track1_tempo"
+  cache_dir: "outputs/embeddings_cache"
+  processed_dir: "data/processed"
+  output_root: "outputs/a2"
+  run_dir: "outputs/a2/runs"
+  table_dir: "outputs/a2/tables"
+  figure_dir: "outputs/a2/figures"
+  log_dir: "outputs/a2/logs"
+
+candidate_pool:
+  bm25_k: 100
+  dense_k: 100
+  max_candidates: 100
+
+dense:
+  model_name: "BAAI/bge-small-en-v1.5"
+  max_seq_len: 256
+  batch_size: 32
+  query_instruction: "Represent this sentence for searching relevant passages: "
+
+bm25:
+  k1: 0.9
+  b: 0.4
+  top_k: 100
+
+naming:
+  run_id_template: "{model}_{domain}_{split}_{seed}"
+  tag_template: "{model}_{domain}"
