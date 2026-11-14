@@ -1,0 +1,39 @@
+\section{Comparison Systems}
+\label{sec:comparison_systems}
+
+To benchmark our proposed framework rigorously, we implement and evaluate four baseline families spanning trivial heuristics, lexical indices, classical machine learning, and modern dense representations.
+
+\subsection{S1: Simple and Trivial Baselines}
+To understand whether the retrieval task is trivially solvable via length heuristics or simple random sampling, we implement:
+\begin{itemize}
+    \item \textbf{Random Ranking Baseline}: For each dev query, the entire domain corpus is randomly shuffled using a seeded pseudorandom number generator, and the top-100 documents are extracted. We evaluate across five random seeds (42--46). Because positive document density in the corpora is below $0.01\%$, the expected nDCG@10 of a random ranking is mathematically near zero ($0.00000 \pm 0.00000$).
+    \item \textbf{Length Prior Heuristics}: Documents are ranked unconditionally by token length, independent of the query text. We evaluate two variants: \emph{Shortest-First} and \emph{Longest-First}. Both heuristics yield exactly $0.00000$ nDCG@10 across all three domains, confirming that document length alone carries zero linear ranking capability.
+\end{itemize}
+
+\subsection{S2: Classical Lexical Baselines}
+\begin{itemize}
+    \item \textbf{BM25 (Official Task Baseline)}: Implemented following the official starter kit with $k_1=0.9$ and $b=0.4$ on alphanumeric lowercased tokens. Achieves Macro nDCG@10 = 0.01588.
+    \item \textbf{Corpus TF-IDF Cosine}: Fits an unconstrained $n$-gram TF-IDF vectorizer (sublinear term frequency scaling, English stop-word removal, max 15,000 features) on the corpus text and ranks documents by cosine similarity. Achieves Macro nDCG@10 = 0.14739.
+\end{itemize}
+
+\subsection{S3: Classical Supervised ML Baseline (Assignment 1)}
+We reproduce the supervised baseline from Assignment 1:
+\begin{itemize}
+    \item \textbf{Candidate Generator}: BM25 top-50 documents per query.
+    \item \textbf{Feature Representation}: The original 13 classical features (BM25 score, normalized BM25, TF-IDF cosine, reciprocal rank, token Jaccard overlap, query length, document length, log document length, length ratio, query has-year, doc has-year, year overlap, and year overlap fraction).
+    \item \textbf{Learning Algorithm}: Pointwise GBDT classifier (\texttt{LGBMClassifier}) minimizing binary cross-entropy loss with 100 trees, 15 leaves, and learning rate 0.05.
+    \item \textbf{Class Handling}: Trained on all available BM25 candidates without negative downsampling. Achieves Macro nDCG@10 = 0.05405.
+\end{itemize}
+
+\subsection{S4: Pretrained Dense Retrieval Baseline}
+We evaluate zero-shot bi-encoder retrieval using \texttt{BAAI/bge-small-en-v1.5}~\cite{bge_models}:
+\begin{itemize}
+    \item \textbf{Model Structure}: 12-layer Transformer producing 384-dimensional $L_2$-normalized dense embeddings.
+    \item \textbf{Inference Protocol}: Encodes corpus documents truncated to 256 tokens. Queries are prepended with the instruction \texttt{"Represent this sentence for searching relevant passages: "}.
+    \item \textbf{Scoring Head}: Dot product (equivalent to cosine similarity on unit vectors) over the entire corpus. Top-100 nearest documents are retrieved. Achieves Macro nDCG@10 = 0.24311.
+\end{itemize}
+
+\subsection{S5: Proposed System}
+\begin{quote}
+\textit{Our proposed system is distinguished by pairing an expansive hybrid candidate union pool ($\text{BM25}_{100} \cup \text{Dense}_{100}$) with a 27-dimensional feature space combining dense semantic geometry and symbolic temporal intervals, optimized directly for top-10 listwise nDCG via LambdaRank with negative downsampling.}
+\end{quote}
