@@ -1,0 +1,12 @@
+Subgroup Category,Subgroup,N_Queries,Mean_nDCG10,Std_nDCG10
+Domain,quant,10,0.04162,0.09162
+Domain,law,11,0.19212,0.25185
+Domain,workplace,11,0.3199,0.30601
+Query Year Presence,With Explicit Year,7,0.16698,0.22507
+Query Year Presence,Without Year (Implicit/Relative),25,0.19518,0.26955
+Gold Document Count,1 gold doc,9,0.08206,0.24617
+Gold Document Count,2 gold docs,10,0.21328,0.25452
+Gold Document Count,3+ gold docs,13,0.24439,0.26387
+Query Length Tercile,Short (T1),11,0.19695,0.25608
+Query Length Tercile,Medium (T2),10,0.0893,0.21625
+Query Length Tercile,Long (T3),11,0.27172,0.28285
