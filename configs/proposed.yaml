@@ -1,0 +1,67 @@
+# Configuration for Assignment 2 Reranking Experiments (Classical vs. Proposed)
+
+defaults:
+  base_config: "configs/base.yaml"
+
+domains:
+  - quant
+  - law
+  - workplace
+
+seeds:
+  - 42
+  - 43
+  - 44
+  - 45
+  - 46
+
+paths:
+  features_train: "data/processed/a2/features_train.parquet"
+  features_dev: "data/processed/a2/features_dev.parquet"
+  checkpoints_dir: "outputs/a2/checkpoints"
+  run_dir: "outputs/a2/runs"
+  table_dir: "outputs/a2/tables"
+  cv_results: "outputs/a2/tables/cv_results_proposed.csv"
+  main_results: "outputs/a2/tables/main_results.csv"
+
+# S3 Classical ML Baseline
+classical_baseline:
+  model_type: "lgbm_classifier"
+  objective: "binary"
+  learning_rate: 0.05
+  num_leaves: 15
+  n_estimators: 100
+  candidate_pool: "bm25_top50"
+  features:
+    - "bm25_score"
+    - "bm25_norm"
+    - "tfidf_cosine"
+    - "reciprocal_rank"
+    - "jaccard_overlap"
+    - "len_query"
+    - "len_doc"
+    - "log_len_doc"
+    - "len_ratio"
+    - "has_year_query"
+    - "has_year_doc"
+    - "year_overlap"
+    - "year_overlap_frac"
+
+# S5 Proposed System: LambdaMART Ranker
+proposed_system:
+  model_type: "lgbm_ranker"
+  objective: "lambdarank"
+  eval_metric: "ndcg"
+  eval_at: [10]
+  learning_rate: 0.05
+  min_child_samples: 5
+  feature_fraction: 0.8
+  bagging_fraction: 0.8
+  bagging_freq: 1
+  candidate_pool: "union"
+  max_negatives_per_query: 50
+  cv:
+    n_splits: 5
+    grid:
+      n_estimators: [50, 100, 200, 400]
+      num_leaves: [7, 15, 31]
