@@ -1,0 +1,58 @@
+================================================================================
+RETECO ASSIGNMENT 2: FULL END-TO-END BENCHMARK & TIMING AUDIT
+================================================================================
+
+>>> Running Stage 1: Baselines...
+    Completed in 40.7s
+
+>>> Running Stage 2: Candidate Pools...
+    Completed in 1.6s
+
+>>> Running Stage 3: Feature Extraction...
+    Completed in 183.2s
+
+>>> Running Stage 4: Ranker CV & Rerank...
+    Completed in 46.0s
+
+>>> Running Stage 4b: Checkpoint Resume...
+    Completed in 9.1s
+
+>>> Running Stage 5: Ablation Studies (A1-A5)...
+    Completed in 18.2s
+
+>>> Running Stage 6: Significance Tests...
+    Completed in 8.4s
+
+>>> Running Stage 7: A6/A7 Ablations & Holm Significance...
+    Completed in 38.6s
+
+>>> Running Stage 8a: LaTeX Tables...
+    Completed in 1.4s
+
+>>> Running Stage 8b: Report Number Macros...
+    Completed in 1.4s
+
+>>> Running Stage 9: Validation & Tests...
+    Completed in 2.1s
+
+>>> Running Stage 9b: Pytest Suite...
+    Completed in 10.4s
+
+================================================================================
+BENCHMARK SUMMARY: EXACT WALL-CLOCK TIMINGS PER STAGE
+================================================================================
+  Stage 1: Baselines                           :   40.7s (0.68 min)
+  Stage 2: Candidate Pools                     :    1.6s (0.03 min)
+  Stage 3: Feature Extraction                  :  183.2s (3.05 min)
+  Stage 4: Ranker CV & Rerank                  :   46.0s (0.77 min)
+  Stage 4b: Checkpoint Resume                  :    9.1s (0.15 min)
+  Stage 5: Ablation Studies (A1-A5)            :   18.2s (0.30 min)
+  Stage 6: Significance Tests                  :    8.4s (0.14 min)
+  Stage 7: A6/A7 Ablations & Holm Significance :   38.6s (0.64 min)
+  Stage 8a: LaTeX Tables                       :    1.4s (0.02 min)
+  Stage 8b: Report Number Macros               :    1.4s (0.02 min)
+  Stage 9: Validation & Tests                  :    2.1s (0.03 min)
+  Stage 9b: Pytest Suite                       :   10.4s (0.17 min)
+--------------------------------------------------------------------------------
+  Total Pipeline Execution                     :  360.9s (6.02 min)
+================================================================================

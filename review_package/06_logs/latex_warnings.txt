@@ -1,0 +1,27 @@
+Package inputenc Warning: inputenc package ignored with utf8 based engines.
+Package: infwarerr 2019/12/03 v1.5 Providing info/warning/error messages (HO)
+Overfull \hbox (27.70807pt too wide) in paragraph at lines 4--5
+Overfull \hbox (63.19836pt too wide) in paragraph at lines 9--10
+Overfull \hbox (2.67331pt too wide) in paragraph at lines 23--24
+Overfull \hbox (10.64632pt too wide) in paragraph at lines 42--43
+\TU/lmr/m/n/10 predictors; error analysis
+Overfull \hbox (15.51389pt too wide) in paragraph at lines 11--36
+Overfull \hbox (53.05159pt too wide) in paragraph at lines 16--17
+Overfull \hbox (7.31721pt too wide) in paragraph at lines 25--26
+Overfull \hbox (20.9511pt too wide) in paragraph at lines 27--28
+Overfull \hbox (90.21555pt too wide) in paragraph at lines 11--32
+Overfull \hbox (3.06047pt too wide) in paragraph at lines 33--34
+Overfull \hbox (30.49316pt too wide) in paragraph at lines 20--21
+Overfull \hbox (4.5449pt too wide) in paragraph at lines 23--24
+Overfull \hbox (51.5589pt too wide) in paragraph at lines 6--22
+LaTeX Warning: `h' float specifier changed to `ht'.
+Overfull \hbox (415.93906pt too wide) in paragraph at lines 6--18
+Overfull \hbox (184.29005pt too wide) in paragraph at lines 6--21
+LaTeX Warning: `h' float specifier changed to `ht'.
+Overfull \hbox (5.18794pt too wide) in paragraph at lines 35--36
+Overfull \hbox (218.97397pt too wide) in paragraph at lines 6--22
+Overfull \hbox (47.94887pt too wide) in paragraph at lines 6--23
+LaTeX Warning: `h' float specifier changed to `ht'.
+Overfull \hbox (26.2934pt too wide) in paragraph at lines 25--26
+
+Exit code: 0

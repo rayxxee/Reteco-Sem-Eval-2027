@@ -1,0 +1,129 @@
+domain,query_id,model,ndcg10
+quant,69707_1089,BM25,0.0
+quant,70097_1088,BM25,0.0
+quant,70819_1086,BM25,0.0
+quant,73356_1084,BM25,0.0
+quant,74929_1079,BM25,0.0
+quant,75646_1077,BM25,0.0
+quant,77873_1071,BM25,0.0
+quant,78710_1068,BM25,0.0
+quant,79564_1066,BM25,0.0
+quant,83939_1059,BM25,0.0
+quant,69707_1089,TF-IDF,0.0
+quant,70097_1088,TF-IDF,0.0
+quant,70819_1086,TF-IDF,0.38685
+quant,73356_1084,TF-IDF,0.61315
+quant,74929_1079,TF-IDF,0.0
+quant,75646_1077,TF-IDF,0.0
+quant,77873_1071,TF-IDF,0.20211
+quant,78710_1068,TF-IDF,0.0
+quant,79564_1066,TF-IDF,0.0
+quant,83939_1059,TF-IDF,0.0
+quant,69707_1089,LightGBM-Reranker,0.0
+quant,70097_1088,LightGBM-Reranker,0.0
+quant,70819_1086,LightGBM-Reranker,0.0
+quant,73356_1084,LightGBM-Reranker,0.0
+quant,74929_1079,LightGBM-Reranker,0.0
+quant,75646_1077,LightGBM-Reranker,0.0
+quant,77873_1071,LightGBM-Reranker,0.0
+quant,78710_1068,LightGBM-Reranker,0.0
+quant,79564_1066,LightGBM-Reranker,0.0
+quant,83939_1059,LightGBM-Reranker,0.0
+quant,69707_1089,Dense (bge-small),0.11285
+quant,70097_1088,Dense (bge-small),0.0
+quant,70819_1086,Dense (bge-small),0.19343
+quant,73356_1084,Dense (bge-small),0.61315
+quant,74929_1079,Dense (bge-small),0.0
+quant,75646_1077,Dense (bge-small),0.0
+quant,77873_1071,Dense (bge-small),0.0
+quant,78710_1068,Dense (bge-small),0.0
+quant,79564_1066,Dense (bge-small),0.0
+quant,83939_1059,Dense (bge-small),0.0
+law,101678_842,BM25,0.0
+law,102419_841,BM25,0.0
+law,102830_840,BM25,0.0
+law,102997_839,BM25,0.11752
+law,103233_838,BM25,0.20438
+law,103373_837,BM25,0.0
+law,103498_834,BM25,0.0
+law,103790_832,BM25,0.0
+law,104892_830,BM25,0.0
+law,106440_824,BM25,0.0
+law,106562_822,BM25,0.0
+law,101678_842,TF-IDF,0.11285
+law,102419_841,TF-IDF,0.0
+law,102830_840,TF-IDF,0.0
+law,102997_839,TF-IDF,0.73659
+law,103233_838,TF-IDF,0.20438
+law,103373_837,TF-IDF,0.0
+law,103498_834,TF-IDF,0.26688
+law,103790_832,TF-IDF,0.0
+law,104892_830,TF-IDF,0.0
+law,106440_824,TF-IDF,0.20438
+law,106562_822,TF-IDF,0.48997
+law,101678_842,LightGBM-Reranker,0.0
+law,102419_841,LightGBM-Reranker,0.0
+law,102830_840,LightGBM-Reranker,0.0
+law,102997_839,LightGBM-Reranker,0.11752
+law,103233_838,LightGBM-Reranker,0.19343
+law,103373_837,LightGBM-Reranker,0.0
+law,103498_834,LightGBM-Reranker,0.0
+law,103790_832,LightGBM-Reranker,0.0
+law,104892_830,LightGBM-Reranker,0.0
+law,106440_824,LightGBM-Reranker,0.0
+law,106562_822,LightGBM-Reranker,0.0
+law,101678_842,Dense (bge-small),0.0
+law,102419_841,Dense (bge-small),0.0
+law,102830_840,Dense (bge-small),0.12081
+law,102997_839,Dense (bge-small),0.63668
+law,103233_838,Dense (bge-small),0.54377
+law,103373_837,Dense (bge-small),0.0
+law,103498_834,Dense (bge-small),0.11305
+law,103790_832,Dense (bge-small),1.0
+law,104892_830,Dense (bge-small),0.63093
+law,106440_824,Dense (bge-small),0.49115
+law,106562_822,Dense (bge-small),0.53072
+workplace,168198_1227,BM25,0.0
+workplace,169903_1225,BM25,0.20211
+workplace,171543_1222,BM25,0.0
+workplace,179162_1214,BM25,0.0
+workplace,181712_1212,BM25,0.0
+workplace,181803_1211,BM25,0.0
+workplace,183145_1209,BM25,0.0
+workplace,190938_1203,BM25,0.0
+workplace,191906_1200,BM25,0.0
+workplace,194500_1197,BM25,0.0
+workplace,200148_1194,BM25,0.0
+workplace,168198_1227,TF-IDF,0.0
+workplace,169903_1225,TF-IDF,0.76536
+workplace,171543_1222,TF-IDF,0.0
+workplace,179162_1214,TF-IDF,0.0
+workplace,181712_1212,TF-IDF,0.61315
+workplace,181803_1211,TF-IDF,0.0
+workplace,183145_1209,TF-IDF,0.0
+workplace,190938_1203,TF-IDF,0.14804
+workplace,191906_1200,TF-IDF,0.0
+workplace,194500_1197,TF-IDF,0.0
+workplace,200148_1194,TF-IDF,0.0
+workplace,168198_1227,LightGBM-Reranker,0.0
+workplace,169903_1225,LightGBM-Reranker,0.0
+workplace,171543_1222,LightGBM-Reranker,0.0
+workplace,179162_1214,LightGBM-Reranker,0.0
+workplace,181712_1212,LightGBM-Reranker,0.0
+workplace,181803_1211,LightGBM-Reranker,0.0
+workplace,183145_1209,LightGBM-Reranker,0.0
+workplace,190938_1203,LightGBM-Reranker,0.0
+workplace,191906_1200,LightGBM-Reranker,0.0
+workplace,194500_1197,LightGBM-Reranker,0.0
+workplace,200148_1194,LightGBM-Reranker,0.0
+workplace,168198_1227,Dense (bge-small),0.0
+workplace,169903_1225,Dense (bge-small),0.37029
+workplace,171543_1222,Dense (bge-small),0.0
+workplace,179162_1214,Dense (bge-small),0.55315
+workplace,181712_1212,Dense (bge-small),0.51096
+workplace,181803_1211,Dense (bge-small),0.0
+workplace,183145_1209,Dense (bge-small),0.26407
+workplace,190938_1203,Dense (bge-small),0.47762
+workplace,191906_1200,Dense (bge-small),0.45251
+workplace,194500_1197,Dense (bge-small),0.0
+workplace,200148_1194,Dense (bge-small),0.31546

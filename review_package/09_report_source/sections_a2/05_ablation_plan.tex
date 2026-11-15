@@ -1,0 +1,35 @@
+\section{Ablation Plan}
+\label{sec:ablation_plan}
+
+To evaluate the marginal contribution of each architectural component, we conduct a systematic suite of seven ablation experiments (A1--A7). Table~\ref{tab:ablation_plan} outlines the hypothesis, experimental modification, and expected behavioral interpretation for each condition.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{\textbf{Systematic Ablation Experiment Design.} Each ablation isolates a specific feature group, training objective, or candidate retrieval mechanism to verify empirical hypotheses.}
+\label{tab:ablation_plan}
+\begin{tabular}{lp{4.2cm}p{5.0cm}p{4.2cm}}
+\toprule
+\textbf{Ablation} & \textbf{Experimental Modification} & \textbf{Driving Hypothesis} & \textbf{Interpretation / Metric Effect} \\
+\midrule
+\textbf{A1: No Temporal} & Remove all 11 temporal features (year overlap, min/mean distances, spans, range indicators). & Temporal features provide critical discriminative power on date-sensitive queries. & If performance drops, explicit chronological reasoning is necessary beyond dense semantics. \\
+\midrule
+\textbf{A2: No Dense} & Remove all dense semantic features (\texttt{dense\_score}, \texttt{dense\_rank}, norm, \texttt{in\_dense}, \texttt{rank\_fusion}). & Dense geometric representations provide the primary relevance signal. & Tests whether lexical and temporal features can maintain competitive ranking without dense embeddings. \\
+\midrule
+\textbf{A3: No Lexical} & Remove BM25 scores, ranks, TF-IDF cosine, and token Jaccard overlap. & Lexical features add marginal value once dense semantic similarity is present. & Verifies whether exact keyword overlap is redundant in the presence of strong bi-encoders. \\
+\midrule
+\textbf{A4: Pointwise Loss} & Replace pairwise LambdaRank with pointwise binary cross-entropy on identical 27 features. & Listwise optimization of top-10 nDCG significantly outperforms independent pair scoring. & Quantifies the ranking benefit derived strictly from listwise surrogate gradients ($|\Delta\text{nDCG}|$). \\
+\midrule
+\textbf{A5a: BM25 Pool Only} & Restrict candidates strictly to BM25 top-50 documents per query. & BM25 candidate recall ceiling severely cripples downstream reranker capability. & Highlights the danger of lexical candidate bottlenecks in semantic/temporal tasks. \\
+\midrule
+\textbf{A5b: Dense Pool Only} & Restrict candidates strictly to Dense top-100 documents per query. & Dense pool captures almost all relevant documents without requiring lexical union. & Tests whether hybrid lexical-dense union is genuinely superior to dense-only generation. \\
+\midrule
+\textbf{A6: Max Seq Length} & Encode documents with max length 512 vs. 256 tokens (requires Colab T4 GPU). & Truncating documents at 256 tokens discards critical temporal anchors in long posts. & Evaluates whether document tail truncation explains retrieval failures on long documents. \\
+\midrule
+\textbf{A7: Query Prefix} & Remove the BGE instruction prefix \texttt{"Represent this sentence..."} from query encoding. & The instruction prefix aligns query representations for asymmetric passage retrieval. & Measures the zero-shot empirical gain provided by model prompt tuning. \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Empirical Ablation Outcomes}
+The empirical results of this ablation suite (executed across 5 random seeds) are presented in Section~\ref{sec:preliminary_results} and Table~\ref{tab:ablations}. Notably, we strictly adhere to scientific verification standards: any observed performance delta that falls within one standard deviation ($\pm \sigma$) is classified as statistically indistinguishable from zero.

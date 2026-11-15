@@ -1,5 +1,5 @@
 domain,n_gold_docs,n_gold_long_256,share_gold_long_256,n_queries_gold_long,n_queries_gold_short,ndcg10_gold_long_queries,ndcg10_gold_short_queries
 quant,21,0,0.0,0,10,0.0,0.05479
-law,29,0,0.0,0,11,0.0,0.20995
-workplace,29,22,0.7586,9,2,0.36388,0.0
-MACRO,79,22,0.2785,9,23,0.36388,0.12423
+law,29,1,0.0345,1,10,0.08525,0.22242
+workplace,29,23,0.7931,10,1,0.32749,0.0
+MACRO,79,24,0.3038,11,21,0.30547,0.132

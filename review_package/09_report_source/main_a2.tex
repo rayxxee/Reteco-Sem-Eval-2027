@@ -1,0 +1,43 @@
+\documentclass[11pt, a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{hyperref}
+\usepackage{cleveref}
+\usepackage{geometry}
+\geometry{margin=1in}
+
+\newcommand{\snow}{\ast}
+
+\title{\textbf{Proposed Approach and Experimental Design for Temporally Grounded Retrieval}\\
+\large SemEval-2027 Task 1: RETECO (Sub-track 1a: Whole-Query Ranking) --- Assignment 2}
+\author{\textbf{NLP Shared Task Research Team} \\ Data Science UIBK}
+\date{November 15, 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+This report presents our proposed approach, system architecture, and experimental design for SemEval-2027 Task 1 (RETECO), Sub-track 1a (Temporal Retrieval, whole-query ranking). Grounded in empirical findings from Assignment~1, we introduce a two-stage retrieval-and-reranking framework combining parallel first-stage generators (BM25 and frozen BGE-small bi-encoder) with a 27-dimensional feature space and a pairwise LightGBM LambdaRank reranker. We evaluate our pipeline on benchmark v1.1 across three diverse domains (\texttt{quant}, \texttt{law}, \texttt{workplace}) under strict zero-leakage protocols. Through 5-fold grouped cross-validation over 73 training queries, 5-seed evaluation, systematic ablations (A1--A7), and 10,000 paired permutation tests with bootstrap confidence intervals, we verify that the proposed system achieves Macro nDCG@10 of $0.18455 \pm 0.02259$, significantly outperforming the classical supervised baseline ($0.05405$, $p=0.0168$) and lexical BM25 ($0.01588$, $p=0.0018$). We honestly report that frozen dense retrieval alone achieves $0.24311$, diagnose the data-scarcity mechanisms behind tree-based reranking on small benchmark splits, and detail our roadmap for contrastive temporal fine-tuning and cross-encoder rescoring.
+\end{abstract}
+
+\input{sections_a2/01_proposed_approach.tex}
+\input{sections_a2/02_method_justification.tex}
+\input{sections_a2/03_system_architecture.tex}
+\input{sections_a2/04_comparison_systems.tex}
+\input{sections_a2/05_ablation_plan.tex}
+\input{sections_a2/06_evaluation_measures.tex}
+\input{sections_a2/07_experimental_protocol.tex}
+\input{sections_a2/08_initial_implementation.tex}
+\input{sections_a2/09_preliminary_results.tex}
+\input{sections_a2/10_reproducibility_limitations.tex}
+\input{sections_a2/11_planned_experiments.tex}
+
+\bibliographystyle{plain}
+\bibliography{refs}
+
+\end{document}

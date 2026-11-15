@@ -1,0 +1,5 @@
+Domain,Dev_Queries,Total_Gold_Docs,BM25_Recall@50_Macro,BM25_Recall@50_Micro,BM25_Recall@100_Macro,BM25_Recall@100_Micro
+quant,10,21,0.0,0.0,0.1,0.09524
+law,11,29,0.18182,0.2069,0.2,0.24138
+workplace,11,29,0.1697,0.17241,0.24848,0.27586
+Macro,32,79,0.11717,0.10345,0.18283,0.16831

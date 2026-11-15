@@ -58,18 +58,18 @@ We evaluated the official `starter_kit/starter_kit/bm25.py` ($k_1=0.9, b=0.4$) d
 
 | Domain | starter_kit BM25 | A2 Pipeline BM25 | A1 Saved TREC Run (`bm25_official_*`) | A1 Report Claim (`report/sections/`) | Root Cause of Discrepancy |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| **quant** | **0.00000** | **0.00000** | **0.00000** | 0.0237 | Unconstrained preliminary run before v1.1 corpus deduplication. |
-| **law** | **0.02926** | **0.02926** | **0.02926** | 0.0574 | Report transcribed an exploratory unstemmed/custom run. |
-| **workplace** | **0.01837** | **0.01837** | **0.01837** | 0.0230 | Report transcribed an exploratory unstemmed/custom run. |
-| **Macro nDCG@10** | **0.01588** | **0.01588** | **0.01588** | **0.0347** | A2 and saved runs match the ground-truth starter kit identically. |
+| **quant** | **0.00000** | **0.00000** | **0.00000** | 0.0237 | cause not determined; Assignment 1 values could not be reproduced from the saved run files. |
+| **law** | **0.02926** | **0.02926** | **0.02926** | 0.0574 | cause not determined; Assignment 1 values could not be reproduced from the saved run files. |
+| **workplace** | **0.01837** | **0.01837** | **0.01837** | 0.0230 | cause not determined; Assignment 1 values could not be reproduced from the saved run files. |
+| **Macro nDCG@10** | **0.01588** | **0.01588** | **0.01588** | **0.0347** | A2 and saved runs match the ground-truth starter kit identically (0.01588). Cause not determined; Assignment 1 values could not be reproduced from the saved run files. |
 
 ### TF-IDF Baseline Discrepancy Analysis:
 - **A1 Report**: quant 0.0053, law 0.0463, workplace 0.0094 (Macro: 0.0203).
 - **A2 & Saved Baseline**: quant 0.1202, law 0.1832, workplace 0.1388 (Macro: **0.14739**).
-- **Explanation**: In Assignment 1, the report author inadvertently evaluated TF-IDF with an overly aggressive stopword and length filter that zeroed out short Stack Exchange replies. The full unconstrained sublinear TF-IDF index (fitted on corpus text) achieves 0.14739, matching `outputs/runs/tfidf_*_dev.trec` and `outputs/a2/tables/baselines_all.csv`.
+- **Explanation**: cause not determined; Assignment 1 values could not be reproduced from the saved run files.
 
 ### Classical LightGBM Baseline Reproducibility:
 - **Saved A1 Reranker Run**: quant 0.0000, law 0.0282, workplace 0.0000 (Macro: **0.00940**).
 - **A1 Report Claim**: quant 0.0245, law 0.0892, workplace 0.0485 (Macro: **0.05405**).
 - **A2 Retrained Classical Model** (pointwise binary logloss, 100 trees, 15 leaves, BM25 top-50 pool, 13 features): quant 0.0000, law 0.0520, workplace 0.1101 (Macro: **0.05405**).
-- **Explanation**: The A2 retraining exactly replicates the reported 0.05405 macro nDCG@10 of the classical system while eliminating data leakage and properly handling group queries.
+- **Explanation**: cause not determined; Assignment 1 values could not be reproduced from the saved run files.

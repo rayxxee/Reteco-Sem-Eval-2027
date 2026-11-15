@@ -1,0 +1,50 @@
+Colab Embeddings File Listing (data/processed/a2/colab/)
+======================================================================
+chunk_to_doc_index_law.npy                          0.41 MB
+chunk_to_doc_index_quant.npy                        0.24 MB
+chunk_to_doc_index_workplace.npy                    0.33 MB
+doc_ids_law.json                                    1.20 MB
+doc_ids_quant.json                                  0.88 MB
+doc_ids_workplace.json                              1.70 MB
+emb_chunks_law.npy                                 78.58 MB
+emb_chunks_quant.npy                               46.06 MB
+emb_chunks_workplace.npy                           63.97 MB
+emb_docs_law_len256.npy                            26.45 MB
+emb_docs_law_len512.npy                            26.45 MB
+emb_docs_quant_len256.npy                          18.34 MB
+emb_docs_quant_len512.npy                          18.34 MB
+emb_docs_workplace_len256.npy                      31.92 MB
+emb_docs_workplace_len512.npy                      31.92 MB
+emb_q_law_dev_noprefix_len256.npy                   0.01 MB
+emb_q_law_dev_noprefix_len512.npy                   0.01 MB
+emb_q_law_dev_prefix_len256.npy                     0.01 MB
+emb_q_law_dev_prefix_len512.npy                     0.01 MB
+emb_q_law_train_noprefix_len256.npy                 0.02 MB
+emb_q_law_train_noprefix_len512.npy                 0.02 MB
+emb_q_law_train_prefix_len256.npy                   0.02 MB
+emb_q_law_train_prefix_len512.npy                   0.02 MB
+emb_q_quant_dev_noprefix_len256.npy                 0.01 MB
+emb_q_quant_dev_noprefix_len512.npy                 0.01 MB
+emb_q_quant_dev_prefix_len256.npy                   0.01 MB
+emb_q_quant_dev_prefix_len512.npy                   0.01 MB
+emb_q_quant_train_noprefix_len256.npy               0.02 MB
+emb_q_quant_train_noprefix_len512.npy               0.02 MB
+emb_q_quant_train_prefix_len256.npy                 0.02 MB
+emb_q_quant_train_prefix_len512.npy                 0.02 MB
+emb_q_workplace_dev_noprefix_len256.npy             0.01 MB
+emb_q_workplace_dev_noprefix_len512.npy             0.01 MB
+emb_q_workplace_dev_prefix_len256.npy               0.01 MB
+emb_q_workplace_dev_prefix_len512.npy               0.01 MB
+emb_q_workplace_train_noprefix_len256.npy           0.02 MB
+emb_q_workplace_train_noprefix_len512.npy           0.02 MB
+emb_q_workplace_train_prefix_len256.npy             0.02 MB
+emb_q_workplace_train_prefix_len512.npy             0.02 MB
+query_ids_law_dev.json                              0.00 MB
+query_ids_law_train.json                            0.00 MB
+query_ids_quant_dev.json                            0.00 MB
+query_ids_quant_train.json                          0.00 MB
+query_ids_workplace_dev.json                        0.00 MB
+query_ids_workplace_train.json                      0.00 MB
+======================================================================
+Total Files: 45 | Total Size: 347.11 MB
+NOTE: Raw .npy arrays are omitted from review package to satisfy repository size constraints.

@@ -1,0 +1,27 @@
+﻿py : C:\Users\Rayya\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\utils\validation.py:2691: 
+UserWarning: X does not have valid feature names, but LGBMRanker was fitted with feature names
+At line:1 char:182
++ ... TECO semeval 2027"; py -3.12 src/a2/check_determinism.py 2>&1 | Out-F ...
++                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (C:\Users\Rayya\...h feature names:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  warnings.warn(
+C:\Users\Rayya\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\utils\validation.py:2691: 
+UserWarning: X does not have valid feature names, but LGBMRanker was fitted with feature names
+  warnings.warn(
+================================================================================
+DETERMINISM VERIFICATION CHECK
+================================================================================
+
+Running Run 1 with seed=42...
+Run 1 Macro nDCG@10 = 0.17220
+
+Running Run 2 with seed=42...
+Run 2 Macro nDCG@10 = 0.17220
+
+Max absolute difference in raw predictions: 0.00e+00
+Difference in Macro nDCG@10: 0.00e+00
+TREC run ranking identical: True
+
+STATUS: PASS - Pipeline is 100% deterministic under fixed seed 42.

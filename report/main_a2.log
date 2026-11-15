@@ -272,6 +272,13 @@ Package: array 2021/10/04 v2.5f Tabular extension package (FMi)
 \TX@delta=\dimen173
 \TX@cols=\count283
 \TX@ftn=\toks25
+) (pdflscape.sty
+Package: pdflscape 2019/12/05 v0.12 Display of landscape pages in PDF (HO)
+ (lscape.sty
+Package: lscape 2020/05/28 v3.02 Landscape Pages (DPC)
+)
+Package pdflscape Info: Auto-detected driver: dvipdfm (xetex) on input line 98.
+
 ) (geometry.sty
 Package: geometry 2020/01/02 v5.9 Page Geometry
  (ifvtex.sty
@@ -289,7 +296,8 @@ Package: ifvtex 2019/10/25 v1.7 ifvtex legacy package. Use iftex instead.
 \Gm@layouthoffset=\dimen180
 \Gm@layoutvoffset=\dimen181
 \Gm@dimlist=\toks26
-) (l3backend-xetex.def
+)
+(sections_a2/numbers.tex) (l3backend-xetex.def
 File: l3backend-xetex.def 2022-02-07 L3 backend support: XeTeX
 \c__kernel_sys_dvipdfmx_version_int=\count287
 \l__color_backend_stack_int=\count288
@@ -302,34 +310,34 @@ File: l3backend-xetex.def 2022-02-07 L3 backend support: XeTeX
 ) (main_a2.aux)
 \openout1 = `main_a2.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 22.
-LaTeX Font Info:    ... okay on input line 22.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 22.
-LaTeX Font Info:    ... okay on input line 22.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 22.
-LaTeX Font Info:    ... okay on input line 22.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 22.
-LaTeX Font Info:    ... okay on input line 22.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 22.
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 25.
+LaTeX Font Info:    ... okay on input line 25.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 25.
+LaTeX Font Info:    ... okay on input line 25.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 25.
+LaTeX Font Info:    ... okay on input line 25.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 25.
+LaTeX Font Info:    ... okay on input line 25.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 25.
 LaTeX Font Info:    Trying to load font information for TS1+cmr on input line 2
-2.
-
-(ts1cmr.fd
+5.
+ (ts1cmr.fd
 File: ts1cmr.fd 2019/12/16 v2.5j Standard LaTeX font definitions
 )
-LaTeX Font Info:    ... okay on input line 22.
-LaTeX Font Info:    Checking defaults for TU/lmr/m/n on input line 22.
-LaTeX Font Info:    ... okay on input line 22.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 22.
-LaTeX Font Info:    ... okay on input line 22.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 22.
-LaTeX Font Info:    ... okay on input line 22.
-LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 22.
-LaTeX Font Info:    ... okay on input line 22.
-LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 22.
-LaTeX Font Info:    ... okay on input line 22.
-Package hyperref Info: Link coloring OFF on input line 22.
- (nameref.sty
+LaTeX Font Info:    ... okay on input line 25.
+LaTeX Font Info:    Checking defaults for TU/lmr/m/n on input line 25.
+LaTeX Font Info:    ... okay on input line 25.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 25.
+LaTeX Font Info:    ... okay on input line 25.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 25.
+LaTeX Font Info:    ... okay on input line 25.
+LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 25.
+LaTeX Font Info:    ... okay on input line 25.
+LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 25.
+LaTeX Font Info:    ... okay on input line 25.
+Package hyperref Info: Link coloring OFF on input line 25.
+
+(nameref.sty
 Package: nameref 2021-04-02 v2.47 Cross-referencing by name of section
  (refcount.sty
 Package: refcount 2019/12/15 v3.6 Data extraction from label references (HO)
@@ -338,11 +346,10 @@ Package: gettitlestring 2019/12/15 v1.6 Cleanup title references (HO)
 )
 \c@section@level=\count294
 )
-LaTeX Info: Redefining \ref on input line 22.
-LaTeX Info: Redefining \pageref on input line 22.
-LaTeX Info: Redefining \nameref on input line 22.
- (main_a2.out)
-(main_a2.out)
+LaTeX Info: Redefining \ref on input line 25.
+LaTeX Info: Redefining \pageref on input line 25.
+LaTeX Info: Redefining \nameref on input line 25.
+ (main_a2.out) (main_a2.out)
 \@outlinefile=\write3
 \openout3 = `main_a2.out'.
 
@@ -381,12 +388,12 @@ LaTeX Info: Redefining \nameref on input line 22.
 * \@reversemarginfalse
 * (1in=72.27pt=25.4mm, 1cm=28.453pt)
 
-LaTeX Font Info:    Trying to load font information for U+msa on input line 25.
+LaTeX Font Info:    Trying to load font information for U+msa on input line 28.
 
 (umsa.fd
 File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 25.
+LaTeX Font Info:    Trying to load font information for U+msb on input line 28.
 
  (umsb.fd
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
@@ -400,16 +407,6 @@ Overfull \hbox (2.67331pt too wide) in paragraph at lines 23--24
  []
 
 [2]) (sections_a2/02_method_justification.tex
-Underfull \hbox (badness 1303) in paragraph at lines 37--37
-\TU/lmr/m/n/10 trieval (Macro nDCG@10
- []
-
-
-Underfull \hbox (badness 1005) in paragraph at lines 37--37
-\TU/lmr/m/n/10 = 0.2431) massively out-
- []
-
-
 Underfull \hbox (badness 10000) in paragraph at lines 37--37
 []|\TU/lmr/m/n/10 Adopt frozen
  []
@@ -470,6 +467,11 @@ Underfull \hbox (badness 2856) in paragraph at lines 37--37
  []
 
 
+Underfull \hbox (badness 8113) in paragraph at lines 37--37
+\TU/lmr/m/n/10 3,000+); dense encoder
+ []
+
+
 Underfull \hbox (badness 1874) in paragraph at lines 37--37
 \TU/lmr/m/n/10 log-length, length ratios, and
  []
@@ -486,7 +488,7 @@ Underfull \hbox (badness 3128) in paragraph at lines 37--37
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 37--37
-\TU/lmr/m/n/10 achieved only 0.0541
+\TU/lmr/m/n/10 achieved only 0.05405
  []
 
 
@@ -512,17 +514,11 @@ Underfull \hbox (badness 10000) in paragraph at lines 37--37
 ) (sections_a2/03_system_architecture.tex
 File: architecture.pdf Graphic file (type pdf)
 <use architecture.pdf>
- [3]
-Overfull \hbox (7.31721pt too wide) in paragraph at lines 25--26
-\TU/lmr/m/n/10.95 normalized dense similarity ($[]$), dense candidate rank, and
- a binary indicator \TU/lmtt/m/n/10.95 in_dense\TU/lmr/m/n/10.95 . 
- []
-
-[4]
+ [3] [4]
 File: workflow.pdf Graphic file (type pdf)
 <use workflow.pdf>
- [5]) (sections_a2/04_comparison_systems.tex [6])
-(sections_a2/05_ablation_plan.tex
+ [5])
+(sections_a2/04_comparison_systems.tex [6]) (sections_a2/05_ablation_plan.tex
 Underfull \hbox (badness 10000) in paragraph at lines 37--37
 []|\TU/lmr/m/n/10 Remove all 11 tempo-
  []
@@ -718,14 +714,8 @@ Underfull \hbox (badness 3000) in paragraph at lines 37--37
  []
 
 ) (sections_a2/06_evaluation_measures.tex [7])
-(sections_a2/07_experimental_protocol.tex [8] [9]
-Overfull \hbox (3.06047pt too wide) in paragraph at lines 33--34
-[]\TU/lmr/bx/n/10.95 Software Stack\TU/lmr/m/n/10.95 : Python 3.12.10, \TU/lmtt
-/m/n/10.95 lightgbm 4.6.0\TU/lmr/m/n/10.95 , \TU/lmtt/m/n/10.95 pytrec_eval 0.5
-.10\TU/lmr/m/n/10.95 , \TU/lmtt/m/n/10.95 scikit-learn
- []
-
-) (sections_a2/08_initial_implementation.tex [10]
+(sections_a2/07_experimental_protocol.tex [8] [9])
+(sections_a2/08_initial_implementation.tex [10]
 (sections_a2/tab_candidate_recall.tex
 
 LaTeX Warning: `h' float specifier changed to `ht'.
@@ -738,14 +728,27 @@ File: ablation_bar.pdf Graphic file (type pdf)
 
 LaTeX Warning: `h' float specifier changed to `ht'.
 
-[11] [12] (sections_a2/tab_significance.tex) (sections_a2/tab_subgroups.tex
+[11] [12] (sections_a2/tab_significance.tex [13] [14] [15] [16])
+Overfull \hbox (4.14049pt too wide) in paragraph at lines 68--69
+[]\TU/lmr/m/n/10.95 Frozen Dense over lexical BM25 is statistically significant
+: mean paired difference $\OT1/cmr/m/n/10.95 +0\OML/cmm/m/it/10.95 :\OT1/cmr/m/
+n/10.95 23146$\TU/lmr/m/n/10.95 ,
+ []
 
-LaTeX Warning: `h' float specifier changed to `ht'.
+(sections_a2/tab_subgroups.tex))
+(sections_a2/10_reproducibility_limitations.tex [17
 
-)) (sections_a2/10_reproducibility_limitations.tex [13])
-(sections_a2/11_planned_experiments.tex [14]) (main_a2.bbl [15]) [16] [17]
-[18] [19] (main_a2.aux)
+
+]
+Overfull \hbox (5.70326pt too wide) in paragraph at lines 13--14
+\TU/lmr/m/n/10.95 Both scripts execute all reproduction pipeline stages sequent
+ially in approximately $\OT1/cmr/m/n/10.95 6\OML/cmm/m/it/10.95 :\OT1/cmr/m/n/1
+0.95 02$ \TU/lmr/m/n/10.95 min-
+ []
+
+) (sections_a2/11_planned_experiments.tex [18]) (main_a2.bbl [19]) [20]
+(main_a2.aux)
 Package rerunfilecheck Info: File `main_a2.out' has not changed.
-(rerunfilecheck)             Checksum: 68BE923DAFD89C23D7FE558624A4A619;11915.
+(rerunfilecheck)             Checksum: CC8687E321BBCD62DAA28061A52D3E55;12001.
  )
-Output written on main_a2.xdv (19 pages, 480876 bytes).
+Output written on main_a2.xdv (20 pages, 511152 bytes).

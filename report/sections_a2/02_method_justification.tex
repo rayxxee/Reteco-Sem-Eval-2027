@@ -13,7 +13,7 @@ Every architectural design decision in our proposed system is grounded in empiri
 \toprule
 \textbf{Evidence from Assignment 1} & \textbf{Design Decision} & \textbf{Expected Effect and Justification} \\
 \midrule
-\textbf{Observation 1}: Dense retrieval (Macro nDCG@10 = 0.2431) massively outperforms BM25 (0.0159) by 15.3$\times$. &
+\textbf{Observation 1}: Dense retrieval (Macro nDCG@10 = \MacroDense) massively outperforms BM25 (\MacroBM) by 15.3$\times$. &
 Adopt frozen \texttt{bge-small-en-v1.5} bi-encoder as the primary candidate generator and include dense score/rank features. &
 Overcomes vocabulary mismatch in Stack Exchange queries where semantic concepts lack lexical overlap~\cite{bge_models,bright}. \\
 \midrule
@@ -25,11 +25,11 @@ Elevates the gold document recall ceiling from 11.7\% (BM25@50 dev) to 67.4\% (U
 Expand temporal feature set to 11 explicit features: $\min$ year distance, query coverage, doc span, and explicit range containment. &
 Directly penalizes chronologically conflicting documents (e.g., retrieving a 2012 tax law article for a 2021 legislative query)~\cite{timeqa,tempo}. \\
 \midrule
-\textbf{Observation 4}: Document lengths are strongly right-skewed (median 145--151 tokens, max 3,000+); dense encoder truncates at 256 tokens. &
+\textbf{Observation 4}: Document lengths are strongly right-skewed (median \DocMedTokenRange\ whitespace tokens, max 3,000+); dense encoder truncates at 256 tokens. &
 Extract document-level length, log-length, length ratios, and full-text temporal statistics across untruncated text. &
 Supplies global document context and compensates for truncation loss in the bi-encoder without exceeding CPU compute limits. \\
 \midrule
-\textbf{Observation 5}: Classical pointwise GBDT reranker achieved only 0.0541 nDCG@10, primarily crippled by being restricted to BM25 top-50 candidates (ceiling 11.7\% recall). &
+\textbf{Observation 5}: Classical pointwise GBDT reranker achieved only \MacroClassical\ nDCG@10, primarily crippled by being restricted to BM25 top-50 candidates (ceiling 11.7\% recall). &
 Expand candidate pool to BM25+Dense union and optimize listwise/pairwise ranking with LightGBM LambdaRank~\cite{lightgbm}. &
 Eliminates candidate starvation while directly optimizing top-rank document order via $|\Delta\text{nDCG}|$ gradient weighting~\cite{rankr1}. \\
 \bottomrule

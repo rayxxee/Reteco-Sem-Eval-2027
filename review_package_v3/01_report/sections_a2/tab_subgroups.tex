@@ -1,0 +1,25 @@
+\begin{table}[h]
+\centering
+\small
+\caption{\textbf{Subgroup Stratification Analysis for the Proposed System on Dev Split.} Mean and standard deviation of nDCG@10 broken down by domain, temporal query characteristics, gold document density, and query token length terciles.}
+\label{tab:subgroups}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llccc}
+\toprule
+\textbf{Stratification Dimension} & \textbf{Subgroup} & \textbf{Queries} & \textbf{Mean nDCG@10} & \textbf{Std. Dev.} \\
+\midrule
+Domain & quant & 10 & 0.05479 & 0.11476 \\
+ & law & 11 & 0.20995 & 0.22509 \\
+ & workplace & 11 & 0.29772 & 0.29191 \\
+Query Year Presence & With Explicit Year & 7 & 0.17461 & 0.17931 \\
+ & Without Year (Implicit/Relative) & 25 & 0.19640 & 0.25792 \\
+Gold Document Count & 1 gold doc & 9 & 0.07989 & 0.19598 \\
+ & 2 gold docs & 10 & 0.21557 & 0.24341 \\
+ & 3+ gold docs & 13 & 0.25059 & 0.25630 \\
+Query Length Tercile & Short (T1) & 11 & 0.21368 & 0.23496 \\
+ & Medium (T2) & 10 & 0.08354 & 0.22073 \\
+ & Long (T3) & 11 & 0.26786 & 0.24807 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}

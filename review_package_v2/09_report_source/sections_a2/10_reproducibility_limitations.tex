@@ -1,0 +1,26 @@
+\section{Reproducibility and Limitations}
+\label{sec:reproducibility_limitations}
+
+\subsection{Reproducibility Checklist and Environment Freeze}
+Full reproducibility of all results, figures, and tables is guaranteed through the following artifacts preserved in the repository:
+\begin{itemize}
+    \item \textbf{Complete Environment Freeze}: \texttt{outputs/a2/environment.txt} records the complete \texttt{pip freeze} output, OS details (Windows 11 AMD64), Python version (3.12.10), and the exact git commit hash.
+    \item \textbf{Single-Command Execution}:
+    \begin{itemize}
+        \item Linux / macOS: \texttt{bash run\_all\_a2.sh} (or \texttt{bash run\_all\_a2.sh --smoke})
+        \item Windows PowerShell: \texttt{.\textbackslash run\_all\_a2.ps1} (or \texttt{.\textbackslash run\_all\_a2.ps1 -Smoke})
+    \end{itemize}
+    Both scripts execute all 7 pipeline stages sequentially in under 4.5 minutes on CPU.
+    \item \textbf{Automated Test Suite}: \texttt{pytest tests/ -v} verifies hand-calculated nDCG@10 formulas, aggregation arithmetic, TREC run I/O, zero label leakage, and Parquet data integrity.
+    \item \textbf{Deterministic Checkpoints}: Re-running inference with identical random seeds produces exact zero difference ($\Delta = 0.00000$).
+\end{itemize}
+
+\subsection{Methodological and Computational Limitations}
+We explicitly acknowledge five key limitations in our current experimental setup:
+\begin{enumerate}
+    \item \textbf{Small Developmental Sample Size}: Evaluating on only 32 dev queries yields statistical confidence intervals of width $\approx \pm 0.09$ nDCG@10. Moderate differences cannot be separated from sampling noise.
+    \item \textbf{Subset of Benchmark Domains (3 of 13)}: Experiments are restricted to \texttt{quant}, \texttt{law}, and \texttt{workplace}. The official hidden test set spans 13 distinct domains, introducing substantial potential for domain shift.
+    \item \textbf{Candidate Pool Recall Bottleneck}: The first-stage candidate union caps dev gold document recall at 67.37\% (and only 45.0\% in \texttt{quant}). No downstream reranker can recover relevant documents omitted from the candidate pool.
+    \item \textbf{CPU Compute Constraints}: Local execution without GPU prevents end-to-end fine-tuning of deep transformer bi-encoders or cross-encoders.
+    \item \textbf{General-Purpose Semantic Mismatch on Formulas}: Dense encoders pretrained on natural text struggle to parse mathematical notation and calculus in the \texttt{quant} domain.
+\end{enumerate}

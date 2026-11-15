@@ -1,0 +1,50 @@
+\section{System Architecture}
+\label{sec:system_architecture}
+
+The end-to-end architecture of our proposed retrieval-and-reranking system is depicted in Figure~\ref{fig:architecture}. The pipeline strictly isolates deterministic, frozen pretrained, and supervised trained components.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{architecture.pdf}
+\caption{\textbf{System Architecture of the Proposed Temporal Reranking Pipeline.} The framework flows left-to-right through seven stages: (1) Raw query and corpus ingestion, (2) Dual preprocessing, (3) Parallel candidate generation via BM25 and frozen \texttt{bge-small-en-v1.5}, (4) Candidate pool union, (5) 27-dimensional feature extraction across 5 feature groups, (6) LightGBM LambdaRank reranking trained exclusively on 73 train queries, and (7) Top-10 TREC export and macro evaluation.}
+\label{fig:architecture}
+\end{figure*}
+
+\subsection{Frozen versus Trained Components}
+A core design principle of our system is minimizing the number of trainable parameters to avoid catastrophic overfitting on small benchmark splits:
+\begin{itemize}
+    \item \textbf{Frozen Components}: The bi-encoder retriever (\texttt{bge-small-en-v1.5}) remains completely frozen. Pretrained on extensive semantic text corpora, it provides robust 384-dimensional dense embeddings without requiring fine-tuning on the 73 training queries. Corpus embeddings are precomputed and cached as `.npy` matrices.
+    \item \textbf{Deterministic Rule-Based Components}: BM25 scoring ($k_1=0.9, b=0.4$), TF-IDF vectorization, Reciprocal Rank Fusion ($k=60$), tokenization, and regex year extraction operate deterministically without trainable parameters.
+    \item \textbf{Trained Components}: The single trained component is the LightGBM LambdaRank tree ensemble (50 trees, 31 leaves, learning rate 0.05, chosen via 5-fold cross-validation). It is trained exclusively on the 73 training queries across 5 seeds (42--46).
+\end{itemize}
+
+\subsection{The 27-Dimensional Feature Space}
+For every candidate document in the union pool, we extract 27 features categorized into five functional groups:
+\begin{enumerate}
+    \item \textbf{Lexical Group (7 features)}: BM25 score, query-normalized BM25 score ($\tilde{s}_{\text{BM25}}$), corpus-fitted TF-IDF cosine similarity, BM25 reciprocal rank ($1/\text{rank}$), token Jaccard overlap, query length, and document length.
+    \item \textbf{Dense Semantic Group (4 features)}: Dense bi-encoder cosine similarity, query-normalized dense similarity ($\tilde{s}_{\text{Dense}}$), dense rank, and indicator \texttt{in\_dense}.
+    \item \textbf{Positional \& Fusion Group (3 features)}: BM25 candidate rank, binary indicator \texttt{in\_bm25}, and reciprocal rank fusion score $\text{RRF}$.
+    \item \textbf{Length Group (2 features)}: Log document length and query-to-document length ratio.
+    \item \textbf{Temporal Group (11 features)}: Eleven features capturing chronological anchors and spans:
+    \begin{itemize}
+        \item \texttt{has\_year\_query}, \texttt{has\_year\_doc}: Binary indicators for whether four-digit years $Y \in [1000, 2099]$ are detected.
+        \item \texttt{year\_overlap}: Count of overlapping years between query and document.
+        \item \texttt{year\_overlap\_frac}: Jaccard fraction of overlapping years.
+        \item \texttt{min\_year\_distance}: Smallest absolute year difference $\min_{y_q \in Y_Q, y_d \in Y_D} |y_q - y_d|$ (set to a default large constant 100 if either set is empty).
+        \item \texttt{mean\_year\_distance}: Average absolute distance across all query-document year pairs.
+        \item \texttt{query\_year\_coverage}: Fraction of distinct query years present in the document.
+        \item \texttt{doc\_year\_count}, \texttt{doc\_year\_span}: Number of years mentioned in the document, and the span $\max(Y_D) - \min(Y_D)$.
+        \item \texttt{has\_year\_range\_query}: Regex detection of temporal range syntax (``between $X$ and $Y$'', ``from $X$ to $Y$'', ``$X$--$Y$'').
+        \item \texttt{range\_covered}: Binary indicator showing whether the document contains at least one year within the query's specified temporal interval $[Y_{\min}, Y_{\max}]$.
+    \end{itemize}
+\end{enumerate}
+
+\subsection{Experimental Workflow and Leakage Guard}
+Figure~\ref{fig:workflow} illustrates the experimental lifecycle. The 32 dev queries remain completely quarantined throughout training, feature fitting, and hyperparameter selection.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\columnwidth]{workflow.pdf}
+\caption{\textbf{Experimental Training and Evaluation Lifecycle.} Grouped 5-Fold cross-validation on train queries tunes hyperparameters without dev leakage. Dev queries are scored once per seed for final evaluation.}
+\label{fig:workflow}
+\end{figure}

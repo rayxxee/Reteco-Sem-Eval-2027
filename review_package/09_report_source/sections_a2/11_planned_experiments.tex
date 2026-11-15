@@ -1,0 +1,16 @@
+\section{Planned Experiments}
+\label{sec:planned_experiments}
+
+Building upon the empirical findings of Assignment 2, our development roadmap prior to the final competition submission focuses on four planned extensions:
+
+\subsection{1. Contrastive Temporal Fine-Tuning with Chronologically Conflicting Hard Negatives}
+The primary failure mode of frozen dense encoders is distinguishing between documents with near-identical semantic vocabulary but conflicting chronological validity. We plan to fine-tune \texttt{bge-small} on Google Colab (T4 GPU) using Multiple Negatives Ranking Loss (MNRL). For every positive query-document pair $(Q, D^+)$, we mine hard negatives $D^-$ that exhibit high BM25/dense semantic similarity to $Q$ but mention years strictly outside the query's temporal window ($|Y_{D^-} - Y_Q| > 2$). This forces the dense geometry to project temporal mismatches into orthogonal subspace regions.
+
+\subsection{2. Temporal Query Decomposition (Connecting to Sub-track 1b)}
+Complex temporal queries often embed compound constraints (e.g., ``Find financial regulations enacted after the 2008 crash but before the 2012 amendment''). We plan to implement rule-based or small-LM query decomposition to split queries into an anchor sub-query (``financial regulations'') and explicit temporal filtering predicates (``$2008 < \text{year} \le 2012$''). This aligns our retrieval strategy with the multi-turn conversational decomposition explored in Sub-track 1b.
+
+\subsection{3. Cross-Encoder Full-Attention Reranking}
+While tree-based GBDT rerankers process hand-crafted feature vectors efficiently on CPU, they lack cross-attention between individual query terms and document passages. We plan to evaluate a lightweight Cross-Encoder (e.g., \texttt{cross-encoder/ms-marco-MiniLM-L-6-v2}) to rescore the top-30 candidate documents from the union pool. Cross-encoders capture deep term-level temporal interactions that summary feature vectors miss.
+
+\subsection{4. Scaling to All 13 Benchmark Domains}
+We will extend candidate pool generation and corpus caching across all 13 domains using our Colab GPU pipeline (\texttt{src/a2/encode\_colab\_length.py}). Training on a pooled multi-domain candidate set will expand the training query volume from 73 to over 300 queries, mitigating the small-$N$ tree overfitting identified in our error analysis.

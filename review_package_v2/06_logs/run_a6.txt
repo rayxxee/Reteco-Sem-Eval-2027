@@ -1,0 +1,92 @@
+py : C:\Users\Rayya\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\utils\validation.py:2691: 
+UserWarning: X does not have valid feature names, but LGBMRanker was fitted with feature names
+At line:1 char:182
++ ... projects\RETECO semeval 2027"; py -3.12 src/a2/run_a6.py 2>&1 | Tee-O ...
++                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (C:\Users\Rayya\...h feature names:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  warnings.warn(
+C:\Users\Rayya\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\utils\validation.py:2691: 
+UserWarning: X does not have valid feature names, but LGBMRanker was fitted with feature names
+  warnings.warn(
+C:\Users\Rayya\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\utils\validation.py:2691: 
+UserWarning: X does not have valid feature names, but LGBMRanker was fitted with feature names
+  warnings.warn(
+C:\Users\Rayya\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\utils\validation.py:2691: 
+UserWarning: X does not have valid feature names, but LGBMRanker was fitted with feature names
+  warnings.warn(
+C:\Users\Rayya\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\utils\validation.py:2691: 
+UserWarning: X does not have valid feature names, but LGBMRanker was fitted with feature names
+  warnings.warn(
+================================================================================
+A6 ABLATION: Dense Sequence Length 256 vs 512 + MaxP Chunking
+================================================================================
+
+--- A6a: Frozen Dense 256 vs 512 (dev nDCG@10, Recall@100) ---
+  Dense256 Macro nDCG@10 = 0.24783 | Recall@100 = 0.66042
+  Dense512 Macro nDCG@10 = 0.27669 | Recall@100 = 0.63385
+  Delta (512-256) = +0.02886
+  A6a done in 1.2s
+
+--- A6c: MaxP Chunked Scoring (dev nDCG@10, Recall@100) ---
+  MaxP Macro nDCG@10 = 0.09989 | Recall@100 = 0.15625
+  Delta MaxP vs Dense256 = -0.14794
+  A6c done in 1.3s
+
+--- A6b: Full Proposed with 512-token dense (5 seeds) ---
+  Building A6b train DataFrame with 512-token dense features...
+  A6b train DF shape: (13784, 31)
+  Building A6b dev DataFrame with 512-token dense features...
+  A6b dev DF shape: (6097, 31)
+  Seed 42: Macro nDCG@10 = 0.20505
+  Seed 43: Macro nDCG@10 = 0.23386
+  Seed 44: Macro nDCG@10 = 0.23166
+  Seed 45: Macro nDCG@10 = 0.20249
+  Seed 46: Macro nDCG@10 = 0.22924
+  A6b Macro nDCG@10 = 0.22046 ± 0.01373
+  A6b done in 5.4s
+
+--- Gold Document Length Analysis ---
+   domain  n_gold_docs  n_gold_long_256  share_gold_long_256  n_queries_gold_long  n_queries_gold_short  ndcg10_gold_long_queries  ndcg10_gold_short_queries
+    quant           21                0               0.0000                    0                    10                   0.00000                    0.05479
+      law           29                0               0.0000                    0                    11                   0.00000                    0.20995
+workplace           29               22               0.7586                    9                     2                   0.36388                    0.00000
+    MACRO           79               22               0.2785                    9                    23                   0.36388                    0.12423
+  Saved gold length analysis to C:\Users\Rayya\Documents\projects\RETECO semeval 2027\outputs\a2\tables\a6_gold_length.csv
+
+--- Significance Tests (A6) ---
+  Updated significance.csv (13 rows total)
+  A6a Dense512 vs A6a Dense256: diff=+0.02886 CI=[0.00409,0.06082] p=0.0758 holm=0.6064
+  A6b Proposed512 vs Full Proposed (256): diff=+0.03404 CI=[-0.00185,0.07307] p=0.0882 holm=0.6174
+  A6c MaxP vs A6a Dense256: diff=-0.14794 CI=[-0.26046,-0.04444] p=0.0106 holm=0.0954
+
+--- Updating ablations.csv ---
+  Updated ablations.csv (11 rows)
+                       Ablation macro_ndcg10_mean macro_ndcg10_std delta_vs_full
+                  Full Proposed           0.18749          0.01919           0.0
+                 A1 No Temporal           0.18358          0.01378      -0.00391
+                    A2 No Dense           0.13178          0.01713      -0.05571
+                  A3 No Lexical           0.20360          0.01654       0.01611
+           A4 Pointwise Logloss           0.17543          0.01162      -0.01206
+         A5a Pool: BM25@50 Only           0.05228          0.00603      -0.13521
+       A5b Pool: Dense@100 Only           0.18808          0.00668       0.00059
+         A6a Dense 512 (Frozen)           0.27669          0.00000      +0.08920
+         A6b Proposed 512-token           0.22046          0.01373      +0.03297
+              A6c MaxP Chunking           0.09989          0.00000      -0.08760
+A7 Without Query Prefix (Dense)           0.22958              0.0      -0.01353
+
+--- Appending A6b per-query rows ---
+  ablation_per_query.csv: 1280 rows
+
+  Saved A6 results to C:\Users\Rayya\Documents\projects\RETECO semeval 2027\outputs\a2\tables\a6_results.csv
+
+--- Regenerating ablation bar chart (A1-A6b) ---
+  Saved updated bar chart to C:\Users\Rayya\Documents\projects\RETECO semeval 2027\outputs\a2\figures\ablation_bar.pdf
+
+================================================================================
+A6 ABLATION COMPLETE in 15.8s
+  A6a Dense512 Macro nDCG@10 = 0.27669 (Δ=+0.02886 vs 256)
+  A6b Proposed512 Macro nDCG@10 = 0.22046 ± 0.01373 (Δ=+0.03297 vs Full Proposed)
+  A6c MaxP Macro nDCG@10 = 0.09989 (Δ=-0.14794 vs Dense256)
+================================================================================

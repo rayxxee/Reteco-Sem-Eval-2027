@@ -1,0 +1,24 @@
+\begin{table}[h]
+\centering
+\small
+\caption{\textbf{Candidate Pool Generation and Gold Document Recall Ceilings.} Mean pool size per query and gold document recall for BM25 top-50, Dense top-100, and the merged Union pool across train and dev splits. The union recall constitutes the theoretical upper bound for any downstream reranker.}
+\label{tab:candidate_recall}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llccccc}
+\toprule
+\textbf{Split} & \textbf{Domain} & \textbf{Queries} & \textbf{Pool Size} & \textbf{BM25@50 Rec.} & \textbf{Dense@100 Rec.} & \textbf{Union Rec.} \\
+\midrule
+Train & quant & 24 & 190.5 & 5.6\% & 54.0\% & 54.0\% \\
+Train & law & 24 & 184.5 & 18.3\% & 74.9\% & 76.2\% \\
+Train & workplace & 25 & 195.2 & 17.1\% & 70.1\% & 70.1\% \\
+\midrule
+\textbf{Train} & \textbf{Macro} & \textbf{73} & \textbf{190.1} & \textbf{13.7\%} & \textbf{66.3\%} & \textbf{66.8\%} \\
+Dev & quant & 10 & 192.0 & 0.0\% & 45.0\% & 45.0\% \\
+Dev & law & 11 & 189.5 & 18.2\% & 90.5\% & 90.5\% \\
+Dev & workplace & 11 & 195.0 & 17.0\% & 58.5\% & 66.7\% \\
+\midrule
+\textbf{Dev} & \textbf{Macro} & \textbf{32} & \textbf{192.2} & \textbf{11.7\%} & \textbf{64.6\%} & \textbf{67.4\%} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}

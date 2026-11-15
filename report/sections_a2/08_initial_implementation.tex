@@ -20,7 +20,7 @@ Every stage reads parameters from YAML configuration files:
     \item \texttt{configs/proposed.yaml}: Reranker hyperparameters and negative downsampling limits.
     \item \texttt{configs/ablations.yaml}: Feature group partitions (temporal, dense, lexical).
 \end{itemize}
-All trained models are serialized as LightGBM Booster text files in \texttt{outputs/a2/checkpoints/}. Re-running \texttt{rerank\_a2.py --resume} loads these checkpoints directly and reproduces exact dev scores in 4.6 seconds without retraining.
+All trained models are serialized as LightGBM Booster text files in \texttt{outputs/a2/checkpoints/}. Re-running \texttt{rerank\_a2.py --resume} loads these checkpoints directly and reproduces exact dev scores in $\TimingResumeSec$~seconds without retraining.
 
 \subsection{Candidate Pool Gold Recall Ceilings}
 Table~\ref{tab:candidate_recall} displays the candidate pool statistics. In the dev split, the union pool achieves a macro recall of \textbf{67.37\%}, compared to only 11.72\% for BM25 top-50 and 64.65\% for Dense top-100. This union recall establishes the upper bound for any downstream reranking model.

@@ -109,31 +109,36 @@ def build_dense_run(
 
 def build_maxp_run(
     q_embs: np.ndarray,       # (nQ, 384) float32
+    d_embs_256: np.ndarray,   # (N, 384) float32
     chunk_embs: np.ndarray,   # (C, 384) float32
     chunk_to_doc: np.ndarray, # (C,) int
     query_ids: List[str],
     doc_ids: List[str],
     top_k: int = 100,
 ) -> Dict[str, List[Tuple[str, float]]]:
-    """MaxP: for each doc, take max cosine over its chunks."""
+    """
+    MaxP scoring:
+    Scores each document as: max over its chunks if it has chunks (also including the
+    256-token full-document embedding emb_docs_{domain}_len256.npy as one candidate),
+    otherwise the 256-token embedding score.
+    """
     N = len(doc_ids)
+    docs_with_chunks = len(np.unique(chunk_to_doc))
+    docs_no_chunks = N - docs_with_chunks
+    print(f"    MaxP {N} docs: {docs_with_chunks} with chunks, {docs_no_chunks} without chunks (fallback to 256-token score)")
+
+    d_norm = d_embs_256 / (np.linalg.norm(d_embs_256, axis=1, keepdims=True) + 1e-10)
     chunk_embs_norm = chunk_embs / (np.linalg.norm(chunk_embs, axis=1, keepdims=True) + 1e-10)
     run = {}
     for i, qid in enumerate(query_ids):
         q = q_embs[i].astype(np.float32)
         q = q / (np.linalg.norm(q) + 1e-10)
+        # Base dense256 cosine scores for all documents
+        doc_scores = d_norm @ q  # (N,)
         chunk_scores = chunk_embs_norm @ q  # (C,)
-        # Scatter-max: for each doc, take max chunk score
-        doc_scores = np.full(N, -np.inf, dtype=np.float32)
+        # Scatter-max: for documents with chunks, take max between 256-doc score and chunk scores
         np.maximum.at(doc_scores, chunk_to_doc, chunk_scores)
-        # Docs with no chunks get -inf → exclude from ranking
-        valid = doc_scores > -np.inf
-        valid_idx = np.where(valid)[0]
-        if len(valid_idx) == 0:
-            run[qid] = []
-            continue
-        actual_top = min(top_k, len(valid_idx))
-        top_idx = valid_idx[np.argpartition(doc_scores[valid_idx], -actual_top)[-actual_top:]]
+        top_idx = np.argpartition(doc_scores, -top_k)[-top_k:]
         top_idx = top_idx[np.argsort(doc_scores[top_idx])[::-1]]
         run[qid] = [(doc_ids[j], float(doc_scores[j])) for j in top_idx]
     return run
@@ -144,17 +149,15 @@ def eval_dense_run_all_domains(
     dev_qrels_by_domain: Dict[str, Dict],
     metric: str = "ndcg_cut_10",
 ) -> Tuple[Dict[str, float], float]:
-    """Returns per-domain mean metric and macro mean."""
+    """Returns per-domain mean metric and unweighted domain-macro mean."""
     per_domain = {}
-    all_scores = []
     for domain, run in domain_runs.items():
         qrels = dev_qrels_by_domain[domain]
         per_q = evaluate_run_per_query(run, qrels)
         vals = [per_q[qid][metric] for qid in per_q]
         mean_val = float(np.mean(vals)) if vals else 0.0
         per_domain[domain] = mean_val
-        all_scores.extend(vals)
-    macro = float(np.mean(all_scores)) if all_scores else 0.0
+    macro = float(np.mean(list(per_domain.values()))) if per_domain else 0.0
     return per_domain, macro
 
 
@@ -163,9 +166,8 @@ def eval_recall_all_domains(
     dev_qrels_by_domain: Dict,
     top_k: int = 100,
 ) -> Tuple[Dict[str, float], float]:
-    """Recall@top_k per domain and macro."""
+    """Recall@top_k per domain and unweighted domain-macro mean."""
     per_domain = {}
-    all_vals = []
     for domain, run in domain_runs.items():
         qrels = dev_qrels_by_domain[domain]
         recalls = []
@@ -173,9 +175,9 @@ def eval_recall_all_domains(
             retrieved = {d for d, _ in run.get(qid, [])[:top_k]}
             gold_set = set(gold) if isinstance(gold, (set, list)) else set(gold.keys())
             recalls.append(len(retrieved & gold_set) / max(len(gold_set), 1))
-        per_domain[domain] = float(np.mean(recalls))
-        all_vals.extend(recalls)
-    return per_domain, float(np.mean(all_vals))
+        per_domain[domain] = float(np.mean(recalls)) if recalls else 0.0
+    macro = float(np.mean(list(per_domain.values()))) if per_domain else 0.0
+    return per_domain, macro
 
 
 def run_per_query_dict(
@@ -356,28 +358,43 @@ def gold_length_analysis(
     full_proposed_per_query: Dict[str, float],
 ) -> pd.DataFrame:
     """
-    For each domain: load corpus, compute whitespace-token length of gold docs.
+    For each domain: load corpus, compute bge-small subword token length of gold docs using AutoTokenizer.
     Classify queries as 'gold-long' (ANY gold doc > 256 tokens) vs 'gold-short'.
     Report nDCG@10 by group.
     """
+    from transformers import AutoTokenizer
+    tok = AutoTokenizer.from_pretrained("BAAI/bge-small-en-v1.5", local_files_only=True)
+
     rows = []
     for domain in DOMAINS:
         corpus_ids, corpus_texts = load_corpus(RAW_DIR / domain)
-        doc_len_map = {str(d): len(t.split()) for d, t in zip(corpus_ids, corpus_texts)}
-        del corpus_texts
+        id2text = {str(d): t for d, t in zip(corpus_ids, corpus_texts)}
+        del corpus_texts, corpus_ids
         gc.collect()
 
         qrels = dev_qrels_by_domain[domain]
-        n_gold_docs_total = 0
-        n_gold_long = 0  # gold docs with > 256 whitespace tokens
-        queries_long = []  # queries with any gold doc > 256 tokens
+
+        # Tokenize only gold documents for efficiency
+        gold_ids = set()
+        for qid, gold in qrels.items():
+            gold_set = set(gold) if isinstance(gold, (set, list)) else set(gold.keys())
+            gold_ids.update(str(g) for g in gold_set)
+
+        doc_tok_len_map = {
+            gid: len(tok.encode(id2text[gid], add_special_tokens=False))
+            for gid in gold_ids if gid in id2text
+        }
+        del id2text
+        gc.collect()
+
+        n_gold_docs_total = len(gold_ids)
+        n_gold_long = sum(1 for gid in gold_ids if doc_tok_len_map.get(gid, 0) > TOKEN_LIMIT_256)
+        queries_long = []
         queries_short = []
 
         for qid, gold in qrels.items():
             gold_set = set(gold) if isinstance(gold, (set, list)) else set(gold.keys())
-            is_long = any(doc_len_map.get(str(g), 0) > TOKEN_LIMIT_256 for g in gold_set)
-            n_gold_docs_total += len(gold_set)
-            n_gold_long += sum(1 for g in gold_set if doc_len_map.get(str(g), 0) > TOKEN_LIMIT_256)
+            is_long = any(doc_tok_len_map.get(str(g), 0) > TOKEN_LIMIT_256 for g in gold_set)
             qid_s = str(qid)
             if is_long:
                 queries_long.append(qid_s)
@@ -400,7 +417,7 @@ def gold_length_analysis(
             "ndcg10_gold_short_queries": round(float(np.mean(ndcg_short)) if ndcg_short else 0.0, 5),
         })
 
-    # Macro
+    # Macro across domains
     all_long = sum(r["n_queries_gold_long"] for r in rows)
     all_short = sum(r["n_queries_gold_short"] for r in rows)
     all_ndcg_long_sum = sum(r["ndcg10_gold_long_queries"] * r["n_queries_gold_long"] for r in rows)
@@ -496,12 +513,13 @@ def main():
         query_ids_dev = load_colab_query_ids(domain, "dev")
 
         emb_q256 = np.load(COLAB_DIR / f"emb_q_{domain}_dev_prefix_len256.npy").astype(np.float32)
+        emb_d256 = np.load(COLAB_DIR / f"emb_docs_{domain}_len256.npy").astype(np.float32)
         chunk_embs = np.load(COLAB_DIR / f"emb_chunks_{domain}.npy").astype(np.float32)
         chunk_to_doc = np.load(COLAB_DIR / f"chunk_to_doc_index_{domain}.npy").astype(np.int64)
 
-        runs_maxp[domain] = build_maxp_run(emb_q256, chunk_embs, chunk_to_doc,
+        runs_maxp[domain] = build_maxp_run(emb_q256, emb_d256, chunk_embs, chunk_to_doc,
                                            query_ids_dev, doc_ids)
-        del emb_q256, chunk_embs, chunk_to_doc
+        del emb_q256, emb_d256, chunk_embs, chunk_to_doc
         gc.collect()
 
     ndcg_maxp_dom, ndcg_maxp_mac = eval_dense_run_all_domains(runs_maxp, dev_qrels_by_domain)
@@ -517,6 +535,25 @@ def main():
         {qid: items for domain_run in runs_maxp.values() for qid, items in domain_run.items()},
         run_id="a6_maxp",
     )
+
+    # ── A7: Dense Retrieval Without Query Prefix ─────────────────────────────
+    print("\n--- A7: Dense Retrieval Without Query Prefix ---")
+    t_a7 = time.time()
+    runs_a7 = {}
+    for domain in DOMAINS:
+        doc_ids = load_colab_doc_ids(domain)
+        query_ids_dev = load_colab_query_ids(domain, "dev")
+        emb_d256 = np.load(COLAB_DIR / f"emb_docs_{domain}_len256.npy").astype(np.float32)
+        emb_q_noprefix = np.load(COLAB_DIR / f"emb_q_{domain}_dev_noprefix_len256.npy").astype(np.float32)
+        runs_a7[domain] = build_dense_run(emb_q_noprefix, emb_d256, query_ids_dev, doc_ids)
+        del emb_d256, emb_q_noprefix
+        gc.collect()
+
+    ndcg_a7_dom, ndcg_a7_mac = eval_dense_run_all_domains(runs_a7, dev_qrels_by_domain)
+    rec_a7_dom, rec_a7_mac = eval_recall_all_domains(runs_a7, dev_qrels_by_domain)
+    pq_a7 = run_per_query_dict(runs_a7, dev_qrels_by_domain)
+    print(f"  A7 Without Prefix Macro nDCG@10 = {ndcg_a7_mac:.5f} (Δ={ndcg_a7_mac - ndcg_256_mac:+.5f} vs Dense256)")
+    print(f"  A7 done in {time.time()-t_a7:.1f}s")
 
     # ── A6b: Full Proposed rebuilt with 512-token Dense Features ─────────────
     print("\n--- A6b: Full Proposed with 512-token dense (5 seeds) ---")
@@ -595,8 +632,7 @@ def main():
     pq_a6b_mean = pq_a6b_df.groupby("query_id")["ndcg10"].mean().to_dict()
 
     # ── Gold doc length analysis ──────────────────────────────────────────────
-    print("\n--- Gold Document Length Analysis ---")
-    # Use Full Proposed per-query nDCG@10 (seed-averaged) from existing ablation_per_query.csv
+    print("\n--- Gold Document Length Analysis (AutoTokenizer) ---")
     abl_pq_path = TABLES_DIR / "ablation_per_query.csv"
     abl_pq = pd.read_csv(abl_pq_path)
     full_pq_mean = (
@@ -613,21 +649,19 @@ def main():
     print(gold_len_df.to_string(index=False))
     print(f"  Saved gold length analysis to {gold_len_path}")
 
-    # ── Significance tests for A6 ─────────────────────────────────────────────
-    print("\n--- Significance Tests (A6) ---")
+    # ── Significance tests for A6 and A7 ──────────────────────────────────────
+    print("\n--- Significance Tests (A6 & A7 with Holm Multiplicity Control) ---")
 
-    # Read existing significance CSV for Holm correction over full family
+    # Read existing significance CSV and filter to primary 10 comparisons
     sig_path = TABLES_DIR / "significance.csv"
     existing_sig = pd.read_csv(sig_path)
+    existing_sig = existing_sig[
+        ~existing_sig["comparison"].str.startswith("A6") &
+        ~existing_sig["comparison"].str.startswith("A7")
+    ].copy()
     existing_p_raw = existing_sig["p_value_raw"].tolist()
     existing_n = len(existing_p_raw)
 
-    # Collect per-query ndcg10 arrays aligned to all dev qids
-    # For A6b: use pq_a6b_mean (seed-averaged)
-    # For A6a 256/512: use pq_256, pq_512 from above
-    # We need to compare over the shared set of dev query IDs
-
-    # Align all pq dicts to common qids
     all_qids = all_dev_qids  # list of all dev qids across domains
 
     def pq_to_array(pq_dict, qids, metric="ndcg_cut_10"):
@@ -636,7 +670,6 @@ def main():
                          else float(pq_dict.get(q, 0.0))
                          for q in qids], dtype=np.float64)
 
-    # For seed-averaged systems (A6b), pq_a6b_mean is {qid: float}
     def pq_mean_to_array(pq_mean_dict, qids):
         return np.array([pq_mean_dict.get(str(q), 0.0) for q in qids], dtype=np.float64)
 
@@ -644,15 +677,10 @@ def main():
     arr_512 = pq_to_array(pq_512, all_qids)
     arr_maxp = pq_to_array(pq_maxp, all_qids)
     arr_a6b = pq_mean_to_array(pq_a6b_mean, all_qids)
-
-    # Full proposed from existing ablation_per_query (seed-averaged)
+    arr_a7 = pq_to_array(pq_a7, all_qids)
     full_pq_all = pq_mean_to_array(full_pq_mean, all_qids)
 
-    # Also load seed-specific A6b vals for std
-    # (already have a6b_macro_vals)
-
     nq = len(all_qids)
-
     new_comparisons = []
 
     def make_sig_row(name_A, name_B, arr_A, arr_B, std_A=0.0, std_B=0.0):
@@ -694,15 +722,19 @@ def main():
         "A6c MaxP", "A6a Dense256",
         arr_maxp, arr_256, std_A=0.0, std_B=0.0,
     ))
+    new_comparisons.append(make_sig_row(
+        "A7 Without Query Prefix", "A6a Dense256",
+        arr_a7, arr_256, std_A=0.0, std_B=0.0,
+    ))
 
-    # Apply Holm correction over ALL comparisons (existing 10 + new 3)
+    # Apply Holm correction over ALL comparisons (existing 10 + new 4 = 14)
     all_p_raw = existing_p_raw + [r["p_value_raw"] for r in new_comparisons]
     all_p_corr = holm_correction(all_p_raw)
 
     # Update existing rows with new Holm-corrected p-values
-    for i, (_, row) in enumerate(existing_sig.iterrows()):
-        existing_sig.at[_, "p_value_holm"] = all_p_corr[i]
-        existing_sig.at[_, "significant_05"] = all_p_corr[i] < 0.05
+    for i, idx_val in enumerate(existing_sig.index):
+        existing_sig.at[idx_val, "p_value_holm"] = all_p_corr[i]
+        existing_sig.at[idx_val, "significant_05"] = all_p_corr[i] < 0.05
 
     # Append new rows
     new_sig_rows = []
@@ -719,27 +751,42 @@ def main():
     for r in new_sig_rows:
         print(f"  {r['comparison']}: diff={r['mean_diff']:+.5f} CI=[{r['ci95_low']:.5f},{r['ci95_high']:.5f}] p={r['p_value_raw']:.4f} holm={r['p_value_holm']:.4f}")
 
+    # Update stats_notes.md with all 14 tests
+    notes_path = ROOT / "outputs" / "a2" / "stats_notes.md"
+    from src.a2.stats import write_stats_notes
+    write_stats_notes(notes_path, final_sig, {}, {})
+    print(f"  Updated {notes_path}")
+
     # ── Update ablations.csv ──────────────────────────────────────────────────
     print("\n--- Updating ablations.csv ---")
     ablations_path = TABLES_DIR / "ablations.csv"
     abl_df = pd.read_csv(ablations_path)
 
-    # Replace A6 placeholder row
+    # Drop existing A6 and A7 rows
+    abl_df = abl_df[
+        ~abl_df["Ablation"].str.startswith("A6") &
+        ~abl_df["Ablation"].str.startswith("A7")
+    ].copy()
+
+    # Add reference column if missing
+    if "reference" not in abl_df.columns:
+        abl_df["reference"] = "Full Proposed"
+
     a6b_domain_means = {}
     for domain in DOMAINS:
         d_vals = [a["per_domain"][domain]["ndcg_cut_10"] for a in seed_aggs_a6b]
         a6b_domain_means[domain] = float(np.mean(d_vals))
 
-    # Reference macro (Full Proposed) for delta
     ref_macro = float(abl_df[abl_df["Ablation"] == "Full Proposed"]["macro_ndcg10_mean"].iloc[0])
 
-    new_a6_rows = [
+    new_rows = [
         {
             "Ablation": "A6a Dense 512 (Frozen)",
             "Hypothesis": "Long documents lose temporal context when truncated to 256.",
             "macro_ndcg10_mean": f"{ndcg_512_mac:.5f}",
             "macro_ndcg10_std": "0.00000",
-            "delta_vs_full": f"{ndcg_512_mac - ref_macro:+.5f}",
+            "delta_vs_full": f"{ndcg_512_mac - ndcg_256_mac:+.5f}",
+            "reference": "Dense256",
             "quant_ndcg10": f"{ndcg_512_dom['quant']:.5f}",
             "law_ndcg10": f"{ndcg_512_dom['law']:.5f}",
             "workplace_ndcg10": f"{ndcg_512_dom['workplace']:.5f}",
@@ -750,6 +797,7 @@ def main():
             "macro_ndcg10_mean": f"{a6b_macro_mean:.5f}",
             "macro_ndcg10_std": f"{a6b_macro_std:.5f}",
             "delta_vs_full": f"{a6b_macro_mean - ref_macro:+.5f}",
+            "reference": "Full Proposed",
             "quant_ndcg10": f"{a6b_domain_means['quant']:.5f}",
             "law_ndcg10": f"{a6b_domain_means['law']:.5f}",
             "workplace_ndcg10": f"{a6b_domain_means['workplace']:.5f}",
@@ -759,28 +807,32 @@ def main():
             "Hypothesis": "MaxP over 256-token chunks recovers long-doc signal.",
             "macro_ndcg10_mean": f"{ndcg_maxp_mac:.5f}",
             "macro_ndcg10_std": "0.00000",
-            "delta_vs_full": f"{ndcg_maxp_mac - ref_macro:+.5f}",
+            "delta_vs_full": f"{ndcg_maxp_mac - ndcg_256_mac:+.5f}",
+            "reference": "Dense256",
             "quant_ndcg10": f"{ndcg_maxp_dom['quant']:.5f}",
             "law_ndcg10": f"{ndcg_maxp_dom['law']:.5f}",
             "workplace_ndcg10": f"{ndcg_maxp_dom['workplace']:.5f}",
         },
+        {
+            "Ablation": "A7 Without Query Prefix (Dense)",
+            "Hypothesis": "Prefix helps asymmetric retrieval.",
+            "macro_ndcg10_mean": f"{ndcg_a7_mac:.5f}",
+            "macro_ndcg10_std": "0.00000",
+            "delta_vs_full": f"{ndcg_a7_mac - ndcg_256_mac:+.5f}",
+            "reference": "Dense256",
+            "quant_ndcg10": f"{ndcg_a7_dom['quant']:.5f}",
+            "law_ndcg10": f"{ndcg_a7_dom['law']:.5f}",
+            "workplace_ndcg10": f"{ndcg_a7_dom['workplace']:.5f}",
+        },
     ]
 
-    # Drop old A6 placeholder row
-    abl_df = abl_df[~abl_df["Ablation"].str.startswith("A6")].copy()
-
-    # Insert A6 rows before A7
-    a7_idx = abl_df[abl_df["Ablation"].str.startswith("A7")].index
-    if len(a7_idx) > 0:
-        insert_before = a7_idx[0]
-        top = abl_df.iloc[:list(abl_df.index).index(insert_before)]
-        bottom = abl_df.iloc[list(abl_df.index).index(insert_before):]
-        new_rows_df = pd.DataFrame(new_a6_rows)
-        abl_df = pd.concat([top, new_rows_df, bottom], ignore_index=True)
-    else:
-        abl_df = pd.concat([abl_df, pd.DataFrame(new_a6_rows)], ignore_index=True)
-
+    abl_df = pd.concat([abl_df, pd.DataFrame(new_rows)], ignore_index=True)
+    # Order columns properly
+    col_order = ["Ablation", "Hypothesis", "macro_ndcg10_mean", "macro_ndcg10_std", "delta_vs_full", "reference", "quant_ndcg10", "law_ndcg10", "workplace_ndcg10"]
+    abl_df = abl_df[col_order]
     abl_df.to_csv(ablations_path, index=False)
+    print(f"  Updated ablations.csv ({len(abl_df)} rows)")
+    print(abl_df[["Ablation", "reference", "macro_ndcg10_mean", "macro_ndcg10_std", "delta_vs_full"]].to_string(index=False))
     print(f"  Updated ablations.csv ({len(abl_df)} rows)")
     print(abl_df[["Ablation", "macro_ndcg10_mean", "macro_ndcg10_std", "delta_vs_full"]].to_string(index=False))
 
@@ -831,13 +883,21 @@ def main():
             "macro_ndcg10": round(ndcg_maxp_mac, 5),
             "macro_recall100": round(rec_maxp_mac, 5),
         })
+    for domain in DOMAINS:
+        a6_results_rows.append({
+            "system": "A7 Without Prefix", "domain": domain,
+            "ndcg10": round(ndcg_a7_dom[domain], 5),
+            "recall100": round(rec_a7_dom[domain], 5),
+            "macro_ndcg10": round(ndcg_a7_mac, 5),
+            "macro_recall100": round(rec_a7_mac, 5),
+        })
 
     a6_res_path = TABLES_DIR / "a6_results.csv"
     pd.DataFrame(a6_results_rows).to_csv(a6_res_path, index=False)
     print(f"\n  Saved A6 results to {a6_res_path}")
 
     # ── Regenerate ablation bar chart ─────────────────────────────────────────
-    print("\n--- Regenerating ablation bar chart (A1-A6b) ---")
+    print("\n--- Regenerating ablation bar chart (A1-A7) ---")
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -846,11 +906,12 @@ def main():
         "Full Proposed", "A1 No Temporal", "A2 No Dense", "A3 No Lexical",
         "A4 Pointwise Logloss", "A5a Pool: BM25@50 Only", "A5b Pool: Dense@100 Only",
         "A6a Dense 512 (Frozen)", "A6b Proposed 512-token", "A6c MaxP Chunking",
+        "A7 Without Query Prefix (Dense)",
     ]
     chart_df = abl_df[abl_df["Ablation"].isin(chart_names)].copy()
 
     # Only chart rows with numeric mean values
-    chart_df = chart_df[~chart_df["macro_ndcg10_mean"].str.startswith("[")].copy()
+    chart_df = chart_df[~chart_df["macro_ndcg10_mean"].astype(str).str.startswith("[")].copy()
     chart_df["mean"] = chart_df["macro_ndcg10_mean"].astype(float)
     chart_df["std"] = chart_df["macro_ndcg10_std"].apply(
         lambda x: float(x) if x not in ("N/A", "") else 0.0

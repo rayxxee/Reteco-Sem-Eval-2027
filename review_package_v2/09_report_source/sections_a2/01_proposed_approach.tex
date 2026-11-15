@@ -1,0 +1,51 @@
+\section{Proposed Approach}
+\label{sec:proposed_approach}
+
+We propose a two-stage retrieval-and-reranking framework specifically engineered for whole-query temporal document retrieval in SemEval-2027 Task 1 (RETECO, Sub-track 1a). Given a query $Q$ expressing a time-sensitive information need and a domain corpus $\mathcal{C} = \{D_1, \dots, D_N\}$ originating from English Stack Exchange technical discussions, the system produces a globally ranked top-10 document list $\mathcal{R}_{10}(Q)$.
+
+\subsection{Input, Output, and Prediction Target}
+\begin{itemize}
+    \item \textbf{Input}: A natural language query $Q$ (containing temporal operators, anchors, or bounds) and a domain corpus $\mathcal{C}$ containing between 25,000 and 45,000 documents.
+    \item \textbf{Output}: A ranked top-10 document list $\mathcal{R}_{10}(Q) = \langle D_{(1)}, \dots, D_{(10)} \rangle$ formatted in standard 6-column TREC format.
+    \item \textbf{Prediction Target}: Binary relevance $y_{q,d} \in \{0, 1\}$ indicating whether document $d$ satisfies the temporal and semantic constraints of query $q$.
+\end{itemize}
+
+\subsection{Two-Stage Retrieval Pipeline Flow}
+The end-to-end pipeline operates in two sequential stages:
+\begin{enumerate}
+    \item \textbf{Stage 1: Candidate Generation (Union Recall Focus)}. To maximize gold document recall within strict latency boundaries, we run two complementary first-stage retrievers in parallel:
+    \begin{itemize}
+        \item \emph{Deterministic BM25}: Captures exact technical keyword matching ($k_1=0.9, b=0.4$) to retrieve the top-100 documents $\mathcal{L}_{\text{BM25}}(Q)$.
+        \item \emph{Frozen Dense Bi-Encoder}: Computes dense 384-dimensional semantic embeddings using \texttt{BAAI/bge-small-en-v1.5}~\cite{bge_models} with the task prefix \texttt{"Represent this sentence for searching relevant passages: "} to retrieve the top-100 nearest neighbors $\mathcal{L}_{\text{Dense}}(Q)$ under cosine similarity.
+    \end{itemize}
+    The candidate set $\mathcal{C}(Q) = \mathcal{L}_{\text{BM25}}(Q) \cup \mathcal{L}_{\text{Dense}}(Q)$ merges both lists, creating an initial candidate pool of approximately 185--195 unique documents per query. Missing documents from either list are assigned sentinel rank 101 and the minimum observed score.
+    
+    \item \textbf{Stage 2: Supervised Reranking via LambdaRank}. For every candidate pair $(Q, D) \in \mathcal{C}(Q)$, we extract a 27-dimensional feature vector $\mathbf{x}_{q,d}$. A Gradient Boosted Decision Tree (GBDT) reranker trained with the LambdaRank objective sorts the candidate pool to produce the final top-10 ranking.
+\end{enumerate}
+
+\subsection{Training Objective: LambdaMART}
+Pointwise loss functions (e.g., binary cross-entropy) treat document pairs independently, failing to optimize for top-heavy ranking cutoffs. We employ LambdaMART~\cite{lightgbm}, which optimizes a smooth surrogate gradient of nDCG@10. Given a query $q$ and candidate documents $i$ and $j$ where document $i$ is more relevant than document $j$ ($y_{q,i} > y_{q,j}$), the pairwise gradient step $\lambda_{ij}$ is scaled by the change in nDCG resulting from swapping their ranks:
+\begin{equation}
+\lambda_{ij} = \frac{-\sigma}{1 + e^{\sigma (s_i - s_j)}} \cdot |\Delta \text{nDCG}_{ij}|
+\label{eq:lambdarank}
+\end{equation}
+where $s_i, s_j$ denote the predicted model scores, $\sigma$ is a scaling hyperparameter, and:
+\begin{equation}
+|\Delta \text{nDCG}_{ij}| = \frac{1}{\text{IDCG}_q} \left| \frac{2^{y_{q,i}} - 1}{\log_2(1 + \text{rank}_j)} + \frac{2^{y_{q,j}} - 1}{\log_2(1 + \text{rank}_i)} - \frac{2^{y_{q,i}} - 1}{\log_2(1 + \text{rank}_i)} - \frac{2^{y_{q,j}} - 1}{\log_2(1 + \text{rank}_j)} \right|
+\label{eq:delta_ndcg}
+\end{equation}
+By weighting gradient updates by $|\Delta \text{nDCG}_{ij}|$, the optimizer aggressively penalizes errors near the top of the ranking list while remaining indifferent to swaps occurring outside the top-10 evaluation boundary.
+
+\subsection{Design Decisions for Task-Specific Challenges}
+\begin{itemize}
+    \item \textbf{Extreme Needle-in-a-Haystack Imbalance}: In our candidate pools, positive density is only $0.86\%$--$1.02\%$ ($\approx 1$ to 3 gold documents among $\sim 190$ candidates). We downsample non-gold candidates to at most 50 negatives per query during training while preserving $100\%$ of gold documents.
+    \item \textbf{Cross-Domain Variation}: Technical vocabulary differs substantially across Stack Exchange domains. To prevent domain scale distortions, score features undergo query-level min-max normalization:
+    \begin{equation}
+    \tilde{s}_{q,d} = \frac{s_{q,d} - \min_{d' \in \mathcal{C}(q)} s_{q,d'}}{\max_{d' \in \mathcal{C}(q)} s_{q,d'} - \min_{d' \in \mathcal{C}(q)} s_{q,d'} + \epsilon}
+    \end{equation}
+    \item \textbf{Long Document Right-Skew}: Corpus documents exhibit heavy right-skewed length distributions (median 110--138 tokens, maximum exceeding 3,000 tokens). While the dense bi-encoder truncates text at 256 tokens, our 27-feature representation extracts global document length statistics ($\text{len\_doc}$, $\log(\text{len\_doc})$, $\text{len\_ratio}$) and temporal expressions across the entire untruncated document body.
+    \item \textbf{Temporal Reasoning Alignment}: Classical retrievers fail when queries contain temporal constraints (e.g., ``between 2018 and 2021'' or ``after the 2020 regulatory change''). We extract four-digit years $Y \in [1000, 2099]$ via regular expressions and compute explicit alignment features: minimum year distance, query year coverage, year span, and range coverage indicators.
+\end{itemize}
+
+\subsection{Anticipated Methodological Limitations}
+Due to the small training sample size (only 73 training queries across 3 domains), tree-based rerankers face a severe risk of overfitting negative candidate distributions. Furthermore, a 3-domain developmental setup may not generalize fully to the 13 diverse domains evaluated on the hidden test set.

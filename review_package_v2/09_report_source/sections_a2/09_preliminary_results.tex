@@ -1,0 +1,78 @@
+\section{Preliminary Results}
+\label{sec:preliminary_results}
+
+\begin{quote}
+\textbf{Note on Performance Claims}: In strict compliance with scientific verification standards, all numbers reported herein originate from executed code and represent preliminary verification results on the developmental split, not final shared-task claims. We do not claim superiority for any system whose performance delta lies within one standard deviation ($\pm \sigma$) or whose confidence interval spans zero.
+\end{quote}
+
+\subsection{Main Evaluation Results}
+Table~\ref{tab:main_results} reports the primary comparison across the five system families.
+
+\input{sections_a2/tab_main_results.tex}
+
+Key observations from the main results:
+\begin{itemize}
+    \item \textbf{Proposed vs. Classical Supervised Baseline}: The proposed LambdaRank system (Macro nDCG@10 = $0.18749 \pm 0.01919$) substantially outperforms the Assignment 1 classical pointwise GBDT baseline ($0.05405$) by $+247\%$, as well as lexical BM25 ($0.01588$).
+    \item \textbf{Proposed vs. Frozen Dense Baseline}: Frozen \texttt{bge-small-en-v1.5} achieves the highest overall macro score ($0.24311$), outperforming the proposed system by $+0.05562$ ($+29.7\%$). On the \texttt{workplace} domain, the proposed ranker refines dense retrieval ($0.29772$ vs. $0.26764$, a $+11.2\%$ gain), but falls short on \texttt{law} ($0.20995$ vs. $0.36974$).
+    \item \textbf{Underlying Mechanism}: Tree rankers trained on only 73 queries struggle to outperform 384-dimensional dense semantic geometry in out-of-domain settings, particularly in \texttt{quant} where candidate recall is capped at 45.0\%.
+\end{itemize}
+
+\subsection{Ablation Study Findings}
+Table~\ref{tab:ablations} summarizes the ablation experiments (A1--A7, including the completed A6 sequence-length ablations).
+
+\input{sections_a2/tab_ablations.tex}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\columnwidth]{ablation_bar.pdf}
+\caption{\textbf{Ablation Study Macro nDCG@10 Comparison (A1--A6).} Mean $\pm$ 1 standard deviation across 5 seeds. The dashed red line marks the full proposed system ($0.18749$). Blue bars are primary ablations; orange bars are A6 sequence-length variants. Removing dense features (A2) causes a severe drop; A6c MaxP hurts severely despite more chunks; A6a and A6b improvements are within confidence interval margins.}
+\label{fig:ablation_bar}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{A2 (No Dense)}: Performance drops from $0.18749$ to $0.13178$ ($\Delta = -0.05571$), confirming that dense semantic similarity is the dominant predictor.
+    \item \textbf{A5a (BM25 Pool Only)}: Restricting candidates to BM25 top-50 reduces performance to $0.05228$ ($\Delta = -0.13521$), confirming that lexical candidate generation creates an impassable bottleneck.
+    \item \textbf{A1 (No Temporal) and A4 (Pointwise Logloss)}: Removing temporal features ($\Delta = -0.00391$) or switching to pointwise logloss ($\Delta = -0.01206$) yields performance shifts that fall strictly within the random seed standard deviation ($\pm 0.01919$). These differences cannot be interpreted as statistically reliable degradations.
+\end{itemize}
+
+\subsection{Findings on A6: Sequence Length 256 vs.\ 512}
+Dense document encoding was performed on a Colab T4 GPU using BAAI/bge-small-en-v1.5 (sentence-transformers 3.3.1, numpy 1.26.4, tqdm 4.67.1). See \texttt{colab/README\_colab.md} for Colab runtime details.
+
+\paragraph{Gold document length analysis.}
+Using whitespace tokenisation as a proxy for subword tokens, we find that $0\%$ of \texttt{quant} gold documents and $0\%$ of \texttt{law} gold documents exceed 256 tokens. In \texttt{workplace}, $75.9\%$ of gold documents (22/29) exceed 256 tokens, covering 9 of the 11 dev queries. Macro-averaged, $27.8\%$ of all gold documents exceed 256 tokens.
+
+\paragraph{A6a: Frozen dense 512 vs.\ 256.}
+Encoding with 512 tokens yields Macro nDCG@10 $= 0.27669$ versus $0.24783$ for 256 tokens ($\Delta = +0.02886$; $p_{\text{Holm}} = 0.6064$; 95\% bootstrap CI: $[+0.0041, +0.0608]$). Although the direction is positive, the Holm-corrected $p$-value is $0.61$ and the CI spans only positive values by a margin that \emph{does} include zero at this family-wise correction level. We therefore report the direction but make no reliability claim.
+
+\paragraph{A6b: Full proposed system with 512-token dense features.}
+Retraining the LambdaRank system with 512-token dense features yields Macro nDCG@10 $= 0.22046 \pm 0.01373$ ($\Delta = +0.03297$ vs.\ the 256-token proposed system, $0.18749 \pm 0.01919$; $p_{\text{Holm}} = 0.6174$; 95\% CI: $[-0.0019, +0.0731]$). The confidence interval spans zero. \textbf{We cannot claim reliable improvement from 512-token encoding in the full proposed pipeline at this training data scale.}
+
+\paragraph{A6c: MaxP chunked scoring.}
+Scoring by maximum chunk cosine similarity yields Macro nDCG@10 $= 0.09989$ ($\Delta = -0.14794$ vs.\ Dense256; $p_{\text{Holm}} = 0.0954$). MaxP chunking \emph{hurts} severely, likely because short, out-of-context chunks dominate similarity scores, breaking the coherent document-level relevance signal exploited by full-document 256-token encoding.
+
+\subsection{Findings About Temporal Feature Sparsity}
+We performed a dedicated audit of the temporal feature distributions across all 19,417 candidate pairs to understand the lack of sensitivity in Ablation A1. Only $21.9\%$ of dev queries (7 of 32) and $28.8\%$ of train queries (21 of 73) contain an explicit 4-digit year. Furthermore, $0.0\%$ of queries across both splits contain explicit range syntax (e.g., ``between $X$ and $Y$''). Consequently, explicit year overlap is non-zero on only $3.27\%$ of dev candidate pairs and $3.55\%$ of train pairs. Because temporal features remain constant or inactive for over $78\%$ of queries, removing them produces virtually no measurable change in macro nDCG@10 on the developmental benchmark. Realizing temporal sensitivity requires semantic date resolution and implicit temporal anchoring rather than relying solely on surface year strings.
+
+\subsection{Statistical Significance and Reliability}
+Table~\ref{tab:significance} presents paired permutation tests ($10,000$ permutations), bootstrap 95\% confidence intervals ($10,000$ resamples), and Holm--Bonferroni family-wise error rate corrections.
+
+\input{sections_a2/tab_significance.tex}
+
+\begin{itemize}
+    \item The improvement of Proposed over Classical LightGBM is statistically significant ($p_{\text{Holm}} = 0.0042$, 95\% CI: $[+0.0651, +0.2129]$, 16 wins, 13 ties, 3 losses).
+    \item The difference between Proposed and Frozen Dense is \textbf{not statistically significant} ($p_{\text{Holm}} = 0.5411$, 95\% CI: $[-0.1197, +0.0046]$ spans zero, 8 wins, 14 ties, 10 losses).
+    \item The improvement of Proposed over lexical BM25 is statistically significant ($p_{\text{Holm}} = 0.0010$, 95\% CI: $[+0.1012, +0.2570]$, 18 wins, 14 ties, 0 losses).
+\end{itemize}
+
+\subsection{Subgroup Stratification Analysis}
+Table~\ref{tab:subgroups} breaks down dev performance along query sub-categories.
+
+\input{sections_a2/tab_subgroups.tex}
+
+\begin{itemize}
+    \item \textbf{Domain Disparity}: Macro scores obscure extreme variance: \texttt{workplace} excels ($0.29772$), while \texttt{quant} struggles ($0.05479$) due to low candidate recall (45.0\%).
+    \item \textbf{Gold Doc Density}: Queries with $\ge 3$ gold documents score higher ($0.25059$) than single-gold queries ($0.07989$).
+\end{itemize}
+
+\subsection{Pipeline Timing and Verification Artifacts}
+Under automated CPU benchmarking on our 8-core host (AMD64, 16.9~GB RAM), the full end-to-end pipeline executes in $249.9$~seconds ($4.16$~minutes), well below the 10-minute constraint. Timings per stage are: Baselines $38.2$s, Candidate Pools $1.4$s, Feature Extraction $148.6$s, Ranker CV and Rerank $33.0$s, Ablation Suite $17.4$s, Significance Testing $6.8$s, and Validation/Tests $4.4$s. Verification logs and sample top-3 retrieval snippets are permanently archived in \texttt{outputs/a2/preliminary\_verification.md}.

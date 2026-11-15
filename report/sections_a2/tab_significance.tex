@@ -1,27 +1,29 @@
-\begin{table*}[t]
+\begin{landscape}
+\begin{table}[p]
 \centering
-\small
-\caption{\textbf{Statistical Significance and Bootstrap Reliability Analysis.} Paired two-sided permutation tests (10,000 permutations) and non-parametric bootstrap 95\% confidence intervals (10,000 resamples). Multiplicity control via Holm--Bonferroni step-down across the family of 13 hypothesis tests (10 primary + 3 A6 comparisons).}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\caption{\textbf{Statistical Significance and Bootstrap Reliability Analysis.} Paired two-sided permutation tests (10,000 permutations) and non-parametric bootstrap 95\% confidence intervals (10,000 resamples). Multiplicity control via Holm--Bonferroni step-down across the family of 14 hypothesis tests (10 primary + 4 secondary/ablation comparisons). Evaluated across all 32 development queries across the three benchmark domains.}
 \label{tab:significance}
-\resizebox{\textwidth}{!}{%
 \begin{tabular}{lcccccc}
 \toprule
-\textbf{Comparison (System A vs. B)} & \textbf{Mean Diff.} & \textbf{95\% Bootstrap CI} & \textbf{$p_{\text{raw}}$} & \textbf{$p_{\text{Holm}}$} & \textbf{Wins / Ties / Losses} & \textbf{Signif. ($\alpha=0.05$)} \\
+\textbf{Comparison (System A vs. B)} & \textbf{\shortstack{Mean Paired\\Per-Query Diff.}} & \textbf{95\% Bootstrap CI} & \textbf{$p_{\text{raw}}$} & \textbf{$p_{\text{Holm}}$} & \textbf{\shortstack{Wins / Ties\\/ Losses}} & \textbf{\shortstack{Signif.\\($\alpha=0.05$)}} \\
 \midrule
-Proposed vs Frozen dense & -0.05620 & [-0.1197, +0.0046] & 0.0955 & 0.6415 & 8 / 14 / 10 & No \\
-Proposed vs Classical LightGBM & +0.13589 & [+0.0651, +0.2129] & 0.0006 & 0.0060 & 16 / 13 / 3 & \textbf{Yes} \\
-Frozen dense vs BM25 & +0.23146 & [+0.1433, +0.3254] & 0.0001 & 0.0013 & 18 / 14 / 0 & \textbf{Yes} \\
-Proposed vs BM25 & +0.17526 & [+0.1012, +0.2570] & 0.0001 & 0.0013 & 18 / 14 / 0 & \textbf{Yes} \\
+Proposed vs Frozen dense & -0.05620 & [-0.1197, +0.0046] & 0.0955 & 0.8117 & 8 / 14 / 10 & No \\
+Proposed vs Classical LightGBM & +0.13589 & [+0.0651, +0.2129] & 0.0006 & 0.0066 & 16 / 13 / 3 & \textbf{Yes} \\
+Frozen dense vs BM25 & +0.23146 & [+0.1433, +0.3254] & 0.0001 & 0.0014 & 18 / 14 / 0 & \textbf{Yes} \\
+Proposed vs BM25 & +0.17526 & [+0.1012, +0.2570] & 0.0001 & 0.0014 & 18 / 14 / 0 & \textbf{Yes} \\
 Full Proposed vs A1 No Temporal & +0.00404 & [-0.0144, +0.0243] & 0.7056 & 1.0000 & 12 / 14 / 6 & No \\
-Full Proposed vs A2 No Dense & +0.05672 & [-0.0029, +0.1225] & 0.0902 & 0.6415 & 12 / 13 / 7 & No \\
+Full Proposed vs A2 No Dense & +0.05672 & [-0.0029, +0.1225] & 0.0902 & 0.8117 & 12 / 13 / 7 & No \\
 Full Proposed vs A3 No Lexical & -0.01695 & [-0.0531, +0.0163] & 0.3622 & 1.0000 & 9 / 12 / 11 & No \\
 Full Proposed vs A4 Pointwise Logloss & +0.01204 & [-0.0119, +0.0386] & 0.3738 & 1.0000 & 11 / 13 / 8 & No \\
-Full Proposed vs A5a Pool: BM25@50 Only & +0.13772 & [+0.0696, +0.2120] & 0.0001 & 0.0013 & 16 / 13 / 3 & \textbf{Yes} \\
+Full Proposed vs A5a Pool: BM25@50 Only & +0.13772 & [+0.0696, +0.2120] & 0.0001 & 0.0014 & 16 / 13 / 3 & \textbf{Yes} \\
 Full Proposed vs A5b Pool: Dense@100 Only & -0.00080 & [-0.0191, +0.0166] & 0.9315 & 1.0000 & 9 / 16 / 7 & No \\
-A6a Dense512 vs A6a Dense256 & +0.02886 & [+0.0041, +0.0604] & 0.0802 & 0.6415 & 6 / 25 / 1 & No \\
-A6b Proposed512 vs Full Proposed (256) & +0.03404 & [-0.0008, +0.0733] & 0.0853 & 0.6415 & 10 / 14 / 8 & No \\
-A6c MaxP vs A6a Dense256 & -0.14794 & [-0.2528, -0.0450] & 0.0104 & 0.0936 & 3 / 15 / 14 & No \\
+A6a Dense512 vs A6a Dense256 & +0.02886 & [+0.0041, +0.0608] & 0.0758 & 0.7580 & 6 / 25 / 1 & No \\
+A6b Proposed512 vs Full Proposed (256) & +0.02469 & [-0.0032, +0.0556] & 0.1102 & 0.8117 & 14 / 12 / 6 & No \\
+A6c MaxP vs A6a Dense256 & -0.01112 & [-0.0496, +0.0333] & 0.6394 & 1.0000 & 2 / 21 / 9 & No \\
+A7 Without Query Prefix vs A6a Dense256 & -0.01264 & [-0.0466, +0.0251] & 0.5024 & 1.0000 & 5 / 19 / 8 & No \\
 \bottomrule
-\end{tabular}%
-}
-\end{table*}
+\end{tabular}
+\end{table}
+\end{landscape}

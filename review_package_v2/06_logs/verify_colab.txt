@@ -1,0 +1,92 @@
+
+============================================================
+DOMAIN: QUANT
+============================================================
+  Colab len256 shape: (25040, 384), dtype: float16
+  Local cached shape: (25040, 384), dtype: float32
+  Cosine similarity vs local (sample 5008/25040): mean=1.00000, min=1.00000
+  Chunk emb shape: (62887, 384), c2d shape: (62887,)
+
+============================================================
+DOMAIN: LAW
+============================================================
+  Colab len256 shape: (36110, 384), dtype: float16
+  Local cached shape: (36110, 384), dtype: float32
+  Cosine similarity vs local (sample 5159/36110): mean=1.00000, min=1.00000
+  Chunk emb shape: (107284, 384), c2d shape: (107284,)
+
+============================================================
+DOMAIN: WORKPLACE
+============================================================
+  Colab len256 shape: (43584, 384), dtype: float16
+  Local cached shape: (43584, 384), dtype: float32
+  Cosine similarity vs local (sample 5448/43584): mean=1.00000, min=1.00000
+  Chunk emb shape: (87336, 384), c2d shape: (87336,)
+
+============================================================
+VERIFICATION SUMMARY
+============================================================
+  PASS  quant: doc_ids_*.json matches corpus documents.jsonl order (25040 docs)
+  PASS  quant: colab len256 shape (25040, 384) == (25040, 384)
+  PASS  quant: colab len256 L2 norms ≈ 1.0 (max dev=0.0005)
+  PASS  quant: local shape (25040, 384) matches colab len256 shape
+  PASS  quant: mean cosine ≥ 0.99 (got 1.00000)
+  PASS  quant: colab len512 shape (25040, 384) == (25040, 384)
+  PASS  quant: colab len512 L2 norms ≈ 1.0 (max dev=0.0005)
+  PASS  quant: chunk embeddings have 384 dims
+  PASS  quant: chunk_to_doc_index length matches chunk count (62887 == 62887)
+  PASS  quant: max chunk doc index 25038 < N=25040
+  PASS  quant/train: query_ids match examples_train.jsonl order (24 queries)
+  PASS  quant/train/prefix/len256: query emb shape (24, 384) == (24, 384)
+  PASS  quant/train/noprefix/len256: query emb shape (24, 384) == (24, 384)
+  PASS  quant/train/prefix/len512: query emb shape (24, 384) == (24, 384)
+  PASS  quant/train/noprefix/len512: query emb shape (24, 384) == (24, 384)
+  PASS  quant/dev: query_ids match examples_dev.jsonl order (10 queries)
+  PASS  quant/dev/prefix/len256: query emb shape (10, 384) == (10, 384)
+  PASS  quant/dev/noprefix/len256: query emb shape (10, 384) == (10, 384)
+  PASS  quant/dev/prefix/len512: query emb shape (10, 384) == (10, 384)
+  PASS  quant/dev/noprefix/len512: query emb shape (10, 384) == (10, 384)
+  PASS  law: doc_ids_*.json matches corpus documents.jsonl order (36110 docs)
+  PASS  law: colab len256 shape (36110, 384) == (36110, 384)
+  PASS  law: colab len256 L2 norms ≈ 1.0 (max dev=0.0006)
+  PASS  law: local shape (36110, 384) matches colab len256 shape
+  PASS  law: mean cosine ≥ 0.99 (got 1.00000)
+  PASS  law: colab len512 shape (36110, 384) == (36110, 384)
+  PASS  law: colab len512 L2 norms ≈ 1.0 (max dev=0.0006)
+  PASS  law: chunk embeddings have 384 dims
+  PASS  law: chunk_to_doc_index length matches chunk count (107284 == 107284)
+  PASS  law: max chunk doc index 36107 < N=36110
+  PASS  law/train: query_ids match examples_train.jsonl order (24 queries)
+  PASS  law/train/prefix/len256: query emb shape (24, 384) == (24, 384)
+  PASS  law/train/noprefix/len256: query emb shape (24, 384) == (24, 384)
+  PASS  law/train/prefix/len512: query emb shape (24, 384) == (24, 384)
+  PASS  law/train/noprefix/len512: query emb shape (24, 384) == (24, 384)
+  PASS  law/dev: query_ids match examples_dev.jsonl order (11 queries)
+  PASS  law/dev/prefix/len256: query emb shape (11, 384) == (11, 384)
+  PASS  law/dev/noprefix/len256: query emb shape (11, 384) == (11, 384)
+  PASS  law/dev/prefix/len512: query emb shape (11, 384) == (11, 384)
+  PASS  law/dev/noprefix/len512: query emb shape (11, 384) == (11, 384)
+  PASS  workplace: doc_ids_*.json matches corpus documents.jsonl order (43584 docs)
+  PASS  workplace: colab len256 shape (43584, 384) == (43584, 384)
+  PASS  workplace: colab len256 L2 norms ≈ 1.0 (max dev=0.0006)
+  PASS  workplace: local shape (43584, 384) matches colab len256 shape
+  PASS  workplace: mean cosine ≥ 0.99 (got 1.00000)
+  PASS  workplace: colab len512 shape (43584, 384) == (43584, 384)
+  PASS  workplace: colab len512 L2 norms ≈ 1.0 (max dev=0.0006)
+  PASS  workplace: chunk embeddings have 384 dims
+  PASS  workplace: chunk_to_doc_index length matches chunk count (87336 == 87336)
+  PASS  workplace: max chunk doc index 43579 < N=43584
+  PASS  workplace/train: query_ids match examples_train.jsonl order (25 queries)
+  PASS  workplace/train/prefix/len256: query emb shape (25, 384) == (25, 384)
+  PASS  workplace/train/noprefix/len256: query emb shape (25, 384) == (25, 384)
+  PASS  workplace/train/prefix/len512: query emb shape (25, 384) == (25, 384)
+  PASS  workplace/train/noprefix/len512: query emb shape (25, 384) == (25, 384)
+  PASS  workplace/dev: query_ids match examples_dev.jsonl order (11 queries)
+  PASS  workplace/dev/prefix/len256: query emb shape (11, 384) == (11, 384)
+  PASS  workplace/dev/noprefix/len256: query emb shape (11, 384) == (11, 384)
+  PASS  workplace/dev/prefix/len512: query emb shape (11, 384) == (11, 384)
+  PASS  workplace/dev/noprefix/len512: query emb shape (11, 384) == (11, 384)
+
+  Total: 60 checks | PASS: 60 | FAIL: 0
+
+  ALL CHECKS PASSED — safe to proceed with A6 ablations

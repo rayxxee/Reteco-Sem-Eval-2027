@@ -1,0 +1,41 @@
+\section{Method Justification}
+\label{sec:method_justification}
+
+Every architectural design decision in our proposed system is grounded in empirical evidence established during our Assignment 1 audit and exploratory data analysis. We follow a strict three-step reasoning pattern: \textbf{Empirical Observation} $\rightarrow$ \textbf{Interpretation} $\rightarrow$ \textbf{Modeling Implication}. Table~\ref{tab:justification} synthesizes these design choices alongside citations to recent literature on reasoning-intensive retrieval~\cite{bright,reasonir,rankr1,tempo}.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{\textbf{Empirical Grounding and Method Justification Matrix.} Each design choice directly addresses an audited empirical observation from Assignment 1 and aligns with findings in recent reasoning-oriented retrieval literature.}
+\label{tab:justification}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{p{4.2cm}p{5.0cm}p{6.0cm}}
+\toprule
+\textbf{Evidence from Assignment 1} & \textbf{Design Decision} & \textbf{Expected Effect and Justification} \\
+\midrule
+\textbf{Observation 1}: Dense retrieval (Macro nDCG@10 = \MacroDense) massively outperforms BM25 (\MacroBM) by 15.3$\times$. &
+Adopt frozen \texttt{bge-small-en-v1.5} bi-encoder as the primary candidate generator and include dense score/rank features. &
+Overcomes vocabulary mismatch in Stack Exchange queries where semantic concepts lack lexical overlap~\cite{bge_models,bright}. \\
+\midrule
+\textbf{Observation 2}: Audited Jaccard overlap between query and gold documents is low (median 0.109--0.132 for word tokens, 0.040--0.052 for alphanumeric), yet BM25 suffers zero-recall queries in \texttt{quant} (0.0\%). &
+Form a merged Candidate Union pool $\mathcal{C}(Q) = \mathcal{L}_{\text{BM25}} \cup \mathcal{L}_{\text{Dense}}$ rather than relying solely on BM25. &
+Elevates the gold document recall ceiling from 11.7\% (BM25@50 dev) to 67.4\% (Union dev), preventing the reranker from being starved of relevant candidates~\cite{recor,tempo}. \\
+\midrule
+\textbf{Observation 3}: Error analysis in Assignment 1 reveals temporal mismatches where retrieved documents refer to obsolete eras or conflicting dates. &
+Expand temporal feature set to 11 explicit features: $\min$ year distance, query coverage, doc span, and explicit range containment. &
+Directly penalizes chronologically conflicting documents (e.g., retrieving a 2012 tax law article for a 2021 legislative query)~\cite{timeqa,tempo}. \\
+\midrule
+\textbf{Observation 4}: Document lengths are strongly right-skewed (median \DocMedTokenRange\ whitespace tokens, max 3,000+); dense encoder truncates at 256 tokens. &
+Extract document-level length, log-length, length ratios, and full-text temporal statistics across untruncated text. &
+Supplies global document context and compensates for truncation loss in the bi-encoder without exceeding CPU compute limits. \\
+\midrule
+\textbf{Observation 5}: Classical pointwise GBDT reranker achieved only \MacroClassical\ nDCG@10, primarily crippled by being restricted to BM25 top-50 candidates (ceiling 11.7\% recall). &
+Expand candidate pool to BM25+Dense union and optimize listwise/pairwise ranking with LightGBM LambdaRank~\cite{lightgbm}. &
+Eliminates candidate starvation while directly optimizing top-rank document order via $|\Delta\text{nDCG}|$ gradient weighting~\cite{rankr1}. \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\subsection{Alignment with Related Work}
+Our approach bridges dense representation and structured reasoning. While classical BM25~\cite{bm25} fails under complex temporal reasoning constraints, recent benchmarks such as BRIGHT~\cite{bright} and ReasonIR~\cite{reasonir} demonstrate that pure dense bi-encoders also struggle when queries require multi-step deduction or numerical grounding. By feeding dense similarity metrics alongside symbolic temporal distance and lexical overlap into a gradient-boosted decision forest~\cite{lightgbm}, the reranker learns non-linear gating functions (e.g., accepting a document with slightly lower semantic similarity if it strictly satisfies a required chronological boundary).

@@ -1,0 +1,64 @@
+# Configuration for Assignment 2 Ablation Studies
+
+defaults:
+  base_config: "configs/base.yaml"
+  proposed_config: "configs/proposed.yaml"
+
+domains:
+  - quant
+  - law
+  - workplace
+
+seeds:
+  - 42
+  - 43
+  - 44
+  - 45
+  - 46
+
+hyperparameters:
+  n_estimators: 50
+  num_leaves: 31
+  learning_rate: 0.05
+  min_child_samples: 5
+  feature_fraction: 0.8
+  bagging_fraction: 0.8
+  bagging_freq: 1
+  max_negatives_per_query: 50
+
+paths:
+  features_train: "data/processed/a2/features_train.parquet"
+  features_dev: "data/processed/a2/features_dev.parquet"
+  ablation_per_query: "outputs/a2/tables/ablation_per_query.csv"
+  ablations_summary: "outputs/a2/tables/ablations.csv"
+  subgroups_summary: "outputs/a2/tables/subgroups.csv"
+  figure_bar: "outputs/a2/figures/ablation_bar.pdf"
+  notes_md: "outputs/a2/ablation_notes.md"
+
+feature_groups:
+  temporal:
+    - "year_overlap"
+    - "year_overlap_frac"
+    - "has_year_query"
+    - "has_year_doc"
+    - "min_year_distance"
+    - "mean_year_distance"
+    - "query_year_coverage"
+    - "doc_year_count"
+    - "doc_year_span"
+    - "has_year_range_query"
+    - "range_covered"
+  dense:
+    - "dense_score"
+    - "dense_rank"
+    - "dense_score_norm"
+    - "in_dense"
+    - "rank_fusion"
+  lexical:
+    - "bm25_score"
+    - "bm25_norm"
+    - "bm25_rank"
+    - "in_bm25"
+    - "tfidf_cosine"
+    - "jaccard_overlap"
+    - "reciprocal_rank"

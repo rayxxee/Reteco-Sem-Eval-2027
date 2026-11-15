@@ -43,7 +43,7 @@ By weighting gradient updates by $|\Delta \text{nDCG}_{ij}|$, the optimizer aggr
     \begin{equation}
     \tilde{s}_{q,d} = \frac{s_{q,d} - \min_{d' \in \mathcal{C}(q)} s_{q,d'}}{\max_{d' \in \mathcal{C}(q)} s_{q,d'} - \min_{d' \in \mathcal{C}(q)} s_{q,d'} + \epsilon}
     \end{equation}
-    \item \textbf{Long Document Right-Skew}: Corpus documents exhibit heavy right-skewed length distributions (median 110--138 tokens, maximum exceeding 3,000 tokens). While the dense bi-encoder truncates text at 256 tokens, our 27-feature representation extracts global document length statistics ($\text{len\_doc}$, $\log(\text{len\_doc})$, $\text{len\_ratio}$) and temporal expressions across the entire untruncated document body.
+    \item \textbf{Long Document Right-Skew}: Corpus documents exhibit heavy right-skewed length distributions (median \DocMedTokenRange\ whitespace tokens, maximum exceeding 3,000 tokens). While the dense bi-encoder truncates text at 256 tokens, our \NumFeatures-feature representation extracts global document length statistics ($\text{len\_doc}$, $\log(\text{len\_doc})$, $\text{len\_ratio}$) and temporal expressions across the entire untruncated document body.
     \item \textbf{Temporal Reasoning Alignment}: Classical retrievers fail when queries contain temporal constraints (e.g., ``between 2018 and 2021'' or ``after the 2020 regulatory change''). We extract four-digit years $Y \in [1000, 2099]$ via regular expressions and compute explicit alignment features: minimum year distance, query year coverage, year span, and range coverage indicators.
 \end{itemize}
 

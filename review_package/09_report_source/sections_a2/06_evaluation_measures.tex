@@ -1,0 +1,49 @@
+\section{Evaluation Measures}
+\label{sec:evaluation_measures}
+
+\subsection{Official Competition Metric}
+The official evaluation metric for SemEval-2027 Task 1 (Sub-track 1a) is Normalized Discounted Cumulative Gain at rank 10 (\textbf{nDCG@10}), evaluated using \texttt{pytrec\_eval} (\texttt{ndcg\_cut\_10}). 
+
+Given a query $q$ and a ranked document permutation $\langle D_1, D_2, \dots, D_K \rangle$, Discounted Cumulative Gain (DCG@$K$) with binary relevance $y_{q,i} \in \{0, 1\}$ is formulated as:
+\begin{equation}
+\text{DCG@}K(q) = \sum_{i=1}^{K} \frac{2^{y_{q,i}} - 1}{\log_2(i + 1)}
+\label{eq:dcg}
+\end{equation}
+The Ideal Discounted Cumulative Gain (IDCG@$K$) represents the maximum possible DCG achieved by sorting all gold documents to the top:
+\begin{equation}
+\text{IDCG@}K(q) = \sum_{i=1}^{\min(K, |R_q|)} \frac{1}{\log_2(i + 1)}
+\label{eq:idcg}
+\end{equation}
+where $|R_q|$ is the total number of gold relevant documents for query $q$. The normalized score is the ratio:
+\begin{equation}
+\text{nDCG@}K(q) = \frac{\text{DCG@}K(q)}{\text{IDCG@}K(q)}
+\label{eq:ndcg}
+\end{equation}
+If a query contains no gold documents in the candidate set, $\text{nDCG@}K(q) = 0$.
+
+\subsection{Two-Level Aggregation Protocol}
+To prevent larger domains from dominating the evaluation, metrics are aggregated in two stages:
+\begin{enumerate}
+    \item \textbf{Domain-Level Mean}: Per-query scores are averaged within each domain $d \in \mathcal{D}$:
+    \begin{equation}
+    \text{nDCG@10}_d = \frac{1}{|Q_d|} \sum_{q \in Q_d} \text{nDCG@10}(q)
+    \end{equation}
+    \item \textbf{Unweighted Macro Mean}: The final competition score is the unweighted arithmetic mean across all domains:
+    \begin{equation}
+    \text{Macro nDCG@10} = \frac{1}{|\mathcal{D}|} \sum_{d \in \mathcal{D}} \text{nDCG@10}_d
+    \end{equation}
+\end{enumerate}
+
+\subsection{Rewards, Penalties, and Secondary Measures}
+\begin{itemize}
+    \item \textbf{Ranking Behavior}: nDCG@10 rewards placing gold documents at rank 1 (discount factor $\log_2(2) = 1.0$) versus rank 10 ($\log_2(11) \approx 3.46$), severely penalizing relevant documents ranked below cutoff rank 10.
+    \item \textbf{Secondary Evaluation Measures}: We report three complementary metrics:
+    \begin{itemize}
+        \item \textbf{Recall@10}: The proportion of gold relevant documents retrieved within the top-10 list.
+        \item \textbf{MAP@10}: Mean Average Precision truncated at rank 10, measuring ranking precision across multiple relevant items.
+        \item \textbf{Mean Reciprocal Rank (MRR)}: $1/\text{rank}_1$, measuring the reciprocal rank of the first relevant document.
+    \end{itemize}
+\end{itemize}
+
+\subsection{Subgroup Analysis Dimensions}
+To diagnose performance failures obscured by macro-averaging, we partition dev queries along four orthogonal dimensions: (1) Domain category, (2) Presence of explicit 4-digit years versus relative temporal phrasing, (3) Number of gold documents ($|R_q| \in \{1, 2, \ge 3\}$), and (4) Query token length terciles (Short, Medium, Long).

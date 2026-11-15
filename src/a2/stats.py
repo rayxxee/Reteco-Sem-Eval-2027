@@ -145,11 +145,12 @@ def load_all_system_per_query_scores(tables_dir: Path, runs_dir: Path, data_dir:
         pq_mean = group.groupby(["domain", "query_id"])["ndcg10"].mean().reset_index()
         system_scores[abl_name] = pq_mean
 
-    # 4. A6 runs if present in outputs/a2/runs
+    # 4. A6/A7 runs if present in outputs/a2/runs
     for a6_name, rfile in [
         ("A6a Dense512", "a6_dense512_dev.run"),
         ("A6a Dense256", "a6_dense256_dev.run"),
         ("A6c MaxP", "a6_maxp_dev.run"),
+        ("A7 No Query Prefix", "a7_noprefix_dev.run"),
     ]:
         rf_path = runs_dir / rfile
         if rf_path.exists():
@@ -216,6 +217,8 @@ def main():
         comparisons.append(("A6b Proposed 512-token", "Full Proposed", "A6b Proposed512 vs Full Proposed (256)"))
     if "A6c MaxP" in system_scores and "A6a Dense256" in system_scores:
         comparisons.append(("A6c MaxP", "A6a Dense256", "A6c MaxP vs A6a Dense256"))
+    if "A7 No Query Prefix" in system_scores and "A6a Dense256" in system_scores:
+        comparisons.append(("A7 No Query Prefix", "A6a Dense256", "A7 No Query Prefix vs A6a Dense256"))
 
     results = []
     p_values_for_holm = []

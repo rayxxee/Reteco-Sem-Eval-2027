@@ -1,0 +1,28 @@
+\section{Initial Implementation}
+\label{sec:initial_implementation}
+
+\subsection{Pipeline Components and Modular Architecture}
+The implementation is structured into self-contained, reproducible Python modules in \texttt{src/a2/}:
+\begin{enumerate}
+    \item \texttt{eval\_utils.py}: Encapsulates \texttt{pytrec\_eval} calculation, per-domain and macro score aggregation, 6-column TREC file reading/writing, and validation against malformed ranks or duplicate document IDs.
+    \item \texttt{run\_baselines.py}: Re-runs BM25, corpus TF-IDF, frozen BGE dense retrieval, and Reciprocal Rank Fusion, strictly verifying reproduction against audited Assignment 1 numbers (tolerance $10^{-4}$).
+    \item \texttt{candidates.py}: Constructs the candidate union pool $\mathcal{C}(Q) = \mathcal{L}_{\text{BM25}} \cup \mathcal{L}_{\text{Dense}}$, computes sentinel values, and evaluates candidate recall upper bounds.
+    \item \texttt{features\_a2.py}: Implements leakage-free corpus-only TF-IDF vectorization, regex temporal parsers, and extracts the 27-dimensional feature matrix into Parquet format.
+    \item \texttt{rerank\_a2.py}: Implements the classical pointwise baseline (S3) and the proposed LambdaMART ranker (S5), grouped 5-fold cross-validation, 5-seed training, checkpoint serialization, and the \texttt{--resume} evaluation mode.
+    \item \texttt{ablations.py}: Executes ablations A1--A7 and the subgroup stratification suite across 5 seeds.
+    \item \texttt{stats.py}: Executes 10,000 paired permutation tests, 10,000 bootstrap resamples, and Holm--Bonferroni step-down correction.
+\end{enumerate}
+
+\subsection{Configuration Files and Model Checkpoints}
+Every stage reads parameters from YAML configuration files:
+\begin{itemize}
+    \item \texttt{configs/base.yaml}: Shared domain list, random seeds, file paths, and candidate cutoffs ($k=100$).
+    \item \texttt{configs/proposed.yaml}: Reranker hyperparameters, negative downsampling limits ($50/\text{query}$), and CV grid boundaries.
+    \item \texttt{configs/ablations.yaml}: Feature group partitions (temporal, dense, lexical).
+\end{itemize}
+All trained models are serialized as LightGBM Booster text files in \texttt{outputs/a2/checkpoints/} (\texttt{proposed\_lambdarank\_seed\{42-46\}.txt} and \texttt{classical\_pointwise\_seed\{42-46\}.txt}). Re-running \texttt{rerank\_a2.py --resume} loads these checkpoints directly and reproduces exact dev scores in 4.6 seconds without retraining.
+
+\subsection{Candidate Pool Gold Recall Ceilings}
+Table~\ref{tab:candidate_recall} displays the candidate pool statistics. In the dev split, the union pool achieves a macro recall of \textbf{67.37\%}, compared to only 11.72\% for BM25 top-50 and 64.65\% for Dense top-100. This union recall establishes the upper bound for any downstream reranking model.
+
+\input{sections_a2/tab_candidate_recall.tex}

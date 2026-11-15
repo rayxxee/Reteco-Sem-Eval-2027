@@ -1,0 +1,82 @@
+\section{Preliminary Results}
+\label{sec:preliminary_results}
+
+\begin{quote}
+\textbf{Note on Performance Claims}: In strict compliance with scientific verification standards, all numbers reported herein originate from executed code and represent preliminary verification results on the developmental split, not final shared-task claims. We do not claim superiority for any system whose performance delta lies within one standard deviation ($\pm \sigma$) or whose confidence interval spans zero.
+\end{quote}
+
+\subsection{Main Evaluation Results}
+Table~\ref{tab:main_results} reports the primary comparison across the five system families evaluated under the official domain-macro convention (unweighted mean across the three benchmark domains).
+
+\input{sections_a2/tab_main_results.tex}
+
+Key observations from the main results:
+\begin{itemize}
+    \item \textbf{Proposed vs. Classical Supervised Baseline}: The proposed LambdaRank system (Macro nDCG@10 = $\MacroProposed$) substantially outperforms the Assignment 1 classical pointwise GBDT baseline ($\MacroClassical$) by $\GainOverClassicalPct$, as well as lexical BM25 ($\MacroBM$).
+    \item \textbf{Proposed vs. Frozen Dense Baseline}: Frozen \texttt{bge-small-en-v1.5} achieves an overall macro score of $\MacroDense$, compared to $\MacroProposedMean$ for the proposed system ($\DenseOverProposedDelta$, $\DenseOverProposedPct$). On the \texttt{workplace} domain, the proposed ranker refines dense retrieval ($\PropWorkplace$ vs. $\DenseWorkplace$, a $\WorkplaceGainPct$ gain), but scores lower on \texttt{law} ($\PropLaw$ vs. $\DenseLaw$) and \texttt{quant} ($\PropQuant$ vs. $\DenseQuant$).
+    \item \textbf{Underlying Mechanism}: Tree rankers trained on only \NumTrainQueries\ queries struggle to outperform 384-dimensional dense semantic geometry in out-of-domain settings, particularly in \texttt{quant} where candidate recall is capped at 45.0\%. Furthermore, comparing the default seed-42 proposed model ($0.18455$) and the 5-seed mean ($\MacroProposedMean$) shows the difference is within random initialization noise.
+\end{itemize}
+
+\subsection{Ablation Study Findings}
+Table~\ref{tab:ablations} summarizes the ablation experiments (A1--A7, including sequence-length and prefix ablations).
+
+\input{sections_a2/tab_ablations.tex}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\columnwidth]{ablation_bar.pdf}
+\caption{\textbf{Ablation Study Macro nDCG@10 Comparison (A1--A7).} Mean $\pm$ 1 standard deviation across \NumSeeds\ seeds. The dashed red line marks the full proposed system ($\MacroProposedMean$). Blue bars are primary ablations; orange bars are sequence-length and prefix variants. Removing dense features (A2) causes a severe drop; A6c MaxP does not exceed Dense256; A6a, A6b, and A7 differences fall within confidence interval margins.}
+\label{fig:ablation_bar}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{A2 (No Dense)}: Performance drops from $\MacroProposedMean$ to $\MacroATwoMean$ ($\Delta = \DeltaATwo$), confirming that dense semantic similarity is the dominant predictor.
+    \item \textbf{A5a (BM25 Pool Only)}: Restricting candidates to BM25 top-50 reduces performance to $\MacroAFiveAMean$ ($\Delta = \DeltaAFiveA$), confirming that lexical candidate generation creates an impassable bottleneck.
+    \item \textbf{A1 (No Temporal) and A4 (Pointwise Logloss)}: Removing temporal features ($\Delta = \DeltaAOne$) or switching to pointwise logloss ($\Delta = \DeltaAFour$) yields performance shifts that fall strictly within the random seed standard deviation ($\pm \MacroProposedStd$). These differences cannot be interpreted as statistically reliable degradations.
+\end{itemize}
+
+\subsection{Findings on A6 and A7: Sequence Length and Prefix Ablations}
+Dense document encoding was performed using the \texttt{bge-small-en-v1.5} model on a GPU instance, saving 384-dimensional embeddings for local CPU ranking evaluation. Setup instructions and output availability status are provided in \texttt{colab/README\_colab.md}.
+
+\paragraph{Gold document length analysis.}
+Using the official \texttt{BAAI/bge-small-en-v1.5} tokenizer on CPU, we find that $\WorkplaceGoldDocsLong$ of the $\WorkplaceGoldDocsTotal$ gold documents ($\WorkplaceGoldShareLong$) in \texttt{workplace} exceed 256 subwords, covering $\WorkplaceQueriesLong$ of the 11 dev queries. In contrast, 0\% of gold documents in \texttt{quant} and \texttt{law} exceed 256 subwords. Restricting evaluation strictly within the \texttt{workplace} domain to eliminate cross-domain confounding, queries associated with long gold documents achieve an average nDCG@10 of $\WorkplaceNdcgLong$, whereas the single query associated only with short gold documents achieves $\WorkplaceNdcgShort$.
+
+\paragraph{A6a: Frozen dense 512 vs.\ 256.}
+Encoding with 512 tokens yields Macro nDCG@10 $= \MacroASixAMean$ versus $\MacroDense$ for 256 tokens ($\Delta = \DeltaASixA$ domain-macro difference). In the paired per-query significance test, the mean paired per-query difference is $\DiffASixA$ (95\% bootstrap CI: $\CIASixA$; $p_{\text{raw}} = \pRawASixA$; $p_{\text{Holm}} = \pHolmASixA$). Because the Holm-corrected $p$-value is $0.7580$, this difference is \textbf{not statistically significant}. Domain breakdown reveals that the empirical gain is concentrated almost entirely in \texttt{workplace} (nDCG@10 shifts from $\DenseTwoFiveSixNdcgWorkplace$ to $\DenseFiveTwelveNdcgWorkplace$, Recall@100 from $\DenseTwoFiveSixRecWorkplace$ to $\DenseFiveTwelveRecWorkplace$), while \texttt{law} is largely flat ($\DenseTwoFiveSixNdcgLaw$ vs.\ $\DenseFiveTwelveNdcgLaw$; Recall@100: $\DenseTwoFiveSixRecLaw$ vs.\ $\DenseFiveTwelveRecLaw$) and \texttt{quant} shows lower recall ($\DenseTwoFiveSixRecQuant$ to $\DenseFiveTwelveRecQuant$, nDCG@10: $\DenseTwoFiveSixNdcgQuant$ to $\DenseFiveTwelveNdcgQuant$).
+
+\paragraph{A6b: Full proposed system with 512-token dense features.}
+Retraining the LambdaRank system with 512-token dense features yields Macro nDCG@10 $= \MacroASixB$ ($\Delta = \DeltaASixB$ vs.\ the 256-token proposed system, $\MacroFullProposed$). In the paired significance test, the mean paired per-query difference is $\DiffASixB$ (95\% bootstrap CI: $\CIASixB$; $p_{\text{Holm}} = \pHolmASixB$). The confidence interval spans zero and the Holm-corrected test is not statistically significant. \textbf{We cannot claim reliable improvement from 512-token encoding in the full proposed pipeline at this training data scale.}
+
+\paragraph{A6c: MaxP chunked scoring.}
+Scoring each document via MaxP (max over chunk embeddings for documents longer than 256 tokens, incorporating the 256-token full-document embedding, and falling back to the 256-token embedding for documents without chunks) yields Macro nDCG@10 $= \MacroASixCMean$ ($\Delta = \DeltaASixC$ vs.\ Dense256 $\MacroDense$). The mean paired per-query difference is $\DiffASixC$ (95\% CI: $\CIASixC$; $p_{\text{Holm}} = \pHolmASixC$). We report honestly that MaxP chunked scoring is no better than full-document 256-token encoding. Inspecting domain performance confirms that MaxP yields lower nDCG@10 on \texttt{quant} ($\MaxPNdcgQuant$ vs.\ $\DenseTwoFiveSixNdcgQuant$) and comparable scores on \texttt{law} ($\MaxPNdcgLaw$ vs.\ $\DenseTwoFiveSixNdcgLaw$) and \texttt{workplace} ($\MaxPNdcgWorkplace$ vs.\ $\DenseTwoFiveSixNdcgWorkplace$).
+
+\paragraph{A7: Dense without query prefix.}
+Removing the asymmetric instruction prefix from queries yields Macro nDCG@10 $= \MacroASevenMean$ ($\Delta = \DeltaASeven$ vs.\ Dense256 $\MacroDense$). In the paired test, the mean paired per-query difference is $\DiffASeven$ (95\% CI: $\CIASeven$; $p_{\text{Holm}} = \pHolmASeven$), which is statistically indistinguishable from zero.
+
+\subsection{Findings About Temporal Feature Sparsity}
+We performed a dedicated audit of the temporal feature distributions across all 19,417 candidate pairs to understand the lack of sensitivity in Ablation A1. Explicit 4-digit years appear in $\DevHasYearPct$ of dev queries (7 of 32) and $\TrainHasYearPct$ of train queries (21 of 73). Consequently, explicit year overlap is non-zero on only $\DevYearOverlapPct$ of dev candidate pairs and $\TrainYearOverlapPct$ of train pairs. Crucially, explicit range syntax occurs in exactly $\YearRangeNonzeroPct$ of queries and candidate pairs across both splits; therefore, \texttt{has\_year\_range\_query} and \texttt{range\_covered} are $\RangeCoveredNonzeroPct$ non-zero and are completely inactive. Because temporal features remain constant or inactive for over 78\% of queries, removing them produces virtually no measurable change in macro nDCG@10 on the developmental benchmark. Realizing temporal sensitivity requires semantic date resolution and implicit temporal anchoring rather than relying solely on surface year strings.
+
+\subsection{Statistical Significance and Reliability}
+Table~\ref{tab:significance} presents paired permutation tests ($10,000$ permutations), bootstrap 95\% confidence intervals ($10,000$ resamples), and Holm--Bonferroni family-wise error rate corrections over the full family of 14 hypothesis tests.
+
+\input{sections_a2/tab_significance.tex}
+
+\begin{itemize}
+    \item Proposed over Classical LightGBM is statistically significant: mean paired difference $\DiffPropVsClassical$, $p_{\text{Holm}} = \pHolmPropVsClassical$, 95\% CI $\CIPropVsClassical$, and $\WTLPropVsClassical$ wins/ties/losses.
+    \item Proposed vs.\ Frozen Dense is \textbf{not statistically significant}: mean paired difference $\DiffPropVsDense$, with $p_{\text{Holm}} = \pHolmPropVsDense$ and 95\% CI $\CIPropVsDense$ (spanning zero; $\WTLPropVsDense$ wins/ties/losses).
+    \item Proposed over lexical BM25 is statistically significant: mean paired difference $\DiffPropVsBM$, $p_{\text{Holm}} = \pHolmPropVsBM$, 95\% CI $\CIPropVsBM$, and $\WTLPropVsBM$ wins/ties/losses.
+    \item Frozen Dense over lexical BM25 is statistically significant: mean paired difference $\DiffDenseVsBM$, $p_{\text{Holm}} = \pHolmDenseVsBM$, 95\% CI $\CIDenseVsBM$, and $\WTLDenseVsBM$ wins/ties/losses.
+\end{itemize}
+
+\subsection{Subgroup Stratification Analysis}
+Table~\ref{tab:subgroups} breaks down dev performance along query sub-categories.
+
+\input{sections_a2/tab_subgroups.tex}
+
+\begin{itemize}
+    \item \textbf{Domain Disparity}: Macro scores obscure extreme variance: \texttt{workplace} excels ($\PropWorkplace$), while \texttt{quant} struggles ($\PropQuant$) due to low candidate recall (45.0\%).
+    \item \textbf{Gold Doc Density}: Queries with $\ge 3$ gold documents score higher ($0.25059$) than single-gold queries ($0.07989$).
+\end{itemize}
+
+\subsection{Pipeline Timing and Verification Artifacts}
+Under automated CPU benchmarking on our 8-core host (AMD64, 16.9~GB RAM), the full end-to-end pipeline executes in $\TimingTotalSec$~seconds ($\TimingTotalMin$~minutes), well below the 10-minute constraint. Timings per stage are: Baselines $\TimingBaselineSec$s, Candidate Pools $\TimingPoolSec$s, Feature Extraction $\TimingFeatureSec$s, Ranker CV and Rerank $\TimingRerankSec$s, Ablation Suite $\TimingAblationSec$s, Significance Testing $\TimingSignifSec$s, and Validation/Tests $\TimingValSec$s. Verification logs and sample top-3 retrieval snippets are permanently archived in \texttt{outputs/a2/preliminary\_verification.md}.

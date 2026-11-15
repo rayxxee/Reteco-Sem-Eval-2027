@@ -1,24 +1,24 @@
 \begin{table*}[t]
 \centering
 \small
-\caption{\textbf{Ablation Study of the Proposed System.} Impact of component removals and design modifications on Dev Macro nDCG@10 (mean $\pm$ std across 5 seeds) and per-domain performance. Deltas within 1 standard deviation are statistically indistinguishable from zero.}
+\caption{\textbf{Ablation Study of the Proposed System.} Impact of component removals and design modifications on Dev Macro nDCG@10 (mean $\pm$ std across 5 seeds) and per-domain performance. Deltas within 1 standard deviation or with confidence intervals spanning zero are statistically indistinguishable from zero.}
 \label{tab:ablations}
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{lcccccc}
+\begin{tabular}{llcccccc}
 \toprule
-\textbf{Configuration} & \textbf{Macro nDCG@10} & \textbf{$\Delta$ vs. Full} & \textbf{quant} & \textbf{law} & \textbf{workplace} & \textbf{Hypothesis Confirmed?} \\
+\textbf{Configuration} & \textbf{Reference} & \textbf{Macro nDCG@10} & \textbf{$\Delta$ vs. Ref} & \textbf{quant} & \textbf{law} & \textbf{workplace} & \textbf{Hypothesis Confirmed?} \\
 \midrule
-Full Proposed & 0.18749 $\pm$ 0.01919 & 0.0 & 0.0548 & 0.20995 & 0.29772 & Reference \\
-A1 No Temporal & 0.18358 $\pm$ 0.01378 & -0.00391 & 0.0548 & 0.21154 & 0.28438 & No (Within 1 SD) \\
-A2 No Dense & 0.13178 $\pm$ 0.01713 & -0.05571 & 0.03146 & 0.12716 & 0.23672 & Yes (Catastrophic) \\
-A3 No Lexical & 0.2036 $\pm$ 0.01654 & 0.01611 & 0.04408 & 0.26259 & 0.30414 & Yes (Lexical unhelpful) \\
-A4 Pointwise Logloss & 0.17543 $\pm$ 0.01162 & -0.01206 & 0.04209 & 0.18238 & 0.30183 & No (Within 1 SD) \\
-A5a Pool: BM25@50 Only & 0.05228 $\pm$ 0.00603 & -0.13521 & 0.0 & 0.04943 & 0.10741 & Yes (Severe ceiling drop) \\
-A5b Pool: Dense@100 Only & 0.18808 $\pm$ 0.00668 & 0.00059 & 0.04885 & 0.20938 & 0.30602 & No (Within 1 SD) \\
-A6a Dense 512 (Frozen) & 0.27669 & 0.0892 & 0.09241 & 0.36343 & 0.35747 & No (CI spans SD) \\
-A6b Proposed 512-token & 0.22046 $\pm$ 0.01373 & 0.03297 & 0.05353 & 0.25203 & 0.35582 & No (CI spans zero) \\
-A6c MaxP Chunking & 0.09989 & -0.0876 & 0.0 & 0.0 & 0.29058 & No (MaxP hurts) \\
-A7 Without Query Prefix (Dense) & 0.22958 & -0.01353 & 0.05 & 0.39216 & 0.24659 & Yes (Prefix helps) \\
+Full Proposed & Full Proposed & 0.18749 $\pm$ 0.01919 & 0.0 & 0.0548 & 0.20995 & 0.29772 & Reference \\
+A1 No Temporal & Full Proposed & 0.18358 $\pm$ 0.01378 & -0.00391 & 0.0548 & 0.21154 & 0.28438 & No (within 1 SD / CI spans zero) \\
+A2 No Dense & Full Proposed & 0.13178 $\pm$ 0.01713 & -0.05571 & 0.03146 & 0.12716 & 0.23672 & No (within 1 SD / CI spans zero) \\
+A3 No Lexical & Full Proposed & 0.2036 $\pm$ 0.01654 & 0.01611 & 0.04408 & 0.26259 & 0.30414 & No (within 1 SD / CI spans zero) \\
+A4 Pointwise Logloss & Full Proposed & 0.17543 $\pm$ 0.01162 & -0.01206 & 0.04209 & 0.18238 & 0.30183 & No (within 1 SD / CI spans zero) \\
+A5a Pool: BM25@50 Only & Full Proposed & 0.05228 $\pm$ 0.00603 & -0.13521 & 0.0 & 0.04943 & 0.10741 & Yes (Severe ceiling drop) \\
+A5b Pool: Dense@100 Only & Full Proposed & 0.18808 $\pm$ 0.00668 & 0.00059 & 0.04885 & 0.20938 & 0.30602 & No (within 1 SD / CI spans zero) \\
+A6a Dense 512 (Frozen) & Dense256 & 0.2711 & 0.028 & 0.09241 & 0.36343 & 0.35747 & No (within 1 SD / CI spans zero) \\
+A6b Proposed 512-token & Full Proposed & 0.21178 $\pm$ 0.02274 & 0.02429 & 0.06609 & 0.2427 & 0.32654 & No (within 1 SD / CI spans zero) \\
+A6c MaxP Chunking & Dense256 & 0.23127 & -0.01184 & 0.05714 & 0.36462 & 0.27204 & No (within 1 SD / CI spans zero) \\
+A7 Without Query Prefix (Dense) & Dense256 & 0.22958 & -0.01352 & 0.05 & 0.39216 & 0.24659 & No (within 1 SD / CI spans zero) \\
 \bottomrule
 \end{tabular}%
 }

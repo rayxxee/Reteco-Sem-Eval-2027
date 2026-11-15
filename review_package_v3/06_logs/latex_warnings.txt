@@ -1,0 +1,66 @@
+Package inputenc Warning: inputenc package ignored with utf8 based engines.
+Package: infwarerr 2019/12/03 v1.5 Providing info/warning/error messages (HO)
+Overfull \hbox (2.67331pt too wide) in paragraph at lines 23--24
+Underfull \hbox (badness 10000) in paragraph at lines 37--37
+Underfull \hbox (badness 1810) in paragraph at lines 37--37
+Underfull \hbox (badness 2856) in paragraph at lines 37--37
+Underfull \hbox (badness 5475) in paragraph at lines 37--37
+Underfull \hbox (badness 3503) in paragraph at lines 37--37
+Underfull \hbox (badness 5622) in paragraph at lines 37--37
+Underfull \hbox (badness 1859) in paragraph at lines 37--37
+Underfull \hbox (badness 1062) in paragraph at lines 37--37
+Underfull \hbox (badness 2020) in paragraph at lines 37--37
+Underfull \hbox (badness 4543) in paragraph at lines 37--37
+Underfull \hbox (badness 1502) in paragraph at lines 37--37
+Underfull \hbox (badness 2856) in paragraph at lines 37--37
+Underfull \hbox (badness 8113) in paragraph at lines 37--37
+Underfull \hbox (badness 1874) in paragraph at lines 37--37
+Underfull \hbox (badness 10000) in paragraph at lines 37--37
+Underfull \hbox (badness 3128) in paragraph at lines 37--37
+Underfull \hbox (badness 10000) in paragraph at lines 37--37
+Underfull \hbox (badness 5460) in paragraph at lines 37--37
+Underfull \hbox (badness 10000) in paragraph at lines 37--37
+Underfull \hbox (badness 10000) in paragraph at lines 37--37
+Underfull \hbox (badness 10000) in paragraph at lines 37--37
+Underfull \hbox (badness 10000) in paragraph at lines 37--37
+Underfull \hbox (badness 4001) in paragraph at lines 37--37
+Underfull \hbox (badness 10000) in paragraph at lines 37--37
+Underfull \hbox (badness 10000) in paragraph at lines 37--37
+Underfull \hbox (badness 1248) in paragraph at lines 37--37
+Underfull \hbox (badness 10000) in paragraph at lines 37--37
+Underfull \hbox (badness 10000) in paragraph at lines 37--37
+Underfull \hbox (badness 1596) in paragraph at lines 37--37
+Underfull \hbox (badness 10000) in paragraph at lines 37--37
+Underfull \hbox (badness 10000) in paragraph at lines 37--37
+Underfull \hbox (badness 1590) in paragraph at lines 37--37
+Underfull \hbox (badness 10000) in paragraph at lines 37--37
+Underfull \hbox (badness 10000) in paragraph at lines 37--37
+Underfull \hbox (badness 10000) in paragraph at lines 37--37
+Underfull \hbox (badness 1635) in paragraph at lines 37--37
+Underfull \hbox (badness 1622) in paragraph at lines 37--37
+Underfull \hbox (badness 10000) in paragraph at lines 37--37
+Underfull \hbox (badness 1997) in paragraph at lines 37--37
+Underfull \hbox (badness 7326) in paragraph at lines 37--37
+Underfull \hbox (badness 4403) in paragraph at lines 37--37
+Underfull \hbox (badness 10000) in paragraph at lines 37--37
+Underfull \hbox (badness 10000) in paragraph at lines 37--37
+Underfull \hbox (badness 10000) in paragraph at lines 37--37
+Underfull \hbox (badness 1142) in paragraph at lines 37--37
+Underfull \hbox (badness 3312) in paragraph at lines 37--37
+Underfull \hbox (badness 2042) in paragraph at lines 37--37
+Underfull \hbox (badness 2495) in paragraph at lines 37--37
+Underfull \hbox (badness 10000) in paragraph at lines 37--37
+Underfull \hbox (badness 3919) in paragraph at lines 37--37
+Underfull \hbox (badness 3872) in paragraph at lines 37--37
+Underfull \hbox (badness 10000) in paragraph at lines 37--37
+Underfull \hbox (badness 4144) in paragraph at lines 37--37
+Underfull \hbox (badness 1629) in paragraph at lines 37--37
+Underfull \hbox (badness 4416) in paragraph at lines 37--37
+Underfull \hbox (badness 1694) in paragraph at lines 37--37
+Underfull \hbox (badness 10000) in paragraph at lines 37--37
+Underfull \hbox (badness 6252) in paragraph at lines 37--37
+Underfull \hbox (badness 4608) in paragraph at lines 37--37
+Underfull \hbox (badness 3000) in paragraph at lines 37--37
+LaTeX Warning: `h' float specifier changed to `ht'.
+LaTeX Warning: `h' float specifier changed to `ht'.
+Overfull \hbox (4.14049pt too wide) in paragraph at lines 68--69

@@ -1,0 +1,13 @@
+Baseline,Metric,quant,law,workplace,Macro
+Random Ranking (5-seed mean ± std),ndcg_cut_10,0.00000 ± 0.00000,0.00000 ± 0.00000,0.00000 ± 0.00000,0.00000 ± 0.00000
+Heuristic (Shortest First),ndcg_cut_10,0.00000,0.00000,0.00000,0.00000
+Heuristic (Longest First),ndcg_cut_10,0.00000,0.00000,0.00000,0.00000
+Random Ranking,map_cut_10,0.00000 ± 0.00000,0.00000 ± 0.00000,0.00000 ± 0.00000,0.00000 ± 0.00000
+Heuristic (Shortest First),map_cut_10,0.00000,0.00000,0.00000,0.00000
+Heuristic (Longest First),map_cut_10,0.00000,0.00000,0.00000,0.00000
+Random Ranking,recall_10,0.00000 ± 0.00000,0.00000 ± 0.00000,0.00000 ± 0.00000,0.00000 ± 0.00000
+Heuristic (Shortest First),recall_10,0.00000,0.00000,0.00000,0.00000
+Heuristic (Longest First),recall_10,0.00000,0.00000,0.00000,0.00000
+Random Ranking,recip_rank,0.00000 ± 0.00000,0.00000 ± 0.00000,0.00000 ± 0.00000,0.00000 ± 0.00000
+Heuristic (Shortest First),recip_rank,0.00000,0.00000,0.00000,0.00000
+Heuristic (Longest First),recip_rank,0.00000,0.00000,0.00000,0.00000

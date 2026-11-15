@@ -2,23 +2,24 @@
 
 ## Summary of Significance Tests
 
-Tests conducted: Paired two-sided permutation test (10,000 permutations) and non-parametric bootstrap 95% confidence intervals (10,000 resamples), with Holm-Bonferroni step-down correction across the family of 13 hypothesis tests.
+Tests conducted: Paired two-sided permutation test (10,000 permutations) and non-parametric bootstrap 95% confidence intervals (10,000 resamples), with Holm-Bonferroni step-down correction across the family of 14 hypothesis tests.
 
 | Comparison | Mean Diff (A - B) | 95% Bootstrap CI | p-value (raw) | p-value (Holm) | W / T / L | Significant (α=0.05)? |
 |---|---|---|---|---|---|---|
-| Proposed vs Frozen dense | -0.05620 | [-0.11965, +0.00457] | 0.0955 | 0.6415 | 8 / 14 / 10 | No |
-| Proposed vs Classical LightGBM | +0.13589 | [+0.06508, +0.21288] | 0.0006 | 0.0060 | 16 / 13 / 3 | **Yes** |
-| Frozen dense vs BM25 | +0.23146 | [+0.14326, +0.32536] | 0.0001 | 0.0013 | 18 / 14 / 0 | **Yes** |
-| Proposed vs BM25 | +0.17526 | [+0.10119, +0.25696] | 0.0001 | 0.0013 | 18 / 14 / 0 | **Yes** |
+| Proposed vs Frozen dense | -0.05620 | [-0.11965, +0.00457] | 0.0955 | 0.8117 | 8 / 14 / 10 | No |
+| Proposed vs Classical LightGBM | +0.13589 | [+0.06508, +0.21288] | 0.0006 | 0.0066 | 16 / 13 / 3 | **Yes** |
+| Frozen dense vs BM25 | +0.23146 | [+0.14326, +0.32536] | 0.0001 | 0.0014 | 18 / 14 / 0 | **Yes** |
+| Proposed vs BM25 | +0.17526 | [+0.10119, +0.25696] | 0.0001 | 0.0014 | 18 / 14 / 0 | **Yes** |
 | Full Proposed vs A1 No Temporal | +0.00404 | [-0.01444, +0.02427] | 0.7056 | 1.0000 | 12 / 14 / 6 | No |
-| Full Proposed vs A2 No Dense | +0.05672 | [-0.00287, +0.12245] | 0.0902 | 0.6415 | 12 / 13 / 7 | No |
+| Full Proposed vs A2 No Dense | +0.05672 | [-0.00287, +0.12245] | 0.0902 | 0.8117 | 12 / 13 / 7 | No |
 | Full Proposed vs A3 No Lexical | -0.01695 | [-0.05311, +0.01629] | 0.3622 | 1.0000 | 9 / 12 / 11 | No |
 | Full Proposed vs A4 Pointwise Logloss | +0.01204 | [-0.01187, +0.03861] | 0.3738 | 1.0000 | 11 / 13 / 8 | No |
-| Full Proposed vs A5a Pool: BM25@50 Only | +0.13772 | [+0.06957, +0.21202] | 0.0001 | 0.0013 | 16 / 13 / 3 | **Yes** |
+| Full Proposed vs A5a Pool: BM25@50 Only | +0.13772 | [+0.06957, +0.21202] | 0.0001 | 0.0014 | 16 / 13 / 3 | **Yes** |
 | Full Proposed vs A5b Pool: Dense@100 Only | -0.00080 | [-0.01915, +0.01661] | 0.9315 | 1.0000 | 9 / 16 / 7 | No |
-| A6a Dense512 vs A6a Dense256 | +0.02886 | [+0.00409, +0.06036] | 0.0802 | 0.6415 | 6 / 25 / 1 | No |
-| A6b Proposed512 vs Full Proposed (256) | +0.03404 | [-0.00084, +0.07326] | 0.0853 | 0.6415 | 10 / 14 / 8 | No |
-| A6c MaxP vs A6a Dense256 | -0.14794 | [-0.25276, -0.04505] | 0.0104 | 0.0936 | 3 / 15 / 14 | No |
+| A6a Dense512 vs A6a Dense256 | +0.02886 | [+0.00409, +0.06082] | 0.0758 | 0.7580 | 6 / 25 / 1 | No |
+| A6b Proposed512 vs Full Proposed (256) | +0.02469 | [-0.00320, +0.05557] | 0.1102 | 0.8117 | 14 / 12 / 6 | No |
+| A6c MaxP vs A6a Dense256 | -0.01112 | [-0.04958, +0.03333] | 0.6394 | 1.0000 | 2 / 21 / 9 | No |
+| A7 Without Query Prefix vs A6a Dense256 | -0.01264 | [-0.04661, +0.02513] | 0.5024 | 1.0000 | 5 / 19 / 8 | No |
 
 ## Plain-Language Interpretation
 

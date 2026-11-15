@@ -1,0 +1,37 @@
+\section{Experimental Protocol}
+\label{sec:experimental_protocol}
+
+\subsection{Dataset Version and Splits}
+All experiments utilize the official RETECO benchmark data \textbf{v1.1} (Track 1 deduplicated release, 25 Sep 2026). We evaluate on three domains selected to represent diverse technical discourse while remaining computationally feasible on CPU:
+\begin{itemize}
+    \item \texttt{quant}: 25,040 corpus documents; 24 train queries, 10 dev queries.
+    \item \texttt{law}: 36,110 corpus documents; 24 train queries, 11 dev queries.
+    \item \texttt{workplace}: 43,584 corpus documents; 25 train queries, 11 dev queries.
+\end{itemize}
+In total, the developmental dataset comprises 73 train queries and 32 dev queries evaluated against 104,734 corpus documents.
+
+\subsection{Query-Level Splitting and Strict Leakage Prevention}
+We enforce strict data isolation protocols:
+\begin{itemize}
+    \item \textbf{Split by Query}: All train-dev partitioning occurs strictly by query ID. At no point are candidate pairs from dev queries used in training.
+    \item \textbf{Zero Dev Leakage}: Dev queries, dev candidate pools, and dev qrels are strictly quarantined during model training, feature fitting, and hyperparameter selection. Corpus TF-IDF vectorization and IDF statistics are fitted exclusively on corpus documents $\mathcal{C}$ without accessing query labels.
+    \item \textbf{Feature Integrity}: Feature columns in processed Parquet files contain zero label information.
+\end{itemize}
+
+\subsection{Model Selection: Grouped Cross-Validation}
+Hyperparameters are chosen exclusively through 5-fold cross-validation conducted over the 73 train queries:
+\begin{itemize}
+    \item We employ \texttt{StratifiedGroupKFold} grouped by \texttt{query\_id} and stratified across the 3 domains, ensuring that all candidate documents for any query remain in the same fold.
+    \item We perform a grid search over tree counts $n_{\text{est}} \in \{50, 100, 200, 400\}$ and leaf counts $n_{\text{leaves}} \in \{7, 15, 31\}$, optimizing for mean fold nDCG@10.
+    \item The grid search selected $n_{\text{est}} = 200$ and $n_{\text{leaves}} = 31$ (mean CV nDCG@10 = $0.33330$). The final model is retrained on all 73 train queries with these parameters and evaluated on the dev split.
+\end{itemize}
+
+\subsection{Hardware, Software, and Random Seeds}
+\begin{itemize}
+    \item \textbf{Random Seeds}: All non-deterministic operations (negative downsampling, tree bagging, fold splitting) are executed across five fixed random seeds: \texttt{[42, 43, 44, 45, 46]}. We report the mean and standard deviation across seeds.
+    \item \textbf{Hardware Environment}: Windows 11 AMD64, 8 CPU cores, 16.9 GB RAM. No local GPU is utilised. Pretrained bi-encoder embeddings are precomputed and cached as \texttt{.npy} arrays. For Ablation A6, dense document embeddings were re-encoded at sequence lengths 256 and 512, and MaxP chunk embeddings were generated, on a free-tier \textbf{NVIDIA Tesla T4 GPU} (Google Colab). Library versions used in Colab: sentence-transformers 3.3.1, numpy 1.26.4, tqdm 4.67.1, huggingface-hub 0.27.1. See \texttt{colab/README\_colab.md} for Colab runtime details.
+    \item \textbf{Software Stack}: Python 3.12.10, \texttt{lightgbm 4.6.0}, \texttt{pytrec\_eval 0.5.10}, \texttt{scikit-learn 1.8.0}, \texttt{sentence-transformers 6.1.0}, \texttt{torch 2.12.0}, \texttt{pandas 2.3.3}, \texttt{numpy 2.4.4}, and \texttt{pyarrow 25.0.1}.
+\end{itemize}
+
+\subsection{Local Dev versus Official Hidden Test}
+Our local developmental evaluation benchmarks systems on 32 dev queries across 3 domains. The official competition ranking, by contrast, is conducted on a hidden test set comprising 13 diverse domains evaluated exclusively in the organizers' environment.

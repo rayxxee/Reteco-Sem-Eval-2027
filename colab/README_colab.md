@@ -1,5 +1,10 @@
 # Colab A6 Notebook: BGE-small Encoding at Sequence Length 256 and 512
 
+## Execution Status and Output Availability Notice
+
+> [!WARNING]
+> **Executed Notebook Outputs Unavailable**: The pre-computed embedding `.npy` files produced by the Colab run were transferred to `data/processed/a2/colab/` for downstream local CPU evaluation, but the executed Colab `.ipynb` notebook file containing inline cell output logs was not saved or preserved from the ephemeral Colab session. Therefore, inline cell execution outputs are not available in `colab/a6_encode_512.ipynb`. All downstream retrieval evaluation, scoring, significance testing, and tokenization analyses are executed and fully verifiable locally on CPU from the saved `.npy` arrays and raw corpus data. Any runtime and library version claims not backed by saved log files have been removed from the report.
+
 ## Purpose
 
 Produces `.npy` embedding files for all three RETECO domains (`quant`, `law`, `workplace`)  

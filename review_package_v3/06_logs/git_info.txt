@@ -1,0 +1,60 @@
+﻿fadd48c61ecd7951885b53b560977800eb51a6ec
+On branch master
+Your branch is ahead of 'origin/master' by 13 commits.
+  (use "git push" to publish your local commits)
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   colab/README_colab.md
+	modified:   outputs/a2/audit_notes.md
+	modified:   outputs/a2/figures/ablation_bar.pdf
+	modified:   outputs/a2/stats_notes.md
+	modified:   outputs/a2/tables/a6_gold_length.csv
+	modified:   outputs/a2/tables/a6_results.csv
+	modified:   outputs/a2/tables/ablation_per_query.csv
+	modified:   outputs/a2/tables/ablations.csv
+	modified:   outputs/a2/tables/cv_results_proposed.csv
+	modified:   outputs/a2/tables/significance.csv
+	modified:   report/main_a2.log
+	modified:   report/main_a2.pdf
+	modified:   report/main_a2.tex
+	modified:   report/sections_a2/01_proposed_approach.tex
+	modified:   report/sections_a2/02_method_justification.tex
+	modified:   report/sections_a2/03_system_architecture.tex
+	modified:   report/sections_a2/07_experimental_protocol.tex
+	modified:   report/sections_a2/08_initial_implementation.tex
+	modified:   report/sections_a2/09_preliminary_results.tex
+	modified:   report/sections_a2/10_reproducibility_limitations.tex
+	modified:   report/sections_a2/tab_ablations.tex
+	modified:   report/sections_a2/tab_significance.tex
+	modified:   src/a2/benchmark_pipeline.py
+	modified:   src/a2/csv_to_latex.py
+	modified:   src/a2/run_a6.py
+	modified:   src/a2/stats.py
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	RETECO_Submission_Code.zip
+	bin/
+	overleaf_assignment2.zip
+	overleaf_project_full.zip
+	report/sections_a2/numbers.tex
+	report_overleaf.zip
+	review_package.zip
+	review_package/01_report/
+	review_package/02_results_tables/
+	review_package/03_notes_and_audit/
+	review_package/04_figures/
+	review_package/05_configs_and_env/
+	review_package/06_logs/
+	review_package/07_code/
+	review_package/08_run_files_sample/
+	review_package/09_report_source/
+	review_package_v2/
+	src/a2/generate_report_numbers.py
+	test_hf_download/
+	tests/test_maxp.py
+	tests/test_report_numbers.py
+
+no changes added to commit (use "git add" and/or "git commit -a")

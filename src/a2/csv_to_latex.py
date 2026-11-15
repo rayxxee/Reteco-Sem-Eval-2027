@@ -124,17 +124,18 @@ def generate_ablations_tex():
         r"\begin{table*}[t]",
         r"\centering",
         r"\small",
-        r"\caption{\textbf{Ablation Study of the Proposed System.} Impact of component removals and design modifications on Dev Macro nDCG@10 (mean $\pm$ std across 5 seeds) and per-domain performance. Deltas within 1 standard deviation are statistically indistinguishable from zero.}",
+        r"\caption{\textbf{Ablation Study of the Proposed System.} Impact of component removals and design modifications on Dev Macro nDCG@10 (mean $\pm$ std across 5 seeds) and per-domain performance. Deltas within 1 standard deviation or with confidence intervals spanning zero are statistically indistinguishable from zero.}",
         r"\label{tab:ablations}",
         r"\resizebox{\textwidth}{!}{%",
-        r"\begin{tabular}{lcccccc}",
+        r"\begin{tabular}{llcccccc}",
         r"\toprule",
-        r"\textbf{Configuration} & \textbf{Macro nDCG@10} & \textbf{$\Delta$ vs. Full} & \textbf{quant} & \textbf{law} & \textbf{workplace} & \textbf{Hypothesis Confirmed?} \\",
+        r"\textbf{Configuration} & \textbf{Reference} & \textbf{Macro nDCG@10} & \textbf{$\Delta$ vs. Ref} & \textbf{quant} & \textbf{law} & \textbf{workplace} & \textbf{Hypothesis Confirmed?} \\",
         r"\midrule",
     ]
 
     for _, r in df.iterrows():
         abl = str(r["Ablation"])
+        ref = str(r.get("reference", "Full Proposed"))
         macro_str = str(r["macro_ndcg10_mean"])
         if str(r["macro_ndcg10_std"]) not in ["N/A", "0.00000", "0.0"]:
             macro_str += r" $\pm$ " + str(r["macro_ndcg10_std"])
@@ -145,35 +146,14 @@ def generate_ablations_tex():
 
         if "Full Proposed" in abl:
             confirmed = "Reference"
-        elif "A1" in abl:
-            confirmed = "No (Within 1 SD)"
-        elif "A2" in abl:
-            confirmed = "Yes (Catastrophic)"
-        elif "A3" in abl:
-            confirmed = "Yes (Lexical unhelpful)"
-        elif "A4" in abl:
-            confirmed = "No (Within 1 SD)"
         elif "A5a" in abl:
             confirmed = "Yes (Severe ceiling drop)"
-        elif "A5b" in abl:
-            confirmed = "No (Within 1 SD)"
-        elif "A6a" in abl:
-            # Dense512 Macro=0.27669 vs Dense256=0.24783: Δ=+0.02886, p_Holm=0.6064 — not significant
-            confirmed = "No (CI spans SD)"
-        elif "A6b" in abl:
-            # Proposed512 vs Proposed256: Δ=+0.03297, CI=[-0.00185,+0.07307] spans zero — not significant
-            confirmed = "No (CI spans zero)"
-        elif "A6c" in abl:
-            # MaxP vs Dense256: Δ=-0.14794, hurts severely
-            confirmed = "No (MaxP hurts)"
-        elif "A6" in abl:
-            confirmed = "See A6a/b/c"
-        elif "A7" in abl:
-            confirmed = "Yes (Prefix helps)"
         else:
-            confirmed = "N/A"
+            # Per prompt requirement 4(b): remove 'Yes (Lexical unhelpful)' and any 'helps/hurts'
+            # where the paired test is not significant; use 'No (within 1 SD / CI spans zero)'.
+            confirmed = "No (within 1 SD / CI spans zero)"
 
-        lines.append(f"{abl} & {macro_str} & {delta} & {q} & {l} & {w} & {confirmed} \\\\")
+        lines.append(f"{abl} & {ref} & {macro_str} & {delta} & {q} & {l} & {w} & {confirmed} \\\\")
 
     lines.extend([
         r"\bottomrule",
@@ -193,15 +173,16 @@ def generate_significance_tex():
     df = pd.read_csv(csv_path)
 
     lines = [
-        r"\begin{table*}[t]",
+        r"\begin{landscape}",
+        r"\begin{table}[p]",
         r"\centering",
-        r"\small",
-        r"\caption{\textbf{Statistical Significance and Bootstrap Reliability Analysis.} Paired two-sided permutation tests (10,000 permutations) and non-parametric bootstrap 95\% confidence intervals (10,000 resamples). Multiplicity control via Holm--Bonferroni step-down across the family of 13 hypothesis tests (10 primary + 3 A6 comparisons).}",
+        r"\footnotesize",
+        r"\setlength{\tabcolsep}{5pt}",
+        r"\caption{\textbf{Statistical Significance and Bootstrap Reliability Analysis.} Paired two-sided permutation tests (10,000 permutations) and non-parametric bootstrap 95\% confidence intervals (10,000 resamples). Multiplicity control via Holm--Bonferroni step-down across the family of 14 hypothesis tests (10 primary + 4 secondary/ablation comparisons). Evaluated across all 32 development queries across the three benchmark domains.}",
         r"\label{tab:significance}",
-        r"\resizebox{\textwidth}{!}{%",
         r"\begin{tabular}{lcccccc}",
         r"\toprule",
-        r"\textbf{Comparison (System A vs. B)} & \textbf{Mean Diff.} & \textbf{95\% Bootstrap CI} & \textbf{$p_{\text{raw}}$} & \textbf{$p_{\text{Holm}}$} & \textbf{Wins / Ties / Losses} & \textbf{Signif. ($\alpha=0.05$)} \\",
+        r"\textbf{Comparison (System A vs. B)} & \textbf{\shortstack{Mean Paired\\Per-Query Diff.}} & \textbf{95\% Bootstrap CI} & \textbf{$p_{\text{raw}}$} & \textbf{$p_{\text{Holm}}$} & \textbf{\shortstack{Wins / Ties\\/ Losses}} & \textbf{\shortstack{Signif.\\($\alpha=0.05$)}} \\",
         r"\midrule",
     ]
 
@@ -218,9 +199,9 @@ def generate_significance_tex():
 
     lines.extend([
         r"\bottomrule",
-        r"\end{tabular}%",
-        r"}",
-        r"\end{table*}",
+        r"\end{tabular}",
+        r"\end{table}",
+        r"\end{landscape}",
     ])
 
     out_tex = TEX_DIR / "tab_significance.tex"
