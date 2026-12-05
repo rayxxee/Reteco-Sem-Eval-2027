@@ -185,3 +185,53 @@ All Assignment 2 outputs are isolated under `outputs/a2/`:
   - `stats_notes.md`: Plain-language statistical reading and power caveats
   - `ablation_notes.md`: Feature group sensitivity observations
 
+---
+
+## Assignment 3 Reproduction & Artifacts
+
+Assignment 3 conducts a complete diagnostic repair, regularization, cross-encoder fusion, temporal query decomposition, contrastive temporal hard-negative fine-tuning, 6-domain scaling, statistical power analysis, error taxonomy audit, and interactive checkpoint demo for RETECO Sub-track 1a (`v1.1`).
+
+### Headline Results (Dev, `quant` / `law` / `workplace`, 32 Queries)
+
+| System | Macro nDCG@10 | Recall@10 | Recall@100 | MAP@10 | MRR | Notes |
+|---|---:|---:|---:|---:|---:|---|
+| Official Lucene BM25 (`BASELINE_RESULTS.md`, 3-dom) | 0.0347 | — | — | — | — | Direct 3-domain reference |
+| `BM25-Raw` (StarterKit A2, $k_1=0.9, b=0.4$) | 0.0159 | 0.0328 | 0.1828 | 0.0055 | 0.0207 | HTML + stopwords + length bias |
+| `BM25-Clean` (noHTML + SW, $k_1=1.2, b=0.75$) | 0.1376 | 0.1843 | 0.4263 | 0.0871 | 0.1861 | 8.7x lexical fix (D1) |
+| `Frozen Dense-512` (`bge-small-en-v1.5`) | 0.2711 | 0.3740 | 0.6252 | 0.1930 | 0.3102 | Deterministic bi-encoder |
+| `CE (MiniLM-L-6-v2)` top-20 | 0.3032 | 0.3790 | 0.6252 | 0.2298 | 0.3799 | Local CPU cross-encoder |
+| `Fine-Tuned BGE (Temporal Hard Negs)` (3 seeds) | 0.3059 ± 0.0032 | 0.4164 | **0.7838** | 0.2209 | 0.3528 | Colab A100 MNRL (`+0.1586` R@100) |
+| **`Proposed-A3 Full` (5-group LambdaRank, 5 seeds)** | **0.3105 ± 0.0068** | 0.3767 | 0.6252 | **0.2426** | 0.3633 | Selected strictly via 5-fold Train-CV |
+
+Across **6 Track-1 domains** (`quant`, `law`, `workplace`, `iota`, `cardano`, `monero`; 69 dev queries, 215,878 docs), `CE (MiniLM-L-6-v2) top-20` achieves **`0.3181`** Macro nDCG@10 vs. Official Lucene BM25 **`0.0950`** (`+0.2231`).
+
+### Exact Reproduction Commands (Python 3.12)
+
+```powershell
+# Fast smoke verification (reuses heavy cached parquets/runs, validates all outputs + 20 tests)
+.\run_all_a3.ps1 -Smoke
+
+# Full CPU pipeline (uses downloaded Colab embeddings/CE caches where applicable)
+.\run_all_a3.ps1
+
+# Unit, run-validation, and report-number consistency tests (20 tests)
+py -3.12 -m pytest tests/ -v
+
+# Launch local checkpoint-only interactive demo (http://127.0.0.1:8501)
+py -3.12 demo/app.py
+```
+
+### Compile Paper & Slides Locally
+
+```powershell
+.\bin\tectonic.exe --only-cached report/a3/main.tex
+.\bin\tectonic.exe --only-cached report/a3/slides/slides.tex
+```
+
+### Protocol Deviations Summary (`outputs/a3/deviations.md`)
+- **D1:** Added `BM25-Clean` and patched `eval_utils.py` zero-score rank-inversion bug (`outputs/a2/` untouched).
+- **D2:** Switched from unregularized union-pool LambdaRank to shallow CV-regularized `Dense-512@100` reranking.
+- **D3:** Offloaded 278M `BAAI/bge-reranker-base` top-50 inference to Colab T4 (`0.2260`, negative finding); `MiniLM-L-6-v2` ran locally on CPU.
+- **D4:** Evaluated 6 of 13 Track-1 domains (`215,878` docs, `69` dev queries) due to Colab T4 runtime and A100/L4 allocation constraints.
+
+
