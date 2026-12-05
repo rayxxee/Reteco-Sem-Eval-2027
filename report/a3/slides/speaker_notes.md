@@ -1,0 +1,16 @@
+# Speaker Notes — Assignment 3 Presentation (`slides.pdf`)
+
+1. **Slide 1 (Title):** Welcome. Today we present our Assignment 3 system for RETECO Sub-track 1a: whole-query temporal retrieval on SemEval-2027 Task 1 benchmark v1.1.
+2. **Slide 2 (Task & Dataset):** Sub-track 1a evaluates whole StackExchange questions across 104,734 primary docs (73 train / 32 dev) and 215,878 scaled docs (69 dev). Only 15.6% of dev queries carry hard year bounds, so symbolic filtering alone cannot solve the task.
+3. **Slide 3 (Root-Cause Diagnosis):** Before adding complexity, we audited A2 and found why starter-kit BM25 scored 0.0159 (HTML tags, unstopped stopwords, b=0.4 promoting 30k-token outliers) and why unconstrained LambdaRank overfit 73 train queries.
+4. **Slide 4 (Architecture):** Stage 1 retrieves top-100 via BGE-small-512; Stage 1b scores top-50 with MiniLM-L-6-v2; Stage 2 trains shallow regularized LambdaRank over 37 leakage-free features, alongside an offline contrastive FT track.
+5. **Slide 5 (Features & Contrastive FT):** Five feature groups capture dense, lexical, A2 temporal, regex+spaCy temporal-parse, and cross-encoder signals. Separately, MNRL fine-tuning mines 7 temporal hard negatives per gold strictly from the 73 train queries.
+6. **Slide 6 (Experimental Protocol):** Hyperparameters were selected strictly via 5-fold grouped Train-CV before dev evaluation. All 27 systems emit validated 6-column TREC runs; Deviations D1–D4 are explicitly logged.
+7. **Slide 7 (Main Results):** `Proposed-A3 Full` reaches `0.3105 ± 0.0068` dev Macro nDCG@10, beating `Frozen Dense-512` (`0.2711`) on every domain and every seed. Negative finding: `bge-reranker-base` drops to `0.2260`.
+8. **Slide 8 (Seed Stability & Recall Ceiling):** Regularization reduces seed std 3.3x (`0.0227` to `0.0068`), while temporal hard-negative fine-tuning expands Recall@100 from `0.6252` to `0.7838`.
+9. **Slide 9 (Ablations):** Cross-encoder interaction is the primary ranking engine (`-0.0657` drop when removed). Two-way removals prove dense, lexical, and temporal cues act as redundant stabilizers.
+10. **Slide 10 (Statistical Reliability & 6-Domain Scaling):** 8/12 primary comparisons survive 14-way Holm correction; at n=32 dev queries, MDE is ~0.09, explaining why `+0.0394` over Dense-512 is directionally consistent without Holm significance. Across 6 domains (69 queries), CE MiniLM@20 hits `0.3181` vs Official BM25 `0.0950`.
+11. **Slide 11 (Error Analysis):** 57.1% of failures (`8/14`) are first-stage `pool_miss` (5 in `quant`, 3 in `workplace`), confirming why expanding candidate recall is critical.
+12. **Slide 12 (Pareto Tradeoffs & External Comparisons):** Contrastive FT BGE dominates the 22 ms/query latency tier (`0.3059`); `Proposed-A3 Full` trades 5.7s CPU CE latency for peak 3-domain accuracy (`0.3105`) and SHAP interpretability.
+13. **Slide 13 (Interactive Local Demo):** Our local FastAPI demo loads only the saved seed-42 LightGBM checkpoint and cached dev bundle, offering live SHAP explanations, feature-group toggles, and curated error-case walkthroughs.
+14. **Slide 14 (Conclusions):** Summary of fixes, verified drivers, honest limitations, and immediate next step: pairing the Fine-Tuned BGE pool with GPU MiniLM CE and regularized LambdaRank across all 13 domains.

@@ -1,0 +1,220 @@
+\documentclass[11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[paperwidth=16cm, paperheight=9cm, margin=0.55cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage[hidelinks]{hyperref}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+
+\input{../numbers}
+\renewcommand{\textsc}[1]{#1}
+
+\newcommand{\speakernote}[1]{}
+\newcommand{\slideheader}[2]{%
+  {\large\textbf{#1}}\par
+  {\small\textit{#2}}\par
+  \vspace{2pt}\hrule\vspace{5pt}%
+}
+\newcommand{\slidefooter}[1]{%
+  \vfill
+  \hrule\vspace{2pt}
+  {\footnotesize SemEval-2027 Task 1 (RETECO Sub-track 1a) \hfill NUST Team \hfill Slide #1 / 14}%
+}
+\emergencystretch 2em
+
+\begin{document}
+
+% --- Slide 1: Title ---
+\vspace*{0.8cm}
+\begin{center}
+  {\LARGE\textbf{Diagnosing, Regularizing, and Scaling Two-Stage Temporal Retrieval}}\\[8pt]
+  {\large SemEval-2027 Task 1: RETECO Sub-track 1a (Whole-Query Ranking)}\\[12pt]
+  \normalsize Muhammad Rayyan, Eiman Zahra, Ahsan Haieder Zaidi, Sadia Ahmad \\
+  \small National University of Sciences and Technology (NUST), Islamabad \\[6pt]
+  \small December 5, 2026
+\end{center}
+\slidefooter{1}
+\speakernote{Welcome. Today we present our Assignment 3 system for RETECO Sub-track 1a: whole-query temporal retrieval on benchmark v1.1.}
+\newpage
+
+% --- Slide 2: Task & Dataset ---
+\slideheader{Task and Dataset (RETECO v1.1 Sub-track 1a)}{Multi-domain StackExchange temporal reasoning retrieval}
+\begin{itemize}
+  \item \textbf{Objective:} Rank corpus passages by whole-query temporal and conceptual relevance (primary metric: domain-macro nDCG@10).
+  \item \textbf{Primary Workbench (\AthreeNumDomainsPrimary{} domains):} quant, law, workplace (\AthreePrimaryDocs{} docs; \AthreeTrainQueries{} train / \AthreeDevQueries{} dev queries; 208 train / 79 dev gold labels).
+  \item \textbf{Temporal Coverage:} \AthreeTempCovTrainPct{} train and \AthreeTempCovDevPct{} dev queries have parseable cues; only \AthreeTempHardDevPct{} dev have hard year bounds.
+  \item \textbf{6-Domain Scaling Slice (D4):} Added iota, cardano, monero (\AthreeScaleDocs{} docs, \AthreeScaleDevQueries{} dev queries).
+  \item \textbf{Corpus Hygiene:} 0/32 dev queries leak duplicate\_map keys in gold or top-10 predictions.
+\end{itemize}
+\slidefooter{2}
+\speakernote{Sub-track 1a evaluates whole StackExchange questions. Only 15.6\% of dev queries contain hard year bounds, making symbolic filtering insufficient on its own.}
+\newpage
+
+% --- Slide 3: Diagnosis of A2 Collapse ---
+\slideheader{Root-Cause Diagnosis: Why A2 Underperformed}{Two independent bottlenecks uncovered by forensic audit (D1 \& D2)}
+\begin{itemize}
+  \item \textbf{1. Starter-Kit BM25 Collapse (\AthreeBmRawMacro{} $\to$ \AthreeBmCleanMacro{}):}
+    Retaining HTML tags, keeping English stopwords, and weak length norm ($k_1=0.9, b=0.4$) promoted 3,600--31,000-token posts over 150-token gold answers. Stripping HTML/stopwords with Okapi ($k_1=1.2, b=0.75$) lifts BM25 \textbf{8.7$\times$} to \AthreeBmCleanMacro{} (and patched a latent zero-score rank-inversion bug).
+  \item \textbf{2. Domain Skew:} Official Lucene BM25 averages \AthreeOfficialBmThirteenDom{} over 13 domains, but only \AthreeOfficialBmThreeDom{} on quant/law/workplace.
+  \item \textbf{3. Small-Sample Overfitting:} Unconstrained A2 LambdaRank (31 leaves, 100 trees on \AthreeTrainQueries{} queries) memorized doc length and raw BM25 noise (\AthreeAtwoFiveTwelveMacro{} vs.\ Frozen Dense-512 \AthreeDenseFiveTwelveMacro{}).
+\end{itemize}
+\slidefooter{3}
+\speakernote{Before adding neural complexity, we audited A2 and discovered why BM25 scored 0.0159 and why A2 LambdaRank trailed its own dense retriever.}
+\newpage
+
+% --- Slide 4: Architecture ---
+\slideheader{Unified Two-Stage Architecture + Contrastive FT Track}{Regularized 37-feature LambdaRank with MiniLM cross-encoding}
+\begin{center}
+  \includegraphics[width=0.96\textwidth, height=0.66\textheight, keepaspectratio]{../figures/fig7_architecture.pdf}
+\end{center}
+\slidefooter{4}
+\speakernote{Stage 1 retrieves top-100 via BGE-small-512; Stage 1b scores top-50 with MiniLM-L-6-v2; Stage 2 trains shallow regularized LambdaRank over 37 features.}
+\newpage
+
+% --- Slide 5: 5-Group Features & Contrastive FT ---
+\slideheader{Feature Groups and Contrastive Temporal Fine-Tuning}{Leakage-free tabular reranking paired with hard-negative bi-encoder training}
+\small
+\begin{tabularx}{\textwidth}{l c X}
+\toprule
+\textbf{Feature Group} & \textbf{Count} & \textbf{Signals} \\
+\midrule
+Dense Bi-Encoder & 4 & BGE-small-512 cosine, rank, per-query norm and z-score \\
+Lexical \& Length & 13 & BM25-Clean, TF-IDF, RRF, Jaccard, lengths, rank fusion \\
+A2 Temporal & 11 & Year overlap, min/mean distance, span, range coverage \\
+Temporal Parse & 5 & Regex + spaCy DATE bounds, soft boost, violation dist \\
+Cross-Encoder & 4 & MiniLM-L-6-v2 top-50 score, flag, norm, z-score \\
+\bottomrule
+\end{tabularx}
+\normalsize
+\vspace{4pt}
+\begin{itemize}
+  \item \textbf{Parallel Contrastive FT (Colab A100):} MNRL on \AthreeTrainQueries{} train queries (3 seeds) with 7 mined temporal hard negatives per gold vs.\ 7 random negatives.
+\end{itemize}
+\slidefooter{5}
+\speakernote{All 37 features are strictly leakage-free. Separately, contrastive fine-tuning mines top-50 temporal hard negatives strictly from the 73 train queries.}
+\newpage
+
+% --- Slide 6: Experimental Protocol ---
+\slideheader{Zero-Leakage Protocol and Statistical Design}{Strict train-only selection, 5-seed runs, and 10k-permutation power tests}
+\begin{itemize}
+  \item \textbf{Model Selection:} Strictly via 5-fold query-grouped CV on \AthreeTrainQueries{} train queries (selected: \AthreeProposedLeaves{} leaves, min\_child=\AthreeProposedMinChild{}, $\lambda=\AthreeProposedRegLambda{}$, \AthreeProposedTrees{} trees, CV = \AthreeProposedCvMean{} $\pm$ \AthreeProposedCvStd{}).
+  \item \textbf{Multi-Seed Runs:} \AthreeNumSeeds{} seeds (42--46) for GBDTs; \AthreeNumFtSeeds{} seeds (42--44) for GPU contrastive FT; \AthreeNumSystems{} validated TREC systems total.
+  \item \textbf{Significance Testing:} 10,000 paired sign-flip permutations + 10,000 bootstrap CIs + 14-way Holm-Bonferroni + 80\%-power MDE.
+  \item \textbf{Deviations D1--D4:} Logged cleanly (BM25-Clean, CV pool selection, T4 offload for 278M bge-reranker-base, 6/13 domain scaling).
+\end{itemize}
+\slidefooter{6}
+\speakernote{Every hyperparameter was frozen via 5-fold Train-CV before touching dev. All 27 systems emit validated 6-column TREC runs.}
+\newpage
+
+% --- Slide 7: Main Results ---
+\slideheader{Main Results Across 27 Evaluated Systems}{Proposed-A3 Full reaches \AthreeProposedMacro{} (+14.5\% relative over Frozen Dense-512)}
+\begin{center}
+  \includegraphics[width=0.92\textwidth, height=0.66\textheight, keepaspectratio]{../figures/fig1_domain_bars.pdf}
+\end{center}
+\slidefooter{7}
+\speakernote{Proposed-A3 Full reaches 0.3105 +/- 0.0068, beating Frozen Dense-512 (0.2711) on all three domains and all five seeds. Negative finding: bge-reranker-base drops to 0.2260.}
+\newpage
+
+% --- Slide 8: Seed Stability & Recall Ceiling ---
+\slideheader{Seed Stability and Candidate Recall Ceiling}{Hard-negative FT expands Recall@100 to \AthreeFtHardRecallHundred{}}
+\noindent
+\begin{minipage}[c]{0.48\textwidth}
+  \includegraphics[width=\linewidth, height=0.52\textheight, keepaspectratio]{../figures/fig2_seed_variance.pdf}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.48\textwidth}
+  \includegraphics[width=\linewidth, height=0.52\textheight, keepaspectratio]{../figures/fig5_recall_vs_ndcg.pdf}
+\end{minipage}
+\vspace{4pt}
+
+\small
+\textbf{Key takeaway:} Regularization cuts seed std 3.3x (\AthreeAtwoFiveTwelveStd{} to \AthreeProposedStd{}). Temporal hard-negative FT reaches \AthreeFtHardMacro{} (+/- \AthreeFtHardStd{}) and lifts Recall@100 from \AthreeDenseFiveTwelveRecallHundred{} to \AthreeFtHardRecallHundred{}.
+\normalsize
+\slidefooter{8}
+\speakernote{Regularized trees dramatically shrink seed variance, while contrastive hard negatives expand first-stage Recall@100 by +15.9 points.}
+\newpage
+
+% --- Slide 9: Ablations ---
+\slideheader{5-Seed Ablation Study}{Cross-encoder interaction and multi-group redundancy drive gains}
+\begin{center}
+  \includegraphics[width=0.86\textwidth, height=0.44\textheight, keepaspectratio]{../figures/fig3_ablation_forest.pdf}
+\end{center}
+\small
+Removing \textbf{cross\_encoder} drops \AthreeAblNoCeDelta{}; 2-way removals \textbf{-(temporal+dense)} (\AthreeAblTwoWayTdDelta{}) and \textbf{-(lexical+dense)} (\AthreeAblTwoWayLdDelta{}) show super-additive stabilizer value; \textbf{BM25-Clean@100} pool drops \AthreeAblBmPoolDelta{}.
+\normalsize
+\slidefooter{9}
+\speakernote{Cross-encoder features are the single largest driver (-0.0657). Dense, lexical, and temporal features provide redundant safety against single-group drop.}
+\newpage
+
+% --- Slide 10: Significance & 6-Domain Scaling ---
+\slideheader{Statistical Reliability and 6-Domain Scaling}{8/12 Holm-significant wins at n=\AthreeDevQueries{}; 3.3x official BM25 at 6 domains}
+\begin{itemize}
+  \item \textbf{Holm-Bonferroni (14 pairs):} \AthreeSigHolmWins{}/\AthreeSigPrimaryCount{} primary comparisons survive $p_{\mathrm{Holm}} < 0.05$ (vs.\ BM25-Raw \AthreePholmVsBmRaw{}, BM25-Clean \AthreePholmVsBmClean{}, Classical \AthreePholmVsClassical{}, RRF \AthreePholmVsRrf{}, A2-512 \AthreePholmVsAtwoFiveTwelve{}).
+  \item \textbf{Power Ceiling ($n=\AthreeDevQueries{}$):} Gain over Frozen Dense-512 (\AthreeDeltaVsDense{}, W/T/L=\AthreeWtlVsDense{}, $p_{\mathrm{raw}}=\AthreePrawVsDense{}$) lies below 80\%-power MDE (\AthreeMdeDenseUncorr{} uncorr.\ / \AthreeMdeDenseHolm{} Holm). Kendall's $\tau$ = \AthreeKendallMap{} (MAP@10) and \AthreeKendallMrr{} (MRR).
+  \item \textbf{6-Domain Scaling (\AthreeScaleDevQueries{} queries, \AthreeScaleDocs{} docs):} Official BM25 = \AthreeOfficialBmSixDom{}; Frozen Dense-512 = \AthreeScaleDenseMacro{}; CE MiniLM@20 = \textbf{\AthreeScaleCeMinilmTwentyMacro{}} (\AthreeScaleDeltaVsBmSix{}).
+\end{itemize}
+\slidefooter{10}
+\speakernote{At n=32 dev queries, MDE is ~0.09, so our +0.0394 gain over Dense-512 is directionally consistent across all 5 seeds and 3 domains without Holm significance.}
+\newpage
+
+% --- Slide 11: Error Analysis ---
+\slideheader{Pre-Registered Error Analysis (14 / 32 Failed Queries)}{Pool misses dominate (\AthreePoolMissPct{}), especially in quant}
+\begin{center}
+  \includegraphics[width=0.82\textwidth, height=0.50\textheight, keepaspectratio]{../figures/fig6_error_taxonomy.pdf}
+\end{center}
+\small
+\textbf{Case Studies:} 74929\_1079 (\textbf{pool\_miss}: CRSP TIPS data outside top-100); 70097\_1088 (\textbf{temporal\_mismatch}: RSX news outranks put-option rule at rank 50); 101678\_842 (\textbf{partial\_gold}: Alaska statutes push gold to rank 8).
+\normalsize
+\slidefooter{11}
+\speakernote{57.1\% of failures are first-stage pool misses (5 in quant, 3 in workplace), confirming why fine-tuned bi-encoder recall is the highest-leverage lever.}
+\newpage
+
+% --- Slide 12: Efficiency & External Comparisons ---
+\slideheader{Pareto Tradeoffs and External Comparability}{Bi-encoder sweet spot at 22 ms/q vs.\ interpretable CPU reranker}
+\noindent
+\begin{minipage}[c]{0.52\textwidth}
+  \includegraphics[width=\linewidth, height=0.58\textheight, keepaspectratio]{../figures/fig4_pareto_latency.pdf}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.45\textwidth}
+\small
+\begin{itemize}
+  \item \textbf{Direct (RETECO v1.1):} 3-dom Proposed-A3 (\AthreeProposedMacro{}) vs.\ Official BM25 (\AthreeOfficialBmThreeDom{}); 6-dom CE MiniLM@20 (\AthreeScaleCeMinilmTwentyMacro{}) vs.\ Official BM25 (\AthreeOfficialBmSixDom{}).
+  \item \textbf{Approximate:} 13-dom BM25 (\AthreeOfficialBmThirteenDom{}) and TEMPO full-set (\AthreeTempoFullBm{}).
+  \item \textbf{Non-comparable:} BRIGHT, ReasonIR, Rank-R1, TimeQA (different tasks/corpora).
+\end{itemize}
+\normalsize
+\end{minipage}
+\slidefooter{12}
+\speakernote{Fine-tuned BGE serves queries in 22.4 ms online; Proposed-A3 Full adds SHAP interpretability and peak accuracy at 5.7s CPU (or ~0.3s on GPU).}
+\newpage
+
+% --- Slide 13: Interactive Local Demo ---
+\slideheader{Checkpoint-Only Interactive Demo}{Live LightGBM inference, SHAP attributions, and preset failure inspection}
+\begin{itemize}
+  \item \textbf{Strict Offline Checkpoint Serving:} Loads only saved seed-42 checkpoint (\texttt{final\_proposed\_a3\_seed42.txt}) and cached dev snippets (zero external APIs).
+  \item \textbf{Side-by-Side Comparison:} Contrasts Frozen Dense-512 vs.\ Proposed-A3 Full top-10 rankings with gold indicators, rank deltas, and per-query nDCG@10.
+  \item \textbf{Interactive Controls:} Toggle any of the 5 feature groups live to observe re-ranking shifts and LightGBM SHAP (\texttt{pred\_contrib}) explanations.
+  \item \textbf{Curated Presets:} Inspect top wins alongside all 4 error categories (pool\_miss, temporal\_mismatch, partial\_gold, lexical\_semantic\_gap).
+\end{itemize}
+\slidefooter{13}
+\speakernote{Our local FastAPI demo lets reviewers inspect exact checkpoint predictions, toggle feature groups live, and audit failure modes interactively.}
+\newpage
+
+% --- Slide 14: Conclusions & Future Work ---
+\slideheader{Conclusions and Next Steps}{From diagnostic repair to temporal-hard-negative retrieval}
+\begin{itemize}
+  \item \textbf{Diagnosed \& Fixed:} Repaired BM25 length bias (\AthreeBmRawMacro{} $\to$ \AthreeBmCleanMacro{}) and small-sample overfitting (\AthreeAtwoFiveTwelveMacro{} $\to$ \AthreeProposedMacro{}).
+  \item \textbf{Verified Drivers:} MiniLM cross-encoding (\AthreeAblNoCeDelta{}), multi-group redundancy, and temporal hard-negative FT (Recall@100 \AthreeFtHardRecallHundred{}).
+  \item \textbf{Honest Limits:} $n=\AthreeDevQueries{}$ power ceiling, 6/13 domain budget limit (D4), and \AthreePoolMissCount{} pool-miss failures.
+  \item \textbf{Immediate Next Step:} Feed the Fine-Tuned BGE (Hard Negs) top-100 pool directly into GPU MiniLM cross-encoding + regularized LambdaRank across all 13 Track-1 domains.
+\end{itemize}
+\slidefooter{14}
+\speakernote{Thank you. All code, runs, checkpoints, paper, slides, and demo are packaged reproducibly.}
+
+\end{document}
