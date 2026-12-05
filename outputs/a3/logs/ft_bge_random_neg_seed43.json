@@ -1,0 +1,60 @@
+{
+  "system_name": "Fine-Tuned BGE (Random Neg Control)",
+  "config_path": "configs/a3/base.yaml",
+  "config_sha256": "13da68c698890a79275a16c7075c83a3b9e8bf785c19216da86f473076266c3a",
+  "seed": 43,
+  "git_commit": "040fde8bb8ac923e19efa97d9aa5a0d5fcf6c8d4",
+  "git_dirty": true,
+  "hardware": {
+    "os": "Windows-11-10.0.26200-SP0",
+    "python": "3.12.10",
+    "cpu_count": 8,
+    "ram_gb": 15.78,
+    "gpu": "none (CPU-only)"
+  },
+  "train_wall_seconds": 0.0,
+  "infer_wall_seconds": 0.0,
+  "peak_ram_mb": 469.46,
+  "metrics": {
+    "per_domain": {
+      "quant": {
+        "ndcg_cut_10": 0.096,
+        "recall_10": 0.175,
+        "recall_100": 0.65,
+        "map_cut_10": 0.04611,
+        "recip_rank": 0.11144
+      },
+      "law": {
+        "ndcg_cut_10": 0.38504,
+        "recall_10": 0.53636,
+        "recall_100": 0.83182,
+        "map_cut_10": 0.29495,
+        "recip_rank": 0.37374
+      },
+      "workplace": {
+        "ndcg_cut_10": 0.3971,
+        "recall_10": 0.56667,
+        "recall_100": 0.75758,
+        "map_cut_10": 0.27208,
+        "recip_rank": 0.46904
+      }
+    },
+    "macro": {
+      "ndcg_cut_10": 0.29271,
+      "recall_10": 0.42601,
+      "recall_100": 0.74647,
+      "map_cut_10": 0.20438,
+      "recip_rank": 0.31807
+    },
+    "starter_kit_macro_ndcg10": 0.29271
+  },
+  "run_files": [
+    "outputs/a3/runs/ft_bge_random_neg_seed43_quant_dev.run",
+    "outputs/a3/runs/ft_bge_random_neg_seed43_law_dev.run",
+    "outputs/a3/runs/ft_bge_random_neg_seed43_workplace_dev.run"
+  ],
+  "extra": {
+    "colab_dir": "C:\\Users\\Rayya\\Documents\\projects\\RETECO semeval 2027\\data\\processed\\a3\\colab\\random_neg_seed43"
+  },
+  "timestamp_utc": "2026-12-05T14:35:48.680217+00:00"
+}

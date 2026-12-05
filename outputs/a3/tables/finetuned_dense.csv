@@ -1,0 +1,4 @@
+system,variant,quant_ndcg10,law_ndcg10,workplace_ndcg10,macro_ndcg10,macro_std,recall_10,recall_100,map_10,mrr
+Frozen Dense-512 (bge-small),frozen,0.0924,0.3634,0.3575,0.2711,0.0000,0.3740,0.6252,0.1930,0.3102
+Fine-Tuned BGE (Temporal Hard Negs),hard_neg,0.1046,0.3781,0.4349,0.3059,0.0032,0.4164,0.7838,0.2209,0.3528
+Fine-Tuned BGE (Random Neg Control),random_neg,0.1004,0.3812,0.3827,0.2881,0.0074,0.4159,0.7492,0.2020,0.3147
