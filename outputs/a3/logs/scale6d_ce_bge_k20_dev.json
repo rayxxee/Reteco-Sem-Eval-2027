@@ -3,7 +3,7 @@
   "config_path": "configs/a3/base.yaml",
   "config_sha256": "13da68c698890a79275a16c7075c83a3b9e8bf785c19216da86f473076266c3a",
   "seed": "deterministic",
-  "git_commit": "4dc6a66d66d606c2ca74bf577f7eb1a8bf5bab8f",
+  "git_commit": "ba449bea6c3f12bd5ddba7be16bfea8e7d6e26f9",
   "git_dirty": true,
   "hardware": {
     "os": "Windows-11-10.0.26200-SP0",
@@ -14,7 +14,7 @@
   },
   "train_wall_seconds": 0.0,
   "infer_wall_seconds": 0.0,
-  "peak_ram_mb": 407.12,
+  "peak_ram_mb": 405.01,
   "metrics": {
     "per_domain": {
       "quant": {
@@ -89,5 +89,5 @@
     ],
     "n_queries": 69
   },
-  "timestamp_utc": "2026-12-05T16:14:28.943474+00:00"
+  "timestamp_utc": "2026-12-05T17:00:46.778444+00:00"
 }
