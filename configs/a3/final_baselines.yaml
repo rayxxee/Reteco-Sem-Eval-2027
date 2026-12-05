@@ -1,0 +1,49 @@
+# Frozen Final Baseline Configuration (RETECO SemEval-2027 Sub-track 1a, A3)
+experiment: "final_baselines"
+domains: ["quant", "law", "workplace"]
+seeds: [42, 43, 44, 45, 46]
+
+systems:
+  random:
+    type: "stochastic"
+    run_pattern: "outputs/a2/runs/random_{domain}_dev_s{seed}.run"
+  bm25_raw:
+    type: "deterministic"
+    run_pattern: "outputs/a2/runs/bm25_{domain}_dev.run"
+  bm25_clean:
+    type: "deterministic"
+    run_pattern: "outputs/a3/runs/bm25_clean_{domain}_dev.run"
+    k1: 1.2
+    b: 0.75
+    stop_words: "english"
+  tfidf:
+    type: "deterministic"
+    run_pattern: "outputs/a2/runs/tfidf_{domain}_dev.run"
+  dense_256:
+    type: "deterministic"
+    run_pattern: "outputs/a2/runs/dense_{domain}_dev.run"
+    model_name: "BAAI/bge-small-en-v1.5"
+    max_seq_len: 256
+  dense_512:
+    type: "deterministic"
+    run_pattern: "outputs/a3/runs/dense512_{domain}_dev.run"
+    model_name: "BAAI/bge-small-en-v1.5"
+    max_seq_len: 512
+  rrf_raw:
+    type: "deterministic"
+    run_pattern: "outputs/a2/runs/rrf_{domain}_dev.run"
+  rrf_clean512:
+    type: "deterministic"
+    run_pattern: "outputs/a3/runs/rrf_clean512_{domain}_dev.run"
+  classical_bm25_raw:
+    type: "stochastic"
+    run_pattern: "outputs/a2/runs/classical_seed{seed}.run"
+  classical_bm25_clean:
+    type: "stochastic"
+    run_pattern: "outputs/a3/runs/classical_bm25clean_seed{seed}.run"
+  a2_proposed_256:
+    type: "stochastic"
+    run_pattern: "outputs/a2/runs/proposed_seed{seed}.run"
+  a2_proposed_512:
+    type: "stochastic"
+    run_pattern: "outputs/a2/runs/a6b_seed{seed}.run"

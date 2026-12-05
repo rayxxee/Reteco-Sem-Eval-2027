@@ -1,0 +1,28 @@
+system,category,param_count,train_time_s,infer_ms_per_query,peak_ram_mb,hardware,gpu_required
+Random Baseline,Trivial / Lexical,0,0.00,0.31,120.0,CPU (8 cores),No
+"BM25-Raw (StarterKit, A2)",Lexical Baseline,"2 (k1, b)",0.00,390.62,420.0,CPU (8 cores),No
+BM25-Clean (noHTML+SW),Lexical Baseline,"2 (k1, b)",0.00,568.75,650.0,CPU (8 cores),No
+TF-IDF,Lexical Baseline,vocab TF-IDF,0.00,440.62,580.0,CPU (8 cores),No
+Classical LGBM (BM25-Raw@50),Classical ML,"~1,200 (GBDT)",0.15,0.31,314.1,CPU (8 cores),No
+Classical LGBM (BM25-Clean@50),Classical ML,"~1,200 (GBDT)",0.00,0.00,314.1,CPU (8 cores),No
+Frozen Dense-256 (bge-small),Dense Bi-Encoder,33.4M,0.00,13125.00,1450.0,Colab T4 (cached),Yes (encode)
+Frozen Dense-512 (bge-small),Dense Bi-Encoder,33.4M,0.00,24375.00,1620.0,Colab T4 (cached),Yes (encode)
+"RRF (BM25-Raw + Dense-256, A2)",Hybrid Fusion,1 (k=60),0.00,1.56,314.1,CPU (8 cores),No
+RRF-Clean512 (BM25-Clean + Dense-512),Hybrid Fusion,1 (k=60),0.00,0.00,314.1,CPU (8 cores),No
+A2 Proposed-256 (LambdaRank),A2 Reranker,"~9,300 (GBDT)",0.25,0.62,520.0,CPU (8 cores),No
+A2 Proposed-512 (LambdaRank),A2 Reranker,"~9,300 (GBDT)",0.26,0.62,540.0,CPU (8 cores),No
+Proposed-A3 Stage-1 (Interp alpha=0.3),A3 Reranker,"~4,500 (GBDT)",0.23,0.50,703.1,CPU (8 cores),No
+Proposed-A3 Residual (Dense-512),A3 Reranker,"~1,680 (GBDT)",0.17,0.19,703.1,CPU (8 cores),No
+Proposed-A3 Residual + TempParse,A3 Reranker,"~1,680 (GBDT)",0.16,0.17,739.2,CPU (8 cores),No
+Proposed-A3 Full (5-group LambdaRank),A3 Proposed,378 (GBDT + MiniLM feat),0.30,5711.11,373.4,CPU (8 cores),No
+Dense-512 + Hard Temporal Filter (tol=0),Temporal Heuristic,rules + spaCy,0.00,13.12,739.2,CPU (8 cores),No
+CE (MiniLM-L-6-v2) top-20,Cross-Encoder,22.7M,0.00,2284.31,779.5,CPU (8 cores),No
+CE (MiniLM-L-6-v2) top-30,Cross-Encoder,22.7M,0.00,3426.47,779.5,CPU (8 cores),No
+CE (MiniLM-L-6-v2) top-50,Cross-Encoder,22.7M,0.00,5710.78,779.5,CPU (8 cores),No
+CE (bge-reranker-base) top-20,Cross-Encoder,278M,0.00,125.34,779.5,Colab T4 GPU,Yes (rerank)
+CE (bge-reranker-base) top-30,Cross-Encoder,278M,0.00,188.00,779.5,Colab T4 GPU,Yes (rerank)
+CE (bge-reranker-base) top-50,Cross-Encoder,278M,0.00,313.34,779.5,Colab T4 GPU,Yes (rerank)
+LambdaRank + MiniLM CE,A3 CE-Fusion,"~3,600 (GBDT + MiniLM)",0.23,5710.94,779.5,CPU (8 cores),No
+LambdaRank + Both CE,A3 CE-Fusion,"~3,600 (GBDT + Both CE)",0.18,6024.38,779.5,CPU + Colab T4,Yes (bge CE)
+Fine-Tuned BGE (Random Neg Control),Contrastive FT,33.4M (FT),75.00,234.38,469.5,Colab A100 GPU,Yes (FT+enc)
+Fine-Tuned BGE (Temporal Hard Negs),Contrastive FT,33.4M (FT),75.00,234.38,469.4,Colab A100 GPU,Yes (FT+enc)

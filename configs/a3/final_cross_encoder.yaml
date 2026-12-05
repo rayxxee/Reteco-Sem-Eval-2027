@@ -1,0 +1,27 @@
+# Frozen Final Cross-Encoder Configuration (RETECO SemEval-2027 Sub-track 1a, A3)
+experiment: "final_cross_encoder"
+domains: ["quant", "law", "workplace"]
+seeds: [42, 43, 44, 45, 46]
+first_stage_pool: "dense512"
+
+models:
+  minilm:
+    hf_name: "cross-encoder/ms-marco-MiniLM-L-6-v2"
+    max_length: 512
+    hardware: "CPU (8 logical cores)"
+    top_ks: [20, 30, 50]
+    run_pattern: "outputs/a3/runs/ce_minilm_k{k}_dev.run"
+  bge_reranker:
+    hf_name: "BAAI/bge-reranker-base"
+    max_length: 512
+    hardware: "Colab T4 GPU (deviation D3)"
+    top_ks: [20, 30, 50]
+    run_pattern: "outputs/a3/runs/ce_bge_reranker_k{k}_dev.run"
+
+fusion:
+  lambdarank_minilm:
+    type: "stochastic"
+    run_pattern: "outputs/a3/runs/ce_minilm_lambdarank_seed{seed}.run"
+  lambdarank_both:
+    type: "stochastic"
+    run_pattern: "outputs/a3/runs/ce_both_lambdarank_seed{seed}.run"

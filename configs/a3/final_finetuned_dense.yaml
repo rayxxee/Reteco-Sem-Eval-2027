@@ -1,0 +1,20 @@
+# Frozen Final Contrastive Fine-Tuned Bi-Encoder Configuration (RETECO Sub-track 1a, A3)
+experiment: "final_finetuned_dense"
+domains: ["quant", "law", "workplace"]
+seeds: [42, 43, 44]
+base_model: "BAAI/bge-small-en-v1.5"
+max_seq_len: 512
+epochs: 3
+batch_size: 16
+lr: 2.0e-5
+loss: "MultipleNegativesRankingLoss"
+mining_split: "train_only"
+hardware: "Colab NVIDIA A100-SXM4-40GB"
+
+variants:
+  hard_neg:
+    label: "Fine-Tuned BGE (Temporal Hard Negs)"
+    run_pattern: "outputs/a3/runs/ft_bge_hard_neg_seed{seed}_{domain}_dev.run"
+  random_neg:
+    label: "Fine-Tuned BGE (Random Neg Control)"
+    run_pattern: "outputs/a3/runs/ft_bge_random_neg_seed{seed}_{domain}_dev.run"

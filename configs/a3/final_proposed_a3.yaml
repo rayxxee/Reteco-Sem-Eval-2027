@@ -1,0 +1,75 @@
+# Frozen Final Proposed-A3 Configuration (RETECO SemEval-2027 Sub-track 1a)
+# Architecture & regularization selected strictly via 5-fold StratifiedGroupKFold CV on TRAIN (73 queries).
+experiment: "final_proposed_a3"
+domains: ["quant", "law", "workplace"]
+seeds: [42, 43, 44, 45, 46]
+pool: "dense512"
+
+feature_groups:
+  dense:
+    - "dense_score"
+    - "dense_rank"
+    - "dense_score_norm"
+    - "dense_score_z"
+  lexical:
+    - "bm25_score"
+    - "bm25_norm"
+    - "bm25_rank"
+    - "tfidf_cosine"
+    - "reciprocal_rank"
+    - "jaccard_overlap"
+    - "len_query"
+    - "len_doc"
+    - "log_len_doc"
+    - "len_ratio"
+    - "in_bm25"
+    - "in_dense"
+    - "rank_fusion"
+  temporal:
+    - "has_year_query"
+    - "has_year_doc"
+    - "year_overlap"
+    - "year_overlap_frac"
+    - "min_year_distance"
+    - "mean_year_distance"
+    - "query_year_coverage"
+    - "doc_year_count"
+    - "doc_year_span"
+    - "has_year_range_query"
+    - "range_covered"
+  temporal_parse:
+    - "tp_has_constraint"
+    - "tp_has_year_bound"
+    - "tp_satisfies_bound"
+    - "tp_violation_dist"
+    - "tp_soft_boost"
+  cross_encoder:
+    - "ce_minilm_score"
+    - "in_ce_minilm_top50"
+    - "ce_minilm_norm"
+    - "ce_minilm_z"
+
+cv:
+  n_splits: 5
+  random_state: 42
+  max_negatives_per_query: 50
+  early_stopping_rounds: 25
+  max_estimators: 300
+
+candidates:
+  standard_lambdarank:
+    init_scales: [0.0]
+    num_leaves: [7, 15]
+    min_child_samples: [10, 20]
+    reg_lambda: [5.0, 20.0]
+    learning_rate: 0.03
+    subsample: 0.8
+    colsample_bytree: 0.7
+  residual_lambdarank:
+    init_scales: [0.5, 1.0]
+    num_leaves: [7, 15]
+    min_child_samples: [10, 20]
+    reg_lambda: [5.0, 20.0]
+    learning_rate: 0.03
+    subsample: 0.8
+    colsample_bytree: 0.7
