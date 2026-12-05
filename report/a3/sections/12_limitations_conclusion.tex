@@ -1,0 +1,11 @@
+\section{Limitations, Ethics, and Conclusion}
+\label{sec:conclusion}
+
+\paragraph{Limitations.}
+First, our primary 3-domain dev set ($n=\AthreeDevQueries{}$) imposes an MDE of \AthreeMdeDenseUncorr{} (\AthreeMdeDenseHolm{} Holm-corrected), preventing statistical separation among the top three neural variants despite consistent directional wins across seeds and domains. Second, compute constraints restricted multi-domain scaling to \AthreeNumDomainsScale{}/\AthreeNumDomainsFull{} domains (Deviation~D4), leaving large corpora such as \texttt{history} (777~MB) unevaluated. Third, static regex/spaCy temporal extraction parses explicit year bounds on only \AthreeTempHardDevPct{} of dev queries and cannot resolve implicit financial or legal time horizons (e.g., ``16-year-old debt'' or ``expires March 11''). Fourth, \texttt{Proposed-A3 Full} currently reranks the \emph{frozen} \texttt{Dense-512} pool (Recall@100=\AthreeDenseFiveTwelveRecallHundred{}) rather than the fine-tuned BGE pool (\AthreeFtHardRecallHundred{}), leaving an unexploited ceiling against the \AthreePoolMissCount{} \texttt{pool\_miss} failures.
+
+\paragraph{Ethical and Licensing Considerations.}
+All experiments use publicly released StackExchange-derived \textsc{RETECO} v1.1 corpora and open-weight Apache/MIT models (\texttt{bge-small-en-v1.5}, \texttt{MiniLM-L-6-v2}, LightGBM) with zero personally identifiable private data or external API calls.
+
+\paragraph{Conclusion and Future Work.}
+Through systematic diagnostics, we resolved the starter-kit BM25 length-normalization collapse (\AthreeBmRawMacro{} $\to$ \AthreeBmCleanMacro{}) and small-$N$ LambdaRank overfitting (\AthreeAtwoFiveTwelveMacro{} $\to$ \AthreeProposedMacro{}), established that cross-encoder interaction (\AthreeAblNoCeDelta{} ablation drop) and multi-group redundancy drive ranking accuracy, demonstrated \AthreeScaleDeltaVsBmSix{} nDCG@10 gains over official BM25 across \AthreeNumDomainsScale{} domains, and proved via contrastive fine-tuning that temporal hard negatives raise Recall@100 to \AthreeFtHardRecallHundred{}. The immediate next step is coupling the fine-tuned BGE first-stage pool with GPU-batched MiniLM cross-encoding and regularized LambdaRank across all 13 Track-1 domains.

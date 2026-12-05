@@ -1,0 +1,11 @@
+\section{Experimental Setup}
+\label{sec:setup}
+
+\paragraph{Zero-Leakage Discipline.}
+All hyperparameter searches, cross-validation splits, negative mining, and contrastive fine-tuning use exclusively the \AthreeTrainQueries{} training queries. Dev queries ($n=\AthreeDevQueries{}$ primary; $n=\AthreeScaleDevQueries{}$ scaled) are held out strictly for final evaluation and diagnostic error analysis. All stochastic models are evaluated across \AthreeNumSeeds{} seeds (42--46; \AthreeNumFtSeeds{} seeds 42--44 for GPU contrastive FT), and all 27 evaluated systems generate validated 6-column TREC run files verified via \texttt{pytrec\_eval}.
+
+\paragraph{Metrics and Statistical Protocol.}
+Following RETECO official scoring, our primary metric is domain-macro \textbf{nDCG@10} (\texttt{ndcg\_cut\_10}), supplemented by Recall@10, Recall@100, MAP@10, and MRR. Following Assignment~2's protocol, we run 10,000 two-sided paired sign-flip randomization tests on per-query dev nDCG@10, 10,000 paired bootstrap 95\% confidence intervals, and Holm-Bonferroni correction \cite{holm1979} across \AthreeNumSigPairs{} hypotheses (\AthreeSigPrimaryCount{} primary comparisons against \texttt{Proposed-A3 Full} plus 2 auxiliary checks). We compute Minimum Detectable Effects (MDE) at 80\% power and Kendall's $\tau$ rank correlation across all \AthreeNumSystems{} systems.
+
+\paragraph{Hardware Split.}
+Lexical baselines, feature extraction, \texttt{MiniLM-L-6-v2} inference, LightGBM CV/training, ablations, and statistical testing run locally on a Windows~11 8-core CPU (16.9~GB RAM). Heavy 512-token corpus encoding, \texttt{bge-reranker-base} inference (D3), contrastive FT (A100), and 3 additional scaling domains (D4, T4) executed on Google Colab and were evaluated locally from saved runs/embeddings.

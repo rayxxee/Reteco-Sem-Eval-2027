@@ -1,0 +1,26 @@
+\section{Error Analysis}
+\label{sec:errors}
+
+\input{tables/tab_errors}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figures/fig6_error_taxonomy.pdf}
+    \caption{Failure counts (nDCG@10 $< 0.1$) by domain and category for \texttt{Proposed-A3 Full} vs.\ \texttt{Frozen Dense-512}.}
+    \label{fig:error_taxonomy}
+\end{figure}
+
+Before inspecting predictions, we pre-registered an 8-rule deterministic error taxonomy (\texttt{outputs/a3/error\_taxonomy.md}) classifying dev failures ($\text{nDCG@10} < 0.1$) into \texttt{pool\_miss}, \texttt{temporal\_mismatch}, \texttt{partial\_gold}, \texttt{lexical\_semantic\_gap}, and \texttt{ranking\_suppression}.
+
+\subsection{Quantitative Failure Breakdown and Artifact Audits}
+As shown in Table~\ref{tab:errors} and Figure~\ref{fig:error_taxonomy}, both \texttt{Proposed-A3 Full} and \texttt{Frozen Dense-512} fail on \AthreeFailCount{}/\AthreeDevQueries{} dev queries (7 in \texttt{quant}, 3 in \texttt{law}, 4 in \texttt{workplace}). On \texttt{Proposed-A3 Full}, \textbf{\AthreePoolMissCount{} (\AthreePoolMissPct{})} are \texttt{pool\_miss} (5 \texttt{quant}, 3 \texttt{workplace}), \textbf{\AthreeLexGapCount{} (\AthreeLexGapPct{})} are \texttt{lexical\_semantic\_gap}, \textbf{\AthreeTempMisCount{}} is \texttt{temporal\_mismatch}, and \textbf{\AthreePartialGoldCount{}} is \texttt{partial\_gold}. Compared to \texttt{Frozen Dense-512} (\AthreeDenseLexGapCount{} lexical-semantic gaps), reranking reduces in-pool semantic gaps by converting one \texttt{law} zero-score failure (\texttt{101678\_842}) into a partial rank-8 hit.
+
+Artifact audits confirm 0/32 duplicate-map leaks. However, we observe two dataset characteristics: (i) queries with exact candidate-gold year overlap ($n=2$) average 0.6141 nDCG@10 vs.\ 0.2967 without overlap ($n=30$), though rare; and (ii) \texttt{quant} exhibits lower gold density (2.10 vs.\ 2.64 gold docs/query) and highest \texttt{pool\_miss} rate (5/10 queries).
+
+\subsection{Representative Qualitative Case Studies}
+\begin{itemize}
+    \item \texttt{pool\_miss} (\texttt{quant/74929\_1079}, \textbf{nDCG=0.0000}): Asking for historical US TIPS quotes; top-3 predictions discuss general CPI-U TIPS theory while the gold CRSP/Treasury data passage (\texttt{quant/3587fb81\_2980}) lies outside top-100 dense candidates.
+    \item \texttt{temporal\_mismatch} (\texttt{quant/70097\_1088}, \textbf{nDCG=0.0000}): Asking about RSX put options expiring \emph{March 11, 2022} after a trading halt; top-3 predictions match RSX halt news articles while the general short/long put expiration rule (\texttt{quant/89d64101\_4135}) sits at rank~50.
+    \item \texttt{partial\_gold} (\texttt{law/101678\_842}, \textbf{nDCG=0.0728}): Public access to criminal records; state-specific Alaska statutes fill ranks 1--3, pushing the general remote court-access rule to rank~8.
+    \item \texttt{lexical\_semantic\_gap} (\texttt{law/102419\_841}, \textbf{nDCG=0.0000}): Query on retroactive state laws retrieves fictional hypotheticals at rank~1 while the gold tax-trust reformation precedent remains at rank~43.
+\end{itemize}

@@ -1,0 +1,10 @@
+\section{Task and Dataset}
+\label{sec:data}
+
+We evaluate on \textsc{RETECO} Sub-track~1a (data v1.1, deduplicated). Queries are whole StackExchange posts with gold relevant passage IDs in \texttt{qrels\_\{train,dev\}.txt} (matching \texttt{gold\_ids} with zero discrepancies). Consistent with Assignments~1 and~2, our primary experimental workbench uses \AthreeNumDomainsPrimary{} Track-1 domains---\texttt{quant}, \texttt{law}, and \texttt{workplace}---totaling \AthreePrimaryDocs{} documents (25,040, 36,110, and 43,584 respectively), \AthreeTrainQueries{} training queries (24, 24, 25), and \AthreeDevQueries{} dev queries (10, 11, 11), with 208 train and 79 dev gold relevance judgments (2.10 mean gold docs/query in \texttt{quant}; 2.64 in \texttt{law} and \texttt{workplace}).
+
+\paragraph{Corpus Hygiene and Temporal Coverage.}
+Auditing \texttt{duplicate\_map.json} across \texttt{quant} (3,745 keys), \texttt{law} (7,178 keys), and \texttt{workplace} (21,075 keys) confirms 0/32 dev queries have gold documents listed as duplicate keys and 0/32 return mapped duplicates in top-10 results. Using our hybrid regex + spaCy \texttt{en\_core\_web\_sm} temporal parser, \AthreeTempCovTrainPct{} (67/\AthreeTrainQueries{}) of train queries and \AthreeTempCovDevPct{} (23/\AthreeDevQueries{}) of dev queries contain at least one parseable temporal cue (mostly relative expressions), while 26.0\% (19/\AthreeTrainQueries{}) of train and \AthreeTempHardDevPct{} (5/\AthreeDevQueries{}) of dev queries carry explicit hard year bounds (ranges, \emph{before}/\emph{after}/\emph{during}, or explicit years).
+
+\paragraph{6-Domain Scaling Slice.}
+To test cross-domain generalization beyond three corpora, we expand deterministic evaluation to \AthreeNumDomainsScale{} Track-1 domains by adding \texttt{iota} (9,680 docs, 3 dev queries), \texttt{cardano} (47,509 docs, 15 dev queries), and \texttt{monero} (53,955 docs, 19 dev queries), yielding \AthreeScaleDocs{} corpus documents and \AthreeScaleDevQueries{} dev queries.

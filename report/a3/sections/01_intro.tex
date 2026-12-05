@@ -1,0 +1,14 @@
+\section{Introduction}
+\label{sec:intro}
+
+Information retrieval benchmarks increasingly test reasoning beyond surface keyword overlap \cite{bright,tempo}. SemEval-2027 Task~1 (\textsc{RETECO}) evaluates reasoning-oriented retrieval across two tracks: Sub-track~1a (\textsc{TEMPO}, whole-query temporal retrieval) and Sub-track~2a (\textsc{RECOR}, conversational retrieval) \cite{abdallah2027reteco,tempo,recor}. In Sub-track~1a, queries are long StackExchange questions containing explicit dates, relative recency cues, or implicit chronological bounds whose relevant documents often discuss underlying principles or historical rules without sharing query surface terms.
+
+In Assignment~2, our two-stage 27-feature LightGBM LambdaRank prototype (\texttt{A2 Proposed-512}) achieved only \AthreeAtwoFiveTwelveMacro{} $\pm$ \AthreeAtwoFiveTwelveStd{} Macro nDCG@10 across \texttt{quant}, \texttt{law}, and \texttt{workplace}, trailing the frozen 512-token bi-encoder \texttt{BAAI/bge-small-en-v1.5} (\AthreeDenseFiveTwelveMacro{}), while starter-kit BM25 scored \AthreeBmRawMacro{}. Assignment~3 investigates why that gap occurred and systematically repairs the pipeline under strict zero-leakage controls. Specifically, we ask:
+\begin{enumerate}
+    \item \textbf{RQ1 (Diagnostic Root Cause):} Why did starter-kit BM25 collapse to \AthreeBmRawMacro{} and why did unregularized LambdaRank lag its own first-stage dense retriever?
+    \item \textbf{RQ2 (Small-$N$ Reranking \& Cross-Encoding):} Can regularized listwise reranking over cross-encoder and parsed temporal features surpass frozen dense retrieval on \AthreeTrainQueries{} training queries?
+    \item \textbf{RQ3 (Contrastive Temporal Fine-Tuning):} Does mining domain-specific temporal hard negatives improve bi-encoder candidate recall and top-10 ranking over frozen embeddings and random-negative controls?
+    \item \textbf{RQ4 (Reliability, Scaling \& Failures):} Which gains survive Holm-Bonferroni correction at $n=\AthreeDevQueries{}$, generalize to \AthreeNumDomainsScale{} Track-1 domains, and remain blocked by candidate pool misses?
+\end{enumerate}
+
+Our contributions are fourfold: (i) a forensic root-cause fix raising BM25 from \AthreeBmRawMacro{} to \AthreeBmCleanMacro{} (\texttt{BM25-Clean}) and patching a zero-score rank-inversion bug in evaluation utilities; (ii) a regularized \AthreeNumFeatures{}-feature, 5-group LambdaRank system (\texttt{Proposed-A3 Full}) reaching \AthreeProposedMacro{} $\pm$ \AthreeProposedStd{} across \AthreeNumSeeds{} seeds; (iii) a parallel contrastive fine-tuning study showing temporal hard negatives lift Recall@100 from \AthreeDenseFiveTwelveRecallHundred{} to \AthreeFtHardRecallHundred{} and Macro nDCG@10 to \AthreeFtHardMacro{}; and (iv) an expanded \AthreeNumDomainsScale{}-domain scaling evaluation (\AthreeScaleDocs{} documents), 5-seed ablation suite, 10,000-permutation power analysis, pre-registered error taxonomy, and local checkpoint-only demo.

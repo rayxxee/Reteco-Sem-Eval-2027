@@ -1,0 +1,37 @@
+\section{Main Results}
+\label{sec:results}
+
+\input{tables/tab_main_results}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.92\textwidth]{figures/fig1_domain_bars.pdf}
+    \caption{Per-domain dev nDCG@10 across key retrieval and reranking tiers with 95\% query bootstrap confidence intervals.}
+    \label{fig:domain_bars}
+\end{figure*}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figures/fig2_seed_variance.pdf}
+    \caption{Seed-level Macro nDCG@10 across stochastic rerankers (seeds 42--46) and contrastive FT (seeds 42--44).}
+    \label{fig:seed_variance}
+\end{figure}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figures/fig5_recall_vs_ndcg.pdf}
+    \caption{Candidate Recall@100 ceiling vs.\ top-10 Macro nDCG@10 across lexical, hybrid, dense, and reranking tiers.}
+    \label{fig:recall_vs_ndcg}
+\end{figure}
+
+\subsection{Observations}
+Table~\ref{tab:main_results} summarizes representative models from the \AthreeNumSystems{} evaluated systems, with domain breakdowns in Figure~\ref{fig:domain_bars} and multi-seed distributions in Figure~\ref{fig:seed_variance}.
+\begin{itemize}
+    \item \textbf{Lexical Fix:} \texttt{BM25-Clean} scores \AthreeBmCleanMacro{} Macro nDCG@10 (\texttt{quant}=\AthreeBmCleanQuant{}, \texttt{law}=\AthreeBmCleanLaw{}, \texttt{workplace}=\AthreeBmCleanWorkplace{}, R@100=\AthreeBmCleanRecallHundred{}) vs.\ \AthreeBmRawMacro{} for \texttt{BM25-Raw}. Re-running Classical LightGBM on \texttt{BM25-Clean@50} yields \AthreeClassicalCleanMacro{} vs.\ \AthreeClassicalRawMacro{} on raw BM25, and \texttt{RRF-Clean512} reaches \AthreeRrfCleanMacro{} vs.\ \AthreeRrfRawMacro{} for A2 RRF.
+    \item \textbf{Regularized Reranking Progression:} From \texttt{A2 Proposed-512} (\AthreeAtwoFiveTwelveMacro{} $\pm$ \AthreeAtwoFiveTwelveStd{}), switching to \texttt{Dense-512} score interpolation lifts dev Macro nDCG@10 to \AthreeStageOneMacro{}, residual boosting reaches \AthreeResidualMacro{} $\pm$ \AthreeResidualStd{}, adding parsed temporal features yields \AthreeResidualTempMacro{}, and integrating \texttt{MiniLM-L-6-v2} cross-encoder features achieves the highest 3-domain score: \texttt{Proposed-A3 Full} at \textbf{\AthreeProposedMacro{}} $\pm$ \textbf{\AthreeProposedStd{}} (\texttt{quant}=\AthreeProposedQuant{}, \texttt{law}=\AthreeProposedLaw{}, \texttt{workplace}=\AthreeProposedWorkplace{}, MAP@10=\AthreeProposedMapTen{}, MRR=\AthreeProposedMrr{}). Every individual seed (42--46) exceeds \texttt{Frozen Dense-512} (\AthreeDenseFiveTwelveMacro{}).
+    \item \textbf{Cross-Encoders and Negative Findings:} Zero-shot \texttt{MiniLM-L-6-v2} top-20 reaches \AthreeCeMinilmTwentyMacro{} (top-30: \AthreeCeMinilmThirtyMacro{}; top-50: \AthreeCeMinilmFiftyMacro{}). Conversely, larger \texttt{BAAI/bge-reranker-base} (278M) drops sharply to \AthreeCeBgeThirtyMacro{} at top-30 (\AthreeCeBgeTwentyMacro{} at top-20, \AthreeCeBgeFiftyMacro{} at top-50). Hard temporal filtering on \texttt{Dense-512} gives only \AthreeHardFilterDelta{} (\AthreeHardFilterMacro{}).
+    \item \textbf{Contrastive Fine-Tuning:} \texttt{Fine-Tuned BGE (Temporal Hard Negs)} scores \AthreeFtHardMacro{} $\pm$ \AthreeFtHardStd{} (\texttt{workplace}=\AthreeFtHardWorkplace{}) and raises Recall@100 from \AthreeDenseFiveTwelveRecallHundred{} to \textbf{\AthreeFtHardRecallHundred{}} (Figure~\ref{fig:recall_vs_ndcg}), beating the matched random-negative control (\AthreeFtRandMacro{} $\pm$ \AthreeFtRandStd{}, Recall@100=\AthreeFtRandRecallHundred{}).
+\end{itemize}
+
+\subsection{Interpretations}
+The sharp contrast between \texttt{MiniLM-L-6-v2} (\AthreeCeMinilmTwentyMacro{}) and \texttt{bge-reranker-base} (\AthreeCeBgeThirtyMacro{}) reflects domain mismatch: MS~MARCO-trained MiniLM captures fine query-answer relevance in StackExchange prose, whereas \texttt{bge-reranker-base} degraded \texttt{law} (\AthreeDenseFiveTwelveLaw{} $\to$ 0.2931) and \texttt{workplace} (\AthreeDenseFiveTwelveWorkplace{} $\to$ 0.2790) when reranking uncalibrated long passages. Meanwhile, hard temporal filtering rarely fires (\AthreeTempHardDevPct{} dev hard-bound coverage) and risks pruning valid conceptual answers lacking explicit dates. Finally, temporal hard-negative contrastive fine-tuning uniquely expands first-stage recall (\AthreeFtHardRecallHundred{} vs.\ \AthreeDenseFiveTwelveRecallHundred{}), directly addressing the retrieval ceiling that caps second-stage rerankers.

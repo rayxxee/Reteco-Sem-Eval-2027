@@ -1,0 +1,26 @@
+\section{Efficiency Tradeoffs and External Comparisons}
+\label{sec:efficiency}
+
+\input{tables/tab_tradeoffs}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figures/fig4_pareto_latency.pdf}
+    \caption{Dev Macro nDCG@10 vs.\ log-scale online query latency across internal system tiers.}
+    \label{fig:pareto_latency}
+\end{figure}
+
+\subsection{Accuracy--Latency--Interpretability Pareto Frontier}
+Table~\ref{tab:tradeoffs} and Figure~\ref{fig:pareto_latency} contrast effectiveness, online query latency, peak RAM, and interpretability:
+\begin{itemize}
+    \item \textbf{Bi-Encoder Sweet Spot:} After one-time offline corpus encoding, \texttt{Frozen Dense-512} (\AthreeDenseFiveTwelveMacro{}) and \texttt{Fine-Tuned BGE (Hard Negs)} (\AthreeFtHardMacro{}) serve queries in \AthreeDenseLatencyMs{}~ms/query on CPU/GPU cosine search, dominating the sub-25~ms Pareto frontier.
+    \item \textbf{Accuracy vs.\ Latency Ceiling:} \texttt{Proposed-A3 Full} achieves peak 3-domain Macro nDCG@10 (\AthreeProposedMacro{}) in \AthreePropRamMb{}~MB peak RAM and preserves per-prediction SHAP feature interpretability across \AthreeNumFeatures{} features, at \AthreePropLatencyMs{}~ms/query online latency dominated by CPU \texttt{MiniLM-L-6-v2} top-50 scoring. Offloading cross-encoder inference to GPU (as demonstrated by \texttt{bge-reranker-base} at \AthreeCeBgeLatencyMs{}~ms/query on T4) eliminates this CPU bottleneck.
+\end{itemize}
+
+\subsection{External Comparisons and Comparability Labels}
+Following strict scope discipline, we label external baselines as \textbf{Direct}, \textbf{Approximate}, or \textbf{Non-comparable}:
+\begin{itemize}
+    \item \textbf{Direct (RETECO v1.1 identical slices):} On \texttt{quant}/\texttt{law}/\texttt{workplace}, \texttt{BM25-Clean} (\AthreeBmCleanMacro{}) and \texttt{Proposed-A3 Full} (\AthreeProposedMacro{}) exceed Official Lucene BM25 (\AthreeOfficialBmThreeDom{}) by +0.1029 and +0.2758 Macro nDCG@10. On the identical 6-domain slice (\AthreeScaleDevQueries{} queries), \texttt{Frozen Dense-512} (\AthreeScaleDenseMacro{}) and \texttt{CE MiniLM@20} (\AthreeScaleCeMinilmTwentyMacro{}) outperform Official Lucene BM25 (\AthreeOfficialBmSixDom{}) by +0.2075 and \AthreeScaleDeltaVsBmSix{}.
+    \item \textbf{Approximate:} Official 13-domain Lucene BM25 (\AthreeOfficialBmThirteenDom{}, \AthreeFullDevQueries{} queries) and published \textsc{TEMPO} full-set BM25 (\AthreeTempoFullBm{}) \cite{tempo} serve as approximate reference points because our scaled evaluation covers \AthreeNumDomainsScale{}/\AthreeNumDomainsFull{} domains (D4).
+    \item \textbf{Non-comparable:} \textsc{BRIGHT} \cite{bright}, \textsc{ReasonIR} \cite{reasonir} (29.9 nDCG@10 on \textsc{BRIGHT}), \textsc{Rank-R1} \cite{rankr1} (7B--14B RL reranker), and \textsc{TimeQA} \cite{timeqa} (46\% QA accuracy) evaluate on distinct corpora, query types, or QA metrics and provide conceptual motivation rather than numeric ranking baselines.
+\end{itemize}

@@ -1,0 +1,49 @@
+\documentclass[11pt, twocolumn, a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[margin=0.72in, columnsep=0.24in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\input{numbers}
+\renewcommand{\textsc}[1]{#1}
+\emergencystretch 2em
+
+\title{\textbf{Diagnosing, Regularizing, and Scaling Two-Stage Temporal Retrieval:}\\
+\large NUST Team System Report for SemEval-2027 Task 1 (RETECO Sub-track 1a)}
+
+\author{Muhammad Rayyan, Eiman Zahra, Ahsan Haieder Zaidi, Sadia Ahmad \\
+National University of Sciences and Technology (NUST), Islamabad, Pakistan \\
+\small\texttt{\{mrayyan, ezahra, azaidi, sahmad\}@seecs.edu.pk}}
+
+\date{December 5, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present our Assignment~3 system for SemEval-2027 Task~1 (RETECO Sub-track 1a: whole-query temporal retrieval on benchmark v1.1). Starting from a diagnostic audit of Assignment~2, we uncover why starter-kit BM25 scored \AthreeBmRawMacro{} Macro nDCG@10 across three primary domains (\texttt{quant}, \texttt{law}, \texttt{workplace}): HTML tag retention, unstopped stopwords, and weak length normalization promoted multi-thousand-token posts, while small-$N$ gradient-boosted trees (\AthreeTrainQueries{} training queries) overfit noisy lexical features. Stripping HTML and stopwords with Okapi normalization (\texttt{BM25-Clean}) lifts lexical retrieval 8.7$\times$ to \AthreeBmCleanMacro{}. Combining a 512-token \texttt{bge-small-en-v1.5} candidate pool with \texttt{MiniLM-L-6-v2} cross-encoder scores, regex+spaCy temporal query bounds, and regularized 5-fold cross-validated LambdaRank yields \texttt{Proposed-A3 Full} at \AthreeProposedMacro{} $\pm$ \AthreeProposedStd{} dev Macro nDCG@10 across \AthreeNumSeeds{} seeds, significantly outperforming \texttt{BM25-Clean} ($p_{\text{Holm}}=\AthreePholmVsBmClean{}$) and \texttt{A2 Proposed-512} ($p_{\text{Holm}}=\AthreePholmVsAtwoFiveTwelve{}$). A parallel contrastive fine-tuning track with temporal hard negatives reaches \AthreeFtHardMacro{} $\pm$ \AthreeFtHardStd{} and lifts Recall@100 to \AthreeFtHardRecallHundred{}. Across \AthreeNumDomainsScale{} scaled domains (\AthreeScaleDevQueries{} queries, \AthreeScaleDocs{} documents), dense+cross-encoder ranking reaches \AthreeScaleCeMinilmTwentyMacro{} vs.\ \AthreeOfficialBmSixDom{} official Lucene BM25. We report negative results on \texttt{bge-reranker-base} (\AthreeCeBgeThirtyMacro{}), statistical power ceilings at $n=\AthreeDevQueries{}$, and pool-miss dominance (\AthreePoolMissPct{} of failures).
+\end{abstract}
+
+\input{sections/01_intro}
+\input{sections/02_related_work}
+\input{sections/03_task_data}
+\input{sections/04_diagnostics_deviations}
+\input{sections/05_method}
+\input{sections/06_experimental_setup}
+\input{sections/07_main_results}
+\input{sections/08_ablations}
+\input{sections/09_statistical_scaling}
+\input{sections/10_error_analysis}
+\input{sections/11_efficiency_comparisons}
+\input{sections/12_limitations_conclusion}
+
+\bibliographystyle{plain}
+\bibliography{../refs}
+
+\end{document}

@@ -1,0 +1,20 @@
+\section{Diagnostics and Protocol Deviations}
+\label{sec:diagnostics}
+
+\subsection{BM25 Sanity Audit and Zero-Score Bug Fix}
+Assignment~2 starter-kit BM25 (\texttt{BM25-Raw}) reproduced \AthreeBmRawMacro{} Macro nDCG@10 (\texttt{quant}=\AthreeBmRawQuant{}, \texttt{law}=\AthreeBmRawLaw{}, \texttt{workplace}=\AthreeBmRawWorkplace{}), far below our TF-IDF baseline (\AthreeTfidfMacro{}) and official 13-domain Lucene BM25 (\AthreeOfficialBmThirteenDom{}). Our sanity audit identified two distinct causes:
+\begin{enumerate}
+    \item \textbf{Domain Selection Skew:} Per \texttt{BASELINE\_RESULTS.md}, official Lucene BM25 reaches \AthreeOfficialBmThirteenDom{} over 13 domains (lifted by \texttt{iota}=0.3309 and \texttt{politics}=0.2625) but only \AthreeOfficialBmThreeDom{} on \texttt{quant}/\texttt{law}/\texttt{workplace}.
+    \item \textbf{Tokenization and Length Bias:} \texttt{starter\_kit/bm25.py} retains HTML \texttt{<p>} tags and English stopwords while using weak length normalization ($k_1=0.9, b=0.4$). Because StackExchange queries average 140--208 tokens, unstopped high-frequency words promote 3,600--31,000-token documents over 100--170-token gold passages.
+\end{enumerate}
+Stripping HTML tags, removing English stopwords, and restoring standard Okapi normalization ($k_1=1.2, b=0.75$) yields \texttt{BM25-Clean}, increasing Macro nDCG@10 8.7$\times$ to \AthreeBmCleanMacro{} and Recall@50 from 0.1172 to 0.3475. We also fixed a latent bug in \texttt{src/a2/eval\_utils.py} where exact \texttt{0.0} scores were rewritten to \texttt{10000 - rank}, which could invert ranks in sparse runs (verified 0 occurrences in saved A2 runs).
+
+\subsection{Small-Sample Overfitting Diagnosis}
+Why did \texttt{A2 Proposed-512} (\AthreeAtwoFiveTwelveMacro{}) underperform \texttt{Frozen Dense-512} (\AthreeDenseFiveTwelveMacro{})? Unconstrained trees (\texttt{num\_leaves}=31, \texttt{min\_child\_samples}=5, 100 trees) trained on \AthreeTrainQueries{} queries memorized document length and noisy raw-BM25 rank artifacts while mixing in low-precision lexical distractors from the union pool.
+
+\subsection{Logged Protocol Deviations (D1--D4)}
+All departures from Assignment~2 are documented in \texttt{outputs/a3/deviations.md}:
+\textbf{D1:} Added \texttt{BM25-Clean} and patched \texttt{eval\_utils.py}, re-running affected downstream baselines while keeping \texttt{outputs/a2/} untouched.
+\textbf{D2:} Replaced unconstrained union-pool LambdaRank with small-$N$ regularized CV over \texttt{Dense-512@100} and \texttt{Clean-Union-512}.
+\textbf{D3:} Offloaded 278M-parameter \texttt{BAAI/bge-reranker-base} top-50 inference to Colab T4 GPU (313.3 ms/q vs.\ $>25$ min projected on CPU) after local HuggingFace download stalls; \texttt{MiniLM-L-6-v2} ran fully on local CPU.
+\textbf{D4:} Scaled evaluation to \AthreeNumDomainsScale{} of \AthreeNumDomainsFull{} Track-1 domains (\AthreeScaleDocs{} docs, \AthreeScaleDevQueries{} dev queries) because encoding the remaining 7 domains ($\sim$951k docs, including 777 MB \texttt{history}) exceeded available Colab T4 session limits (4.35 s/1k docs) and A100/L4 allocation availability.

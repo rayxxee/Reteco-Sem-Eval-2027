@@ -1,0 +1,30 @@
+\section{Methodology}
+\label{sec:method}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.95\textwidth]{figures/fig7_architecture.pdf}
+    \caption{Assignment~3 two-stage retrieval-and-reranking architecture (\texttt{Proposed-A3 Full}) alongside the parallel contrastive temporal hard-negative fine-tuning track.}
+    \label{fig:architecture}
+\end{figure*}
+
+Figure~\ref{fig:architecture} illustrates our unified architecture (\texttt{Proposed-A3 Full}) and parallel contrastive fine-tuning track.
+
+\subsection{First-Stage Candidate Generation}
+We encode corpus passages and queries using \texttt{BAAI/bge-small-en-v1.5} (33.4M parameters, 512-token truncation, query instruction prefix) \cite{bge_models} and retrieve top-100 candidates per query (\texttt{Dense-512@100}, dev Recall@100 = \AthreeDenseFiveTwelveRecallHundred{}). Although \texttt{Clean-Union-512} reaches higher pool recall (\AthreeUnionFiveTwelveRecall{}), 5-fold grouped Train-CV selected \texttt{Dense-512@100} because BM25-only additions introduced false-positive lexical distractors in top-10 ranking.
+
+\subsection{Five-Group Leakage-Free Feature Space}
+For each query-document pair $(q, d)$, we extract \AthreeNumFeatures{} strictly leakage-free features across five groups:
+\begin{enumerate}
+    \item \textbf{Dense Bi-Encoder (4):} raw cosine score, rank, per-query min-max normalized score, and per-query $z$-score.
+    \item \textbf{Lexical \& Structural (13):} \texttt{BM25-Clean} raw/norm/rank, unigram+bigram TF-IDF cosine, reciprocal rank, Jaccard overlap, query/doc lengths, $\log(\text{len}_d)$, length ratio, membership flags, and rank fusion.
+    \item \textbf{A2 Temporal Overlap (11):} query/doc year presence, exact year overlap count/fraction, min/mean year distance, query year coverage, doc year count/span, year-range presence, and range coverage.
+    \item \textbf{Temporal Query Decomposition (5):} regex + spaCy \texttt{DATE} extraction of hard year bounds (ranges, \emph{before}/\emph{after}/\emph{during}, decades, explicit years) and relative recency cues, producing \texttt{tp\_has\_constraint}, \texttt{tp\_has\_year\_bound}, \texttt{tp\_satisfies\_bound}, \texttt{tp\_violation\_dist}, and \texttt{tp\_soft\_boost}.
+    \item \textbf{Cross-Encoder Interaction (4):} \texttt{cross-encoder/ms-marco-MiniLM-L-6-v2} \cite{wang2020minilm} scores over the top-50 dense candidates (\texttt{ce\_minilm\_score}, \texttt{in\_ce\_minilm\_top50}, per-query norm, per-query $z$-score).
+\end{enumerate}
+
+\subsection{Regularized LambdaRank Selection}
+To prevent small-$N$ overfitting, we search shallow regularized LightGBM \cite{lightgbm,burges2010ranknet} LambdaRank models (7 or 15 leaves, \texttt{min\_child\_samples} $\in \{10, 20\}$, $L_2$ $\lambda \in \{5, 20\}$, learning rate 0.03, row/col subsampling 0.8/0.7, early stopping on fold validation nDCG@10) with and without residual \texttt{init\_score} over 5-fold query-grouped Train-CV (\AthreeTrainQueries{} train queries, negatives downsampled to $\le 50$/query). CV strictly selected standard LambdaRank with \AthreeProposedLeaves{} leaves, \texttt{min\_child\_samples}=\AthreeProposedMinChild{}, $\lambda=\AthreeProposedRegLambda{}$, and \AthreeProposedTrees{} trees (CV Macro nDCG@10 = \AthreeProposedCvMean{} $\pm$ \AthreeProposedCvStd{}).
+
+\subsection{Parallel Contrastive Temporal Fine-Tuning}
+Independently of the tabular reranker, we fine-tuned \texttt{BAAI/bge-small-en-v1.5} on Colab A100 GPU using Multiple Negatives Ranking Loss \cite{henderson2017mnrl} over the \AthreeTrainQueries{} train queries only (208 query-gold pairs, 3 seeds 42--44). Each positive pair is paired with 7 mined \textbf{temporal hard negatives}: top-50 \texttt{Dense-512} or \texttt{BM25-Clean} non-gold documents exhibiting year mismatches or high dense similarity, contrasted against a matched 7-random-negative control trained under identical hyperparameters.
