@@ -1,0 +1,27 @@
+# Configuration for Prompt 4: Cross-Encoder Reranking & Fusion
+base_config: "configs/a3/base.yaml"
+first_stage_pool: "dense512"
+top_ks: [20, 30, 50]
+max_length: 512
+max_chars_pretruncate: 4000
+cache_dir: "data/processed/a3/ce_cache"
+
+models:
+  minilm:
+    hf_name: "cross-encoder/ms-marco-MiniLM-L-6-v2"
+    batch_size: 32
+  bge_reranker:
+    hf_name: "BAAI/bge-reranker-base"
+    batch_size: 16
+
+cv:
+  n_splits: 5
+  random_state: 42
+  max_negatives_per_query: 50
+  n_estimators_grid: [30, 50, 100]
+  num_leaves_grid: [4, 7, 15]
+  min_child_samples_grid: [15, 30]
+  learning_rate: 0.03
+  reg_lambda: 10.0
+  init_scales: [0.5, 1.0, 2.0]
+  alphas: [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]

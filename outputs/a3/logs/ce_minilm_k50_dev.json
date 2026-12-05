@@ -1,0 +1,73 @@
+{
+  "system_name": "CE_minilm_top50",
+  "config_path": "configs/a3/cross_encoder.yaml",
+  "config_sha256": "dc2ccf82f714c70c6e57f900f91a37cb9cb9d5c7aff1f2741673d5f7b88ff159",
+  "seed": "deterministic",
+  "git_commit": "5cd6446b3126738489034ef2c970f2234db2d7c3",
+  "git_dirty": true,
+  "hardware": {
+    "os": "Windows-11-10.0.26200-SP0",
+    "python": "3.12.10",
+    "cpu_count": 8,
+    "ram_gb": 15.78,
+    "gpu": "none (CPU-only)"
+  },
+  "train_wall_seconds": 0.0,
+  "infer_wall_seconds": 182.745,
+  "peak_ram_mb": 779.55,
+  "metrics": {
+    "per_domain": {
+      "quant": {
+        "ndcg_cut_10": 0.11391,
+        "recall_10": 0.125,
+        "recall_100": 0.35,
+        "map_cut_10": 0.07917,
+        "recip_rank": 0.17423
+      },
+      "law": {
+        "ndcg_cut_10": 0.41194,
+        "recall_10": 0.56818,
+        "recall_100": 0.90455,
+        "map_cut_10": 0.29274,
+        "recip_rank": 0.46728
+      },
+      "workplace": {
+        "ndcg_cut_10": 0.34187,
+        "recall_10": 0.44545,
+        "recall_100": 0.62121,
+        "map_cut_10": 0.25568,
+        "recip_rank": 0.39621
+      }
+    },
+    "macro": {
+      "ndcg_cut_10": 0.28924,
+      "recall_10": 0.37954,
+      "recall_100": 0.62525,
+      "map_cut_10": 0.2092,
+      "recip_rank": 0.34591
+    },
+    "starter_kit_macro_ndcg10": 0.28924
+  },
+  "run_files": [
+    "outputs/a3/runs/ce_minilm_k50_dev.run"
+  ],
+  "extra": {
+    "model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+    "top_k": 50,
+    "latency_ms_per_query": 5710.79,
+    "top50_timing": {
+      "slug": "minilm",
+      "hf_name": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+      "split": "dev",
+      "n_queries": 32,
+      "n_pairs": 1600,
+      "batch_size": 32,
+      "max_length": 512,
+      "load_seconds": 5.322,
+      "total_cpu_seconds": 182.745,
+      "latency_ms_per_query": 5710.79,
+      "ms_per_pair": 114.22
+    }
+  },
+  "timestamp_utc": "2026-12-05T10:56:45.452733+00:00"
+}

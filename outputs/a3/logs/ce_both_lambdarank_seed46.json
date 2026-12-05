@@ -1,0 +1,64 @@
+{
+  "system_name": "ce_both_lambdarank",
+  "config_path": "configs/a3/cross_encoder.yaml",
+  "config_sha256": "dc2ccf82f714c70c6e57f900f91a37cb9cb9d5c7aff1f2741673d5f7b88ff159",
+  "seed": 46,
+  "git_commit": "5cd6446b3126738489034ef2c970f2234db2d7c3",
+  "git_dirty": true,
+  "hardware": {
+    "os": "Windows-11-10.0.26200-SP0",
+    "python": "3.12.10",
+    "cpu_count": 8,
+    "ram_gb": 15.78,
+    "gpu": "none (CPU-only)"
+  },
+  "train_wall_seconds": 0.1648,
+  "infer_wall_seconds": 0.0035,
+  "peak_ram_mb": 779.55,
+  "metrics": {
+    "per_domain": {
+      "quant": {
+        "ndcg_cut_10": 0.11232,
+        "recall_10": 0.125,
+        "recall_100": 0.35,
+        "map_cut_10": 0.07812,
+        "recip_rank": 0.16693
+      },
+      "law": {
+        "ndcg_cut_10": 0.37638,
+        "recall_10": 0.65455,
+        "recall_100": 0.90455,
+        "map_cut_10": 0.2508,
+        "recip_rank": 0.26999
+      },
+      "workplace": {
+        "ndcg_cut_10": 0.40412,
+        "recall_10": 0.47576,
+        "recall_100": 0.62121,
+        "map_cut_10": 0.32778,
+        "recip_rank": 0.45887
+      }
+    },
+    "macro": {
+      "ndcg_cut_10": 0.29761,
+      "recall_10": 0.41844,
+      "recall_100": 0.62525,
+      "map_cut_10": 0.2189,
+      "recip_rank": 0.2986
+    },
+    "starter_kit_macro_ndcg10": 0.29049
+  },
+  "run_files": [
+    "outputs/a3/runs/ce_both_lambdarank_seed46.run"
+  ],
+  "extra": {
+    "best_params": {
+      "init_scale": 0.0,
+      "n_estimators": 50,
+      "num_leaves": 4,
+      "min_child_samples": 15
+    },
+    "cv_ndcg10": 0.33251
+  },
+  "timestamp_utc": "2026-12-05T10:58:16.361360+00:00"
+}

@@ -1,0 +1,12 @@
+system,model,top_k,cv_ndcg10,quant_ndcg10,law_ndcg10,workplace_ndcg10,macro_ndcg10,macro_std,recall_10,recall_100,map_10,mrr,latency_ms_per_query,total_cpu_seconds
+CE (minilm) top-20,cross-encoder/ms-marco-MiniLM-L-6-v2,20,N/A,0.1168,0.3751,0.4178,0.3032,0.0000,0.3790,0.6252,0.2298,0.3799,2284.32,73.098
+CE (minilm) top-30,cross-encoder/ms-marco-MiniLM-L-6-v2,30,N/A,0.1168,0.4063,0.3745,0.2992,0.0000,0.4038,0.6252,0.2147,0.3543,3426.47,109.647
+CE (minilm) top-50,cross-encoder/ms-marco-MiniLM-L-6-v2,50,N/A,0.1139,0.4119,0.3419,0.2892,0.0000,0.3795,0.6252,0.2092,0.3459,5710.79,182.745
+CE (bge_reranker) top-20,BAAI/bge-reranker-base,20,N/A,0.1059,0.2731,0.2816,0.2202,0.0000,0.2856,0.6252,0.1572,0.2850,125.33,4.011
+CE (bge_reranker) top-30,BAAI/bge-reranker-base,30,N/A,0.1059,0.2931,0.2790,0.2260,0.0000,0.3129,0.6252,0.1528,0.2814,188.0,6.016
+CE (bge_reranker) top-50,BAAI/bge-reranker-base,50,N/A,0.1016,0.3355,0.2205,0.2192,0.0000,0.2770,0.6252,0.1505,0.3025,313.33,10.027
+CE (bge) + Dense-512 Interp (alpha=0.9),BAAI/bge-reranker-base,50,0.2936,0.1394,0.3516,0.3131,0.2680,0.0000,0.3593,0.6252,0.1880,0.3308,313.33,10.027
+LambdaRank + MiniLM CE,cross-encoder/ms-marco-MiniLM-L-6-v2,50,0.3544,0.1238,0.3595,0.4055,0.2963,0.0100,0.3582,0.6252,0.2322,0.3471,5710.79,182.745
+LambdaRank + BGE CE,BAAI/bge-reranker-base,50,0.2923,0.0944,0.2477,0.3369,0.2263,0.0093,0.3519,0.6252,0.1487,0.2206,313.33,10.027
+LambdaRank + Both CE,MiniLM + BGE-reranker,50,0.3325,0.1176,0.3688,0.4060,0.2975,0.0076,0.3974,0.6252,0.2223,0.3220,6024.12,192.772
+Residual LambdaRank (init=BGE CE),BAAI/bge-reranker-base,50,0.3034,0.1126,0.2559,0.3517,0.2401,0.0051,0.3381,0.6252,0.1623,0.2725,313.33,10.027
