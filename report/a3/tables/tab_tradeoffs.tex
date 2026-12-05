@@ -1,0 +1,27 @@
+\begin{table*}[t]
+\centering
+\caption{Accuracy, interpretability, and compute cost tradeoffs across representative internal tiers. Query latency measures online query-time scoring/reranking excluding one-time offline corpus encoding.}
+\label{tab:tradeoffs}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llccccc}
+\toprule
+\textbf{System} & \textbf{Tier} & \textbf{Macro nDCG@10} & \textbf{Online ms/q} & \textbf{Peak RAM (MB)} & \textbf{GPU Req.} & \textbf{Interpretability} \\
+\midrule
+Random Baseline & Trivial & 0.0000 & 0.3 & 120.0 & No & Low (random) \\
+BM25-Raw (StarterKit, A2) & Lexical & 0.0159 & 390.6 & 420.0 & No & High (term weights) \\
+BM25-Clean (noHTML+SW) & Lexical & 0.1376 & 568.8 & 650.0 & No & High (term weights) \\
+TF-IDF & Lexical & 0.1474 & 440.6 & 580.0 & No & High (cosine TF-IDF) \\
+Classical LGBM (BM25-Clean@50) & Classical ML & 0.1052 & 569.1 & 314.1 & No & High (tree SHAP) \\
+Frozen Dense-256 (bge-small) & Dense Bi-Encoder & 0.2431 & 18.5 & 1450.0 & Yes (encode) & Low (dense cosine) \\
+Frozen Dense-512 (bge-small) & Dense Bi-Encoder & 0.2711 & 22.4 & 1620.0 & Yes (encode) & Low (dense cosine) \\
+RRF-Clean512 (BM25-Clean + Dense-512) & Hybrid Fusion & 0.2289 & 592.7 & 314.1 & No & Medium (rank weights) \\
+A2 Proposed-512 (LambdaRank) & A2 Reranker & 0.2118 & 593.3 & 540.0 & No & High (27 feat SHAP) \\
+Proposed-A3 Residual (Dense-512) & A3 Reranker & 0.2774 & 593.1 & 703.1 & No & High (33 feat SHAP) \\
+Dense-512 + Hard Temporal Filter (tol=0) & Temporal Heuristic & 0.2754 & 35.5 & 739.2 & No & High (explicit rule) \\
+CE (bge-reranker-base) top-30 & Cross-Encoder (GPU) & 0.2260 & 210.4 & 779.5 & Yes (rerank) & Low (neural attn) \\
+CE (MiniLM-L-6-v2) top-20 & Cross-Encoder (CPU) & 0.3032 & 2306.7 & 779.5 & No & Low (neural attn) \\
+Fine-Tuned BGE (Temporal Hard Negs) & Contrastive FT & 0.3059 & 22.4 & 469.4 & Yes (FT+enc) & Low (dense cosine) \\
+Proposed-A3 Full (5-group LambdaRank) & A3 Proposed & 0.3105 & 5733.5 & 373.4 & No & Medium-High (37 feat SHAP) \\
+\bottomrule
+\end{tabular}}
+\end{table*}

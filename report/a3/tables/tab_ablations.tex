@@ -1,0 +1,30 @@
+\begin{table*}[t]
+\centering
+\caption{5-seed ablation study on \texttt{Proposed-A3 Full} with domain-stratified 10,000-resample 95\% bootstrap CIs. Pool Recall reports candidate coverage ceiling at $k=100$.}
+\label{tab:ablations}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llccccc}
+\toprule
+\textbf{Ablation Variant} & \textbf{Type} & \textbf{Pool Recall} & \textbf{Macro nDCG@10} & \textbf{$\Delta$ vs. Full} & \textbf{95\% Bootstrap CI} & \textbf{Classification} \\
+\midrule
+Full Proposed-A3 (5 groups, Dense-512, Listwise) & Reference & 0.6253 & 0.3105 $\pm$ 0.0068 & 0.0000 & [+0.0000, +0.0000] & \texttt{reference} \\
+\midrule
+- temporal (A2 year/recency) & Single Group Removal & 0.6253 & 0.3121 $\pm$ 0.0049 & +0.0016 & [-0.0083, +0.0117] & \texttt{within-noise} \\
+- dense (bge-small scores/ranks) & Single Group Removal & 0.6253 & 0.3041 $\pm$ 0.0089 & -0.0063 & [-0.0289, +0.0122] & \texttt{within-noise} \\
+- lexical (BM25/TFIDF/length) & Single Group Removal & 0.6253 & 0.3177 $\pm$ 0.0066 & +0.0073 & [-0.0145, +0.0307] & \texttt{negative} \\
+- cross\_encoder (MiniLM CE) & Single Group Removal & 0.6253 & 0.2447 $\pm$ 0.0129 & -0.0657 & [-0.1015, -0.0340] & \texttt{consistent} \\
+- temporal\_parse (regex+spaCy bounds) & Single Group Removal & 0.6253 & 0.3141 $\pm$ 0.0108 & +0.0037 & [-0.0054, +0.0120] & \texttt{within-noise} \\
+\midrule
+- (temporal + dense) [2-way] & 2-Way Interaction & 0.6253 & 0.2929 $\pm$ 0.0068 & -0.0176 & [-0.0390, -0.0002] & \texttt{consistent} \\
+- (lexical + dense) [2-way] & 2-Way Interaction & 0.6253 & 0.2808 $\pm$ 0.0073 & -0.0296 & [-0.0642, -0.0005] & \texttt{consistent} \\
+\midrule
+Loss: Pointwise (L2 regression) & Loss Function & 0.6253 & 0.2950 $\pm$ 0.0099 & -0.0154 & [-0.0472, +0.0134] & \texttt{weak} \\
+\midrule
+Pool: BM25-Clean@100 & Candidate Pool & 0.4263 & 0.2338 $\pm$ 0.0119 & -0.0766 & [-0.1514, -0.0194] & \texttt{consistent} \\
+Pool: Clean-Union-512 (BM25+Dense) & Candidate Pool & 0.7177 & 0.2983 $\pm$ 0.0105 & -0.0122 & [-0.0310, +0.0047] & \texttt{weak} \\
+\midrule
+Doc Length: 256 tokens (Dense-256) & Document Length & 0.6548 & 0.3037 $\pm$ 0.0050 & -0.0068 & [-0.0263, +0.0112] & \texttt{weak} \\
+Doc Length: MaxP (256w chunks) & Document Length & 0.5361 & 0.3068 $\pm$ 0.0104 & -0.0037 & [-0.0314, +0.0208] & \texttt{within-noise} \\
+\bottomrule
+\end{tabular}}
+\end{table*}
