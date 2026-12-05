@@ -1,0 +1,58 @@
+{
+  "system_name": "Classical LGBM (BM25-Clean@50)",
+  "config_path": "configs/proposed.yaml",
+  "config_sha256": "ce836c405f586c308bd3c82224689ebab3694dea3529d320f157070260dbcf77",
+  "seed": 45,
+  "git_commit": "1bf52a3337cd78ba4b025ec644d32097d1177e1a",
+  "git_dirty": true,
+  "hardware": {
+    "os": "Windows-11-10.0.26200-SP0",
+    "python": "3.12.10",
+    "cpu_count": 8,
+    "ram_gb": 15.78,
+    "gpu": "none (CPU-only)"
+  },
+  "train_wall_seconds": 0.0,
+  "infer_wall_seconds": 0.0,
+  "peak_ram_mb": 314.12,
+  "metrics": {
+    "per_domain": {
+      "quant": {
+        "ndcg_cut_10": 0.02184,
+        "recall_10": 0.05,
+        "recall_100": 0.13333,
+        "map_cut_10": 0.00833,
+        "recip_rank": 0.0243
+      },
+      "law": {
+        "ndcg_cut_10": 0.07128,
+        "recall_10": 0.12727,
+        "recall_100": 0.39091,
+        "map_cut_10": 0.04252,
+        "recip_rank": 0.06012
+      },
+      "workplace": {
+        "ndcg_cut_10": 0.22258,
+        "recall_10": 0.27879,
+        "recall_100": 0.51818,
+        "map_cut_10": 0.13822,
+        "recip_rank": 0.32955
+      }
+    },
+    "macro": {
+      "ndcg_cut_10": 0.10523,
+      "recall_10": 0.15202,
+      "recall_100": 0.34747,
+      "map_cut_10": 0.06302,
+      "recip_rank": 0.13799
+    },
+    "starter_kit_macro_ndcg10": 0.10523
+  },
+  "run_files": [
+    "outputs/a3/runs/classical_bm25clean_seed45.run"
+  ],
+  "extra": {
+    "pool": "bm25_clean_top50"
+  },
+  "timestamp_utc": "2026-12-05T09:50:52.528685+00:00"
+}

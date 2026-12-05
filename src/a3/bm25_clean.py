@@ -48,6 +48,7 @@ from src.a2.eval_utils import (
 )
 from src.a2.features_a2 import CorpusTFIDF, extract_features_for_candidates
 from src.a2.rerank_a2 import evaluate_predictions_to_run, evaluate_system_on_dev
+from src.a3.experiment_logger import evaluate_run_a3, log_experiment_run
 
 DOMAINS = ["quant", "law", "workplace"]
 SEEDS = [42, 43, 44, 45, 46]
@@ -230,6 +231,55 @@ def recall_at_100_for_run(run: Dict[str, List[Tuple[str, float]]], qrels: Dict[s
         top100 = {d for d, _ in run.get(qid, [])[:100]}
         vals.append(len(top100 & gold) / len(gold))
     return float(np.mean(vals)) if vals else 0.0
+
+
+def log_saved_baseline_runs() -> None:
+    """Log saved Prompt 1 baseline runs to outputs/a3/logs/ using experiment_logger."""
+    data_root = ROOT / "data" / "raw" / "track1_tempo"
+    run_dir = ROOT / "outputs" / "a3" / "runs"
+    cfg_path = ROOT / "configs" / "a3" / "base.yaml"
+    dev_qrels = {d: load_qrels(data_root / d, "dev") for d in DOMAINS}
+
+    for prefix, sys_name in [
+        ("bm25_clean", "BM25-Clean (noHTML+SW, k1=1.2, b=0.75)"),
+        ("dense512", "Frozen Dense-512 (bge-small)"),
+        ("rrf_clean", "RRF-Clean (BM25-Clean + Dense-256)"),
+        ("rrf_clean512", "RRF-Clean512 (BM25-Clean + Dense-512)"),
+    ]:
+        run_files = [run_dir / f"{prefix}_{d}_dev.run" for d in DOMAINS]
+        if not all(p.exists() for p in run_files):
+            continue
+        runs_by_dom = {d: read_trec_run(run_dir / f"{prefix}_{d}_dev.run") for d in DOMAINS}
+        _, agg = evaluate_run_a3(runs_by_dom, dev_qrels)
+        log_experiment_run(
+            log_id=f"{prefix}_deterministic",
+            system_name=sys_name,
+            config_path=cfg_path,
+            seed="deterministic",
+            train_wall_seconds=0.0,
+            infer_wall_seconds=0.0,
+            metrics=agg,
+            run_files=run_files,
+            extra={"note": "Logged from saved Prompt 1 baseline runs"},
+        )
+
+    for seed in SEEDS:
+        rf = run_dir / f"classical_bm25clean_seed{seed}.run"
+        if not rf.exists():
+            continue
+        flat_run = read_trec_run(rf)
+        _, agg = evaluate_run_a3(flat_run, dev_qrels)
+        log_experiment_run(
+            log_id=f"classical_bm25clean_seed{seed}",
+            system_name="Classical LGBM (BM25-Clean@50)",
+            config_path=ROOT / "configs" / "proposed.yaml",
+            seed=seed,
+            train_wall_seconds=0.0,
+            infer_wall_seconds=0.0,
+            metrics=agg,
+            run_files=[rf],
+            extra={"pool": "bm25_clean_top50"},
+        )
 
 
 def main() -> None:
@@ -564,6 +614,7 @@ def main() -> None:
         encoding="utf-8",
     )
 
+    log_saved_baseline_runs()
     print("\n" + "=" * 80)
     print(df_reruns.to_string(index=False))
     print(f"\nCompleted BM25-Clean re-runs in {time.time() - t0:.1f}s")

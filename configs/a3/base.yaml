@@ -1,0 +1,43 @@
+# Shared experiment configuration for Assignment 3 (RETECO Sub-track 1a)
+domains:
+  - quant
+  - law
+  - workplace
+
+seeds:
+  - 42
+  - 43
+  - 44
+  - 45
+  - 46
+
+paths:
+  data_root: "data/raw/track1_tempo"
+  colab_dir: "data/processed/a2/colab"
+  processed_dir: "data/processed/a3"
+  output_root: "outputs/a3"
+  run_dir: "outputs/a3/runs"
+  checkpoint_dir: "outputs/a3/checkpoints"
+  log_dir: "outputs/a3/logs"
+  table_dir: "outputs/a3/tables"
+  figure_dir: "outputs/a3/figures"
+  prediction_dir: "outputs/a3/predictions"
+
+metrics:
+  - "ndcg_cut_10"
+  - "recall_10"
+  - "recall_100"
+  - "map_cut_10"
+  - "recip_rank"
+
+bm25_clean:
+  k1: 1.2
+  b: 0.75
+  strip_html: true
+  stop_words: "english"
+  top_k: 100
+
+dense512:
+  model_name: "BAAI/bge-small-en-v1.5"
+  max_seq_len: 512
+  top_k: 100

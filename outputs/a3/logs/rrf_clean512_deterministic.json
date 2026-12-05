@@ -1,0 +1,60 @@
+{
+  "system_name": "RRF-Clean512 (BM25-Clean + Dense-512)",
+  "config_path": "configs/a3/base.yaml",
+  "config_sha256": "13da68c698890a79275a16c7075c83a3b9e8bf785c19216da86f473076266c3a",
+  "seed": "deterministic",
+  "git_commit": "1bf52a3337cd78ba4b025ec644d32097d1177e1a",
+  "git_dirty": true,
+  "hardware": {
+    "os": "Windows-11-10.0.26200-SP0",
+    "python": "3.12.10",
+    "cpu_count": 8,
+    "ram_gb": 15.78,
+    "gpu": "none (CPU-only)"
+  },
+  "train_wall_seconds": 0.0,
+  "infer_wall_seconds": 0.0,
+  "peak_ram_mb": 314.12,
+  "metrics": {
+    "per_domain": {
+      "quant": {
+        "ndcg_cut_10": 0.1,
+        "recall_10": 0.1,
+        "recall_100": 0.20833,
+        "map_cut_10": 0.075,
+        "recip_rank": 0.16383
+      },
+      "law": {
+        "ndcg_cut_10": 0.24288,
+        "recall_10": 0.44091,
+        "recall_100": 0.85,
+        "map_cut_10": 0.13394,
+        "recip_rank": 0.24001
+      },
+      "workplace": {
+        "ndcg_cut_10": 0.34385,
+        "recall_10": 0.41818,
+        "recall_100": 0.74849,
+        "map_cut_10": 0.2389,
+        "recip_rank": 0.47029
+      }
+    },
+    "macro": {
+      "ndcg_cut_10": 0.22891,
+      "recall_10": 0.3197,
+      "recall_100": 0.60227,
+      "map_cut_10": 0.14928,
+      "recip_rank": 0.29138
+    },
+    "starter_kit_macro_ndcg10": 0.22847
+  },
+  "run_files": [
+    "outputs/a3/runs/rrf_clean512_quant_dev.run",
+    "outputs/a3/runs/rrf_clean512_law_dev.run",
+    "outputs/a3/runs/rrf_clean512_workplace_dev.run"
+  ],
+  "extra": {
+    "note": "Logged from saved Prompt 1 baseline runs"
+  },
+  "timestamp_utc": "2026-12-05T09:50:52.010301+00:00"
+}

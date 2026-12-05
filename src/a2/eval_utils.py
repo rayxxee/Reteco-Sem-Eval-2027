@@ -17,6 +17,7 @@ METRICS = ["ndcg_cut_10", "map_cut_10", "recall_10", "recip_rank"]
 def evaluate_run_per_query(
     run: Dict[str, Union[List[Tuple[str, float]], List[str]]],
     qrels: Dict[str, Union[Set[str], Dict[str, int]]],
+    metrics: List[str] = None,
 ) -> Dict[str, Dict[str, float]]:
     """
     Evaluate retrieval run using pytrec_eval and return metrics per query.
@@ -66,7 +67,8 @@ def evaluate_run_per_query(
                 run_pt[str(qid)][str(doc_id)] = effective_score
 
     # 3. Evaluate with pytrec_eval
-    evaluator = pytrec_eval.RelevanceEvaluator(qrels_pt, set(METRICS))
+    active_metrics = list(metrics) if metrics is not None else list(METRICS)
+    evaluator = pytrec_eval.RelevanceEvaluator(qrels_pt, set(active_metrics))
     eval_results = evaluator.evaluate(run_pt)
 
     # 4. Populate missing queries with 0.0 if not returned
@@ -74,14 +76,15 @@ def evaluate_run_per_query(
     for qid in qrels_pt.keys():
         q_scores = eval_results.get(str(qid), {})
         per_query_metrics[str(qid)] = {
-            m: round(float(q_scores.get(m, 0.0)), 5) for m in METRICS
+            m: round(float(q_scores.get(m, 0.0)), 5) for m in active_metrics
         }
 
     return per_query_metrics
 
 
 def aggregate_scores(
-    domain_per_query_scores: Dict[str, Dict[str, Dict[str, float]]]
+    domain_per_query_scores: Dict[str, Dict[str, Dict[str, float]]],
+    metrics: List[str] = None,
 ) -> Dict[str, Any]:
     """
     Aggregate per-query metric scores to per-domain means, then compute unweighted macro mean.
@@ -97,12 +100,13 @@ def aggregate_scores(
       "macro": {metric: macro_mean_score}
     }
     """
+    active_metrics = list(metrics) if metrics is not None else list(METRICS)
     per_domain: Dict[str, Dict[str, float]] = {}
 
     for domain, queries_dict in domain_per_query_scores.items():
         per_domain[domain] = {}
         n_queries = len(queries_dict)
-        for m in METRICS:
+        for m in active_metrics:
             if n_queries > 0:
                 vals = [queries_dict[q][m] for q in queries_dict]
                 mean_val = float(np.mean(vals))
@@ -113,7 +117,7 @@ def aggregate_scores(
     # Compute Macro across domains
     domains = list(domain_per_query_scores.keys())
     macro: Dict[str, float] = {}
-    for m in METRICS:
+    for m in active_metrics:
         if domains:
             vals = [per_domain[d][m] for d in domains]
             macro[m] = round(float(np.mean(vals)), 5)
