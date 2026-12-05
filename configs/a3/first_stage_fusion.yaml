@@ -1,0 +1,52 @@
+# Configuration for Prompt 3: Stronger First-Stage Pool, Fusion, Residual & Regularized Reranking
+base_config: "configs/a3/base.yaml"
+
+cv:
+  n_splits: 5
+  random_state: 42
+  max_negatives_per_query: 50
+
+variants:
+  a_lambdarank:
+    n_estimators: [30, 50, 100]
+    num_leaves: [7, 15, 31]
+    min_child_samples: [5, 15]
+    learning_rate: 0.05
+    subsample: 0.8
+    colsample_bytree: 0.8
+
+  b_interpolation:
+    alphas: [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.85, 0.9, 0.95, 1.0]
+
+  c_residual:
+    init_scales: [0.5, 1.0, 2.0]
+    n_estimators: [20, 40, 80]
+    num_leaves: [4, 7, 15]
+    min_child_samples: [15, 30]
+    learning_rate: [0.03, 0.05]
+    reg_lambda: [5.0, 20.0]
+    subsample: 0.8
+    colsample_bytree: 0.7
+
+  d_strong_reg:
+    num_leaves: [4, 7, 11]
+    min_child_samples: [20, 35, 50]
+    reg_lambda: [5.0, 20.0]
+    reg_alpha: [0.0, 1.0]
+    colsample_bytree: [0.5, 0.7]
+    subsample: 0.8
+    learning_rate: 0.03
+    max_estimators: 300
+    early_stopping_rounds: 25
+
+  e_residual_reg:
+    init_scales: [0.5, 1.0, 2.0]
+    num_leaves: [4, 7]
+    min_child_samples: [20, 35, 50]
+    reg_lambda: [5.0, 20.0]
+    reg_alpha: [0.0, 1.0]
+    colsample_bytree: [0.5, 0.7]
+    subsample: 0.8
+    learning_rate: 0.03
+    max_estimators: 300
+    early_stopping_rounds: 25

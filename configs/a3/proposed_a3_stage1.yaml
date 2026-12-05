@@ -1,0 +1,16 @@
+selected_variant: 3b_dense512_interp_a
+selected_by: 5-fold StratifiedGroupKFold CV on train queries only
+cv_ndcg10_mean: 0.30025
+cv_ndcg10_std: 0.0994
+spec:
+  mode: interp
+  pool: dense512
+  params:
+    alpha: 0.3
+    base_ranker_params:
+      n_estimators: 100
+      num_leaves: 15
+      min_child_samples: 5
+      learning_rate: 0.05
+      subsample: 0.8
+      colsample_bytree: 0.8

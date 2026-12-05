@@ -1,0 +1,71 @@
+{
+  "system_name": "3d_union512_strong_reg",
+  "config_path": "configs/a3/first_stage_fusion.yaml",
+  "config_sha256": "851789dad81135a5b72134a6b1fa9e62c95a1a0b4e105a1a8932d35e3c1c79ba",
+  "seed": 46,
+  "git_commit": "3cd1954be34df37f93ab4cdd6c9c1dfdaa794a81",
+  "git_dirty": true,
+  "hardware": {
+    "os": "Windows-11-10.0.26200-SP0",
+    "python": "3.12.10",
+    "cpu_count": 8,
+    "ram_gb": 15.78,
+    "gpu": "none (CPU-only)"
+  },
+  "train_wall_seconds": 0.147,
+  "infer_wall_seconds": 0.0047,
+  "peak_ram_mb": 703.08,
+  "metrics": {
+    "per_domain": {
+      "quant": {
+        "ndcg_cut_10": 0.06509,
+        "recall_10": 0.1,
+        "recall_100": 0.35,
+        "map_cut_10": 0.0375,
+        "recip_rank": 0.09256
+      },
+      "law": {
+        "ndcg_cut_10": 0.24607,
+        "recall_10": 0.47273,
+        "recall_100": 0.94091,
+        "map_cut_10": 0.14733,
+        "recip_rank": 0.20779
+      },
+      "workplace": {
+        "ndcg_cut_10": 0.34638,
+        "recall_10": 0.4303,
+        "recall_100": 0.60303,
+        "map_cut_10": 0.25354,
+        "recip_rank": 0.42411
+      }
+    },
+    "macro": {
+      "ndcg_cut_10": 0.21918,
+      "recall_10": 0.33434,
+      "recall_100": 0.63131,
+      "map_cut_10": 0.14612,
+      "recip_rank": 0.24149
+    },
+    "starter_kit_macro_ndcg10": 0.21352
+  },
+  "run_files": [
+    "outputs/a3/runs/3d_union512_strong_reg_seed46.run"
+  ],
+  "extra": {
+    "mode": "ranker",
+    "pool": "union512",
+    "params": {
+      "num_leaves": 4,
+      "min_child_samples": 50,
+      "reg_lambda": 20.0,
+      "reg_alpha": 1.0,
+      "colsample_bytree": 0.5,
+      "subsample": 0.8,
+      "learning_rate": 0.03,
+      "max_estimators": 300,
+      "early_stopping_rounds": 25,
+      "resolved_n_estimators": 23
+    }
+  },
+  "timestamp_utc": "2026-12-05T10:12:17.239978+00:00"
+}
