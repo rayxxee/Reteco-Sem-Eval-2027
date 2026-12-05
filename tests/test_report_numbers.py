@@ -151,3 +151,97 @@ def test_report_prose_avoids_obsolete_numbers():
     ]
     for obs in obsolete:
         assert obs not in text, f"Obsolete value '{obs}' found in 09_preliminary_results.tex"
+
+
+# ---------------------------------------------------------------------------
+# Assignment 3 report verification tests (do not alter A2 tests above)
+# ---------------------------------------------------------------------------
+A3_TABLES_DIR = ROOT / "outputs" / "a3" / "tables"
+A3_REPORT_DIR = REPORT_DIR / "a3"
+
+
+def test_a3_numbers_tex_macros_letters_only():
+    numbers_path = A3_REPORT_DIR / "numbers.tex"
+    assert numbers_path.exists(), f"Missing {numbers_path}"
+    macros = parse_tex_macros(numbers_path)
+    assert len(macros) >= 100, f"Expected >= 100 A3 macros, found {len(macros)}"
+    for name in macros:
+        assert re.match(r"^[a-zA-Z]+$", name), f"Macro '{name}' must contain only letters [a-zA-Z]"
+
+
+def test_a3_numbers_tex_matches_csvs():
+    macros = parse_tex_macros(A3_REPORT_DIR / "numbers.tex")
+
+    main_df = pd.read_csv(A3_TABLES_DIR / "main_results_a3.csv").set_index("system")
+    prop = main_df.loc["Proposed-A3 Full (5-group LambdaRank)"]
+    assert float(macros["AthreeProposedMacro"]) == pytest.approx(float(prop["macro_ndcg10_mean"]), abs=1e-4)
+    assert float(macros["AthreeProposedStd"]) == pytest.approx(float(prop["macro_ndcg10_std"]), abs=1e-4)
+    assert float(macros["AthreeProposedQuant"]) == pytest.approx(float(prop["quant_ndcg10"]), abs=1e-4)
+    assert float(macros["AthreeProposedLaw"]) == pytest.approx(float(prop["law_ndcg10"]), abs=1e-4)
+    assert float(macros["AthreeProposedWorkplace"]) == pytest.approx(float(prop["workplace_ndcg10"]), abs=1e-4)
+    assert float(macros["AthreeDenseFiveTwelveMacro"]) == pytest.approx(
+        float(main_df.loc["Frozen Dense-512 (bge-small)", "macro_ndcg10_mean"]), abs=1e-4
+    )
+    assert float(macros["AthreeBmCleanMacro"]) == pytest.approx(
+        float(main_df.loc["BM25-Clean (noHTML+SW)", "macro_ndcg10_mean"]), abs=1e-4
+    )
+    assert float(macros["AthreeFtHardMacro"]) == pytest.approx(
+        float(main_df.loc["Fine-Tuned BGE (Temporal Hard Negs)", "macro_ndcg10_mean"]), abs=1e-4
+    )
+    assert float(macros["AthreeFtHardRecallHundred"]) == pytest.approx(
+        float(main_df.loc["Fine-Tuned BGE (Temporal Hard Negs)", "recall_100"]), abs=1e-4
+    )
+
+    abl_df = pd.read_csv(A3_TABLES_DIR / "ablations_a3.csv").set_index("ablation")
+    assert float(macros["AthreeAblNoCeDelta"]) == pytest.approx(
+        float(abl_df.loc["- cross_encoder (MiniLM CE)", "delta_vs_full"]), abs=1e-4
+    )
+    assert float(macros["AthreeAblBmPoolDelta"]) == pytest.approx(
+        float(abl_df.loc["Pool: BM25-Clean@100", "delta_vs_full"]), abs=1e-4
+    )
+
+    sig_df = pd.read_csv(A3_TABLES_DIR / "significance_a3.csv")
+    s_dense = sig_df[
+        (sig_df["system_a"] == "Proposed-A3 Full (5-group LambdaRank)")
+        & (sig_df["system_b"] == "Frozen Dense-512 (bge-small)")
+    ].iloc[0]
+    assert float(macros["AthreeDeltaVsDense"]) == pytest.approx(float(s_dense["macro_delta"]), abs=1e-4)
+    assert float(macros["AthreePholmVsDense"]) == pytest.approx(float(s_dense["p_holm"]), abs=1e-4)
+    assert float(macros["AthreeMdeDenseHolm"]) == pytest.approx(float(s_dense["mde_holm_pwr80"]), abs=1e-4)
+
+    scale_df = pd.read_csv(A3_TABLES_DIR / "scale_6domains.csv").set_index("system")
+    assert float(macros["AthreeScaleCeMinilmTwentyMacro"]) == pytest.approx(
+        float(scale_df.loc["CE (MiniLM-L-6-v2) top-20", "macro_ndcg10"]), abs=1e-4
+    )
+
+    tau_df = pd.read_csv(A3_TABLES_DIR / "metric_kendall_tau.csv")
+    tau_df = tau_df.set_index(tau_df.columns[0])
+    assert float(macros["AthreeKendallMap"]) == pytest.approx(float(tau_df.loc["ndcg_cut_10", "map_cut_10"]), abs=1e-4)
+
+    err_df = pd.read_csv(A3_TABLES_DIR / "error_categories.csv")
+    err_p = err_df[err_df["system"] == "Proposed-A3 Full"].set_index("category")
+    assert int(macros["AthreePoolMissCount"]) == int(err_p.loc["pool_miss", "total_count"])
+
+
+def test_a3_prose_no_hardcoded_metrics_or_todos():
+    tex_files = [A3_REPORT_DIR / "main.tex"] + sorted((A3_REPORT_DIR / "sections").glob("*.tex"))
+    forbidden_tokens = ["TODO", "TBD", "FIXME", "???"]
+    hardcoded_literals = ["0.3105", "0.2711", "0.3059", "0.3032", "0.1376", "0.2260"]
+    for tf in tex_files:
+        lines = tf.read_text(encoding="utf-8").splitlines()
+        for lineno, line in enumerate(lines, start=1):
+            stripped = line.split("%")[0]
+            for tok in forbidden_tokens:
+                assert tok not in stripped, f"Forbidden '{tok}' in {tf.name}:{lineno}"
+            for lit in hardcoded_literals:
+                assert lit not in stripped, f"Hardcoded primary metric '{lit}' in {tf.name}:{lineno}"
+
+
+def test_a3_abstract_word_count():
+    tex = (A3_REPORT_DIR / "main.tex").read_text(encoding="utf-8")
+    macros = parse_tex_macros(A3_REPORT_DIR / "numbers.tex")
+    ab = tex.split("\\begin{abstract}")[1].split("\\end{abstract}")[0]
+    ab_exp = re.sub(r"\\([a-zA-Z]+)\{\}", lambda m: macros.get(m.group(1), m.group(0)), ab)
+    ab_exp = re.sub(r"\\([a-zA-Z]+)\b", lambda m: macros.get(m.group(1), m.group(0)), ab_exp)
+    words = re.findall(r"\S+", ab_exp)
+    assert len(words) <= 200, f"Abstract has {len(words)} words (> 200 limit)"

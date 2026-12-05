@@ -310,11 +310,11 @@ def fig4_pareto_latency(trade_df: pd.DataFrame) -> None:
         "RRF-Clean512 (BM25-Clean + Dense-512)": (8, 3),
         "A2 Proposed-512 (LambdaRank)": (8, -9),
         "Proposed-A3 Residual (Dense-512)": (-82, -10),
-        "Dense-512 + Hard Temporal Filter (tol=0)": (8, -3),
+        "Dense-512 + Hard Temporal Filter (tol=0)": (8, 3),
         "CE (bge-reranker-base) top-30": (-95, -14),
-        "CE (MiniLM-L-6-v2) top-20": (-82, 8),
+        "CE (MiniLM-L-6-v2) top-20": (-74, -14),
         "Fine-Tuned BGE (Temporal Hard Negs)": (-15, 11),
-        "Proposed-A3 Full (5-group LambdaRank)": (-92, 9),
+        "Proposed-A3 Full (5-group LambdaRank)": (-96, 8),
     }
     for _, row in df.iterrows():
         s = row["system"]
@@ -559,7 +559,7 @@ def write_booktabs_tables(
         "\\resizebox{\\textwidth}{!}{%",
         "\\begin{tabular}{llccccc}",
         "\\toprule",
-        "\\textbf{Ablation Variant} & \\textbf{Type} & \\textbf{Pool Recall} & \\textbf{Macro nDCG@10} & \\textbf{$\\Delta$ vs. Full} & \\textbf{95\\% Bootstrap CI} & \\textbf{Classification} \\\\",
+        "\\textbf{Ablation Variant} & \\textbf{Type} & \\textbf{Pool Recall} & \\textbf{Macro nDCG@10} & $\\Delta$ \\textbf{vs. Full} & \\textbf{95\\% Bootstrap CI} & \\textbf{Classification} \\\\",
         "\\midrule",
     ]
     for i, r in abl_df.iterrows():
@@ -584,7 +584,7 @@ def write_booktabs_tables(
         "\\resizebox{\\textwidth}{!}{%",
         "\\begin{tabular}{llccccccc}",
         "\\toprule",
-        "\\textbf{System A} & \\textbf{System B} & \\textbf{$\\Delta$ Macro} & \\textbf{95\\% CI} & \\textbf{$d_z$} & \\textbf{$p_{\\text{raw}}$} & \\textbf{$p_{\\text{Holm}}$} & \\textbf{W/T/L} & \\textbf{MDE (Holm)} \\\\",
+        "\\textbf{System A} & \\textbf{System B} & $\\Delta$ \\textbf{Macro} & \\textbf{95\\% CI} & $d_z$ & $p_{\\mathrm{raw}}$ & $p_{\\mathrm{Holm}}$ & \\textbf{W/T/L} & \\textbf{MDE (Holm)} \\\\",
         "\\midrule",
     ]
     for i, r in sig_df.iterrows():
@@ -611,7 +611,7 @@ def write_booktabs_tables(
         "\\resizebox{\\textwidth}{!}{%",
         "\\begin{tabular}{lccccccc}",
         "\\toprule",
-        "\\textbf{System} & \\textbf{Macro nDCG@10} & \\textbf{R@10} & \\textbf{R@100} & \\textbf{MAP@10} & \\textbf{MRR} & \\textbf{$\\Delta$ BM25-6D} & \\textbf{$\\Delta$ BM25-13D} \\\\",
+        "\\textbf{System} & \\textbf{Macro nDCG@10} & \\textbf{R@10} & \\textbf{R@100} & \\textbf{MAP@10} & \\textbf{MRR} & $\\Delta$ \\textbf{BM25-6D} & $\\Delta$ \\textbf{BM25-13D} \\\\",
         "\\midrule",
     ]
     for _, r in scale_df.iterrows():
@@ -914,7 +914,7 @@ def main() -> None:
     abl_df = pd.read_csv(TABLE_DIR / "ablations_a3.csv")
     sig_df = pd.read_csv(TABLE_DIR / "significance_a3.csv")
     tau_df = pd.read_csv(TABLE_DIR / "metric_kendall_tau.csv")
-    scale_df = pd.read_csv(TABLE_DIR / "scale_6domains.csv")
+    scale_df = pd.read_csv(TABLE_DIR / "scale_6domains.csv", keep_default_na=False, dtype=str)
     scale_dom_df = pd.read_csv(TABLE_DIR / "scale_6domains_per_domain.csv")
     trade_df = pd.read_csv(TABLE_DIR / "tradeoffs.csv")
     err_df = pd.read_csv(TABLE_DIR / "error_categories.csv")

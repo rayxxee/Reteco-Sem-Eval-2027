@@ -5,14 +5,14 @@
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lccccccc}
 \toprule
-\textbf{System} & \textbf{Macro nDCG@10} & \textbf{R@10} & \textbf{R@100} & \textbf{MAP@10} & \textbf{MRR} & \textbf{$\Delta$ BM25-6D} & \textbf{$\Delta$ BM25-13D} \\
+\textbf{System} & \textbf{Macro nDCG@10} & \textbf{R@10} & \textbf{R@100} & \textbf{MAP@10} & \textbf{MRR} & $\Delta$ \textbf{BM25-6D} & $\Delta$ \textbf{BM25-13D} \\
 \midrule
-Official Lucene BM25 (6-dom direct, BASELINE\_RESULTS.md) & 0.095 & nan & nan & nan & nan & 0.0 & -0.0198 \\
-Frozen Dense-512 (bge-small) & 0.3024 & 0.3734 & 0.6628 & 0.2211 & 0.3868 & 0.2075 & 0.1877 \\
-CE (MiniLM-L-6-v2) top-20 & 0.3181 & 0.3817 & 0.6628 & 0.2385 & 0.4136 & 0.2231 & 0.2034 \\
-CE (MiniLM-L-6-v2) top-30 & 0.3177 & 0.3969 & 0.6628 & 0.2309 & 0.4053 & 0.2227 & 0.203 \\
-CE (bge-reranker-base) top-20 & 0.2648 & 0.353 & 0.6628 & 0.1866 & 0.3248 & 0.1698 & 0.1501 \\
-CE (bge-reranker-base) top-30 & 0.2659 & 0.3686 & 0.6628 & 0.1835 & 0.3199 & 0.171 & 0.1512 \\
+Official Lucene BM25 (6-dom direct, BASELINE\_RESULTS.md) & 0.0950 & N/A & N/A & N/A & N/A & +0.0000 & -0.0198 \\
+Frozen Dense-512 (bge-small) & 0.3024 & 0.3734 & 0.6628 & 0.2211 & 0.3868 & +0.2075 & +0.1877 \\
+CE (MiniLM-L-6-v2) top-20 & 0.3181 & 0.3817 & 0.6628 & 0.2385 & 0.4136 & +0.2231 & +0.2034 \\
+CE (MiniLM-L-6-v2) top-30 & 0.3177 & 0.3969 & 0.6628 & 0.2309 & 0.4053 & +0.2227 & +0.2030 \\
+CE (bge-reranker-base) top-20 & 0.2648 & 0.3530 & 0.6628 & 0.1866 & 0.3248 & +0.1698 & +0.1501 \\
+CE (bge-reranker-base) top-30 & 0.2659 & 0.3686 & 0.6628 & 0.1835 & 0.3199 & +0.1710 & +0.1512 \\
 \bottomrule
 \end{tabular}}
 \end{table*}
