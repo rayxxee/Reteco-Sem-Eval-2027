@@ -1,0 +1,93 @@
+{
+  "system_name": "CE (bge-reranker-base) top-20 [6 domains]",
+  "config_path": "configs/a3/base.yaml",
+  "config_sha256": "13da68c698890a79275a16c7075c83a3b9e8bf785c19216da86f473076266c3a",
+  "seed": "deterministic",
+  "git_commit": "4dc6a66d66d606c2ca74bf577f7eb1a8bf5bab8f",
+  "git_dirty": true,
+  "hardware": {
+    "os": "Windows-11-10.0.26200-SP0",
+    "python": "3.12.10",
+    "cpu_count": 8,
+    "ram_gb": 15.78,
+    "gpu": "none (CPU-only)"
+  },
+  "train_wall_seconds": 0.0,
+  "infer_wall_seconds": 0.0,
+  "peak_ram_mb": 407.12,
+  "metrics": {
+    "per_domain": {
+      "quant": {
+        "ndcg_cut_10": 0.10588,
+        "recall_10": 0.125,
+        "recall_100": 0.35,
+        "map_cut_10": 0.07083,
+        "recip_rank": 0.15757
+      },
+      "law": {
+        "ndcg_cut_10": 0.27313,
+        "recall_10": 0.37727,
+        "recall_100": 0.90455,
+        "map_cut_10": 0.20367,
+        "recip_rank": 0.31035
+      },
+      "workplace": {
+        "ndcg_cut_10": 0.28158,
+        "recall_10": 0.35455,
+        "recall_100": 0.62121,
+        "map_cut_10": 0.19697,
+        "recip_rank": 0.38701
+      },
+      "iota": {
+        "ndcg_cut_10": 0.56818,
+        "recall_10": 0.83333,
+        "recall_100": 0.91667,
+        "map_cut_10": 0.40265,
+        "recip_rank": 0.54762
+      },
+      "cardano": {
+        "ndcg_cut_10": 0.15151,
+        "recall_10": 0.2,
+        "recall_100": 0.67111,
+        "map_cut_10": 0.10333,
+        "recip_rank": 0.22133
+      },
+      "monero": {
+        "ndcg_cut_10": 0.20843,
+        "recall_10": 0.22807,
+        "recall_100": 0.51316,
+        "map_cut_10": 0.14207,
+        "recip_rank": 0.32496
+      }
+    },
+    "macro": {
+      "ndcg_cut_10": 0.26478,
+      "recall_10": 0.35304,
+      "recall_100": 0.66278,
+      "map_cut_10": 0.18659,
+      "recip_rank": 0.32481
+    },
+    "starter_kit_macro_ndcg10": 0.26317
+  },
+  "run_files": [
+    "outputs/a3/runs_6domains/ce_bge_k20_quant_dev.run",
+    "outputs/a3/runs_6domains/ce_bge_k20_law_dev.run",
+    "outputs/a3/runs_6domains/ce_bge_k20_workplace_dev.run",
+    "outputs/a3/runs_6domains/ce_bge_k20_iota_dev.run",
+    "outputs/a3/runs_6domains/ce_bge_k20_cardano_dev.run",
+    "outputs/a3/runs_6domains/ce_bge_k20_monero_dev.run"
+  ],
+  "extra": {
+    "scope": "6_domains",
+    "domains": [
+      "quant",
+      "law",
+      "workplace",
+      "iota",
+      "cardano",
+      "monero"
+    ],
+    "n_queries": 69
+  },
+  "timestamp_utc": "2026-12-05T16:14:28.943474+00:00"
+}

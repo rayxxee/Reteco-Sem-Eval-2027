@@ -1,0 +1,29 @@
+{
+  "gpu": "Tesla T4",
+  "domains": [
+    {
+      "domain": "iota",
+      "n_docs": 9680,
+      "n_dev_queries": 3,
+      "encode_sec": 46.73,
+      "ce_sec": 1.22,
+      "total_sec": 48.28
+    },
+    {
+      "domain": "cardano",
+      "n_docs": 47509,
+      "n_dev_queries": 15,
+      "encode_sec": 188.04,
+      "ce_sec": 4.21,
+      "total_sec": 193.75
+    },
+    {
+      "domain": "monero",
+      "n_docs": 53955,
+      "n_dev_queries": 19,
+      "encode_sec": 235.71,
+      "ce_sec": 4.88,
+      "total_sec": 241.78
+    }
+  ]
+}

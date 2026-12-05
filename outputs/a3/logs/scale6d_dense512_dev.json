@@ -1,0 +1,93 @@
+{
+  "system_name": "Frozen Dense-512 (bge-small) [6 domains]",
+  "config_path": "configs/a3/base.yaml",
+  "config_sha256": "13da68c698890a79275a16c7075c83a3b9e8bf785c19216da86f473076266c3a",
+  "seed": "deterministic",
+  "git_commit": "4dc6a66d66d606c2ca74bf577f7eb1a8bf5bab8f",
+  "git_dirty": true,
+  "hardware": {
+    "os": "Windows-11-10.0.26200-SP0",
+    "python": "3.12.10",
+    "cpu_count": 8,
+    "ram_gb": 15.78,
+    "gpu": "none (CPU-only)"
+  },
+  "train_wall_seconds": 0.0,
+  "infer_wall_seconds": 0.0,
+  "peak_ram_mb": 407.12,
+  "metrics": {
+    "per_domain": {
+      "quant": {
+        "ndcg_cut_10": 0.09241,
+        "recall_10": 0.125,
+        "recall_100": 0.35,
+        "map_cut_10": 0.05903,
+        "recip_rank": 0.13402
+      },
+      "law": {
+        "ndcg_cut_10": 0.36343,
+        "recall_10": 0.50606,
+        "recall_100": 0.90455,
+        "map_cut_10": 0.27532,
+        "recip_rank": 0.35664
+      },
+      "workplace": {
+        "ndcg_cut_10": 0.35747,
+        "recall_10": 0.49091,
+        "recall_100": 0.62121,
+        "map_cut_10": 0.24452,
+        "recip_rank": 0.43993
+      },
+      "iota": {
+        "ndcg_cut_10": 0.71572,
+        "recall_10": 0.72222,
+        "recall_100": 0.91667,
+        "map_cut_10": 0.56019,
+        "recip_rank": 1.0
+      },
+      "cardano": {
+        "ndcg_cut_10": 0.19173,
+        "recall_10": 0.26889,
+        "recall_100": 0.67111,
+        "map_cut_10": 0.13167,
+        "recip_rank": 0.24191
+      },
+      "monero": {
+        "ndcg_cut_10": 0.09369,
+        "recall_10": 0.12719,
+        "recall_100": 0.51316,
+        "map_cut_10": 0.0559,
+        "recip_rank": 0.14804
+      }
+    },
+    "macro": {
+      "ndcg_cut_10": 0.30241,
+      "recall_10": 0.37338,
+      "recall_100": 0.66278,
+      "map_cut_10": 0.2211,
+      "recip_rank": 0.38676
+    },
+    "starter_kit_macro_ndcg10": 0.30241
+  },
+  "run_files": [
+    "outputs/a3/runs_6domains/dense512_quant_dev.run",
+    "outputs/a3/runs_6domains/dense512_law_dev.run",
+    "outputs/a3/runs_6domains/dense512_workplace_dev.run",
+    "outputs/a3/runs_6domains/dense512_iota_dev.run",
+    "outputs/a3/runs_6domains/dense512_cardano_dev.run",
+    "outputs/a3/runs_6domains/dense512_monero_dev.run"
+  ],
+  "extra": {
+    "scope": "6_domains",
+    "domains": [
+      "quant",
+      "law",
+      "workplace",
+      "iota",
+      "cardano",
+      "monero"
+    ],
+    "n_queries": 69
+  },
+  "timestamp_utc": "2026-12-05T16:14:28.399358+00:00"
+}
