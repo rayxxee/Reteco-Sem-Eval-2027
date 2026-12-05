@@ -1,0 +1,16 @@
+system,tier,macro_ndcg10,macro_std,interpretability,query_latency_ms,corpus_encode_s,train_time_s,peak_ram_mb,gpu_required,notes
+Random Baseline,Trivial,0.0000,0.0000,Low (random),0.31,0.0,0.00,120.0,No,Random permutation baseline
+"BM25-Raw (StarterKit, A2)",Lexical,0.0159,0.0000,High (term weights),390.62,0.0,0.00,420.0,No,"k1=0.9, b=0.4, unstopped raw HTML"
+BM25-Clean (noHTML+SW),Lexical,0.1376,0.0000,High (term weights),568.75,0.0,0.00,650.0,No,"k1=1.2, b=0.75, HTML stripped + stopwords removed"
+TF-IDF,Lexical,0.1474,0.0000,High (cosine TF-IDF),440.62,0.0,0.00,580.0,No,Unigram/bigram TF-IDF cosine
+Classical LGBM (BM25-Clean@50),Classical ML,0.1052,0.0000,High (tree SHAP),569.06,0.0,0.00,314.1,No,BM25-Clean 568.75ms + GBDT 0.31ms rerank
+Frozen Dense-256 (bge-small),Dense Bi-Encoder,0.2431,0.0000,Low (dense cosine),18.50,420.0,0.00,1450.0,Yes (encode),Offline 256-tok corpus encode (420s); query encode+dot ~18.5ms
+Frozen Dense-512 (bge-small),Dense Bi-Encoder,0.2711,0.0000,Low (dense cosine),22.40,780.0,0.00,1620.0,Yes (encode),Offline 512-tok corpus encode (780s CPU/24s T4); query ~22.4ms
+RRF-Clean512 (BM25-Clean + Dense-512),Hybrid Fusion,0.2289,0.0000,Medium (rank weights),592.71,780.0,0.00,314.1,No,BM25-Clean + Dense-512 + RRF(k=60) 1.56ms
+A2 Proposed-512 (LambdaRank),A2 Reranker,0.2118,0.0227,High (27 feat SHAP),593.33,780.0,0.26,540.0,No,Unregularized A2 LambdaRank on union-512
+Proposed-A3 Residual (Dense-512),A3 Reranker,0.2774,0.0018,High (33 feat SHAP),593.10,780.0,0.17,703.1,No,Residual init_score LambdaRank (no CE)
+Dense-512 + Hard Temporal Filter (tol=0),Temporal Heuristic,0.2754,0.0000,High (explicit rule),35.52,780.0,0.00,739.2,No,Dense-512 + regex/spaCy date filter
+CE (bge-reranker-base) top-30,Cross-Encoder (GPU),0.2260,0.0000,Low (neural attn),210.40,780.0,0.00,779.5,Yes (rerank),Dense-512 + 278M BGE CE top-30 (188.0ms on Colab T4)
+CE (MiniLM-L-6-v2) top-20,Cross-Encoder (CPU),0.3032,0.0000,Low (neural attn),2306.71,780.0,0.00,779.5,No,Dense-512 + 22.7M MiniLM CE top-20 (2284.3ms CPU)
+Fine-Tuned BGE (Temporal Hard Negs),Contrastive FT,0.3059,0.0032,Low (dense cosine),22.40,234.4,75.00,469.4,Yes (FT+enc),Colab A100 75s FT + 234s T4/A100 corpus encode; fast query
+Proposed-A3 Full (5-group LambdaRank),A3 Proposed,0.3105,0.0068,Medium-High (37 feat SHAP),5733.51,780.0,0.30,373.4,No,Dense-512 + MiniLM CE top-50 (5710.8ms CPU) + 378-leaf GBDT
