@@ -119,3 +119,16 @@ def test_trec_run_io_and_validation():
         missing_val = validate_run_file(run_file, expected_qids={"q1", "q2", "q_missing"})
         assert missing_val["is_valid"] is False
         assert any("Missing" in e for e in missing_val["errors"])
+
+
+def test_zero_score_does_not_outrank_positive_scores():
+    """Zero-score items must never be promoted above positive-score items."""
+    qrels = {"q1": {"doc_gold"}}
+    run = {
+        "q1": [
+            ("doc_gold", 5.0),
+            ("doc_irr_zero", 0.0),
+        ]
+    }
+    results = evaluate_run_per_query(run, qrels)
+    assert results["q1"]["ndcg_cut_10"] == pytest.approx(1.0, abs=1e-5)

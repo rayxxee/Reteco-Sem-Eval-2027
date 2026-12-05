@@ -44,17 +44,25 @@ def evaluate_run_per_query(
         ranked_items = run.get(qid, [])
         run_pt[str(qid)] = {}
         seen = set()
+        # Only synthesize rank-decaying scores when bare doc IDs are provided
+        # or when every scored item for the query has an exact 0.0 score.
+        has_tuples = any(isinstance(it, (tuple, list)) for it in ranked_items)
+        all_zero_scores = has_tuples and all(
+            float(it[1]) == 0.0 for it in ranked_items if isinstance(it, (tuple, list))
+        )
         for rank, item in enumerate(ranked_items, start=1):
             if isinstance(item, tuple) or isinstance(item, list):
                 doc_id, score = item[0], float(item[1])
             else:
                 doc_id = str(item)
-                score = float(1000 - rank)
+                score = float(len(ranked_items) - rank + 1)
 
             if doc_id not in seen:
                 seen.add(doc_id)
-                # pytrec_eval sorts by score descending; ensure strictly decaying tie-breaker if score=0
-                effective_score = score if score != 0.0 else float(10000 - rank)
+                if all_zero_scores:
+                    effective_score = float(len(ranked_items) - rank + 1)
+                else:
+                    effective_score = score
                 run_pt[str(qid)][str(doc_id)] = effective_score
 
     # 3. Evaluate with pytrec_eval

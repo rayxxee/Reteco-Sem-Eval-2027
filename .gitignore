@@ -1,6 +1,7 @@
 data/
 outputs/*
 !outputs/a2/
+!outputs/a3/
 outputs/a2/models/
 outputs/a2/logs/
 outputs/a2/runs/
