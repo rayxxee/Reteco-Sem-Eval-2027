@@ -1,0 +1,15 @@
+system_a,system_b,n_queries,macro_a,macro_b,macro_delta,pooled_delta,sd_diff,ci95_low,ci95_high,cohens_dz,p_raw_10k,wins,ties,losses,mde_alpha05_pwr80,mde_holm_pwr80,p_holm,sig_holm_05
+Proposed-A3 Full (5-group LambdaRank),Random Baseline,32,0.3105,0.0,0.3105,0.3166,0.3485,0.2011,0.4371,0.9084,0.0001,19,13,0,0.1782,0.2468,0.0014,True
+Proposed-A3 Full (5-group LambdaRank),"BM25-Raw (StarterKit, A2)",32,0.3105,0.0159,0.2946,0.3002,0.3307,0.1922,0.4136,0.9079,0.0001,19,13,0,0.1691,0.2342,0.0014,True
+Proposed-A3 Full (5-group LambdaRank),BM25-Clean (noHTML+SW),32,0.3105,0.1376,0.1728,0.1775,0.2446,0.101,0.2648,0.7259,0.0001,18,14,0,0.1251,0.1732,0.0014,True
+Proposed-A3 Full (5-group LambdaRank),TF-IDF,32,0.3105,0.1474,0.1631,0.1683,0.2799,0.0783,0.2667,0.6014,0.0008,14,13,5,0.1431,0.1983,0.0072,True
+Proposed-A3 Full (5-group LambdaRank),Classical LGBM (BM25-Clean@50),32,0.3105,0.1052,0.2052,0.2087,0.2782,0.1192,0.3065,0.7503,0.0001,17,13,2,0.1423,0.197,0.0014,True
+Proposed-A3 Full (5-group LambdaRank),RRF-Clean512 (BM25-Clean + Dense-512),32,0.3105,0.2289,0.0815,0.0836,0.1593,0.0347,0.1418,0.525,0.0013,13,14,5,0.0815,0.1128,0.0104,True
+Proposed-A3 Full (5-group LambdaRank),A2 Proposed-256 (LambdaRank),32,0.3105,0.1875,0.123,0.1249,0.1568,0.0736,0.1792,0.7971,0.0001,16,14,2,0.0802,0.111,0.0014,True
+Proposed-A3 Full (5-group LambdaRank),A2 Proposed-512 (LambdaRank),32,0.3105,0.2118,0.0987,0.1002,0.1691,0.0449,0.1594,0.593,0.0015,15,12,5,0.0865,0.1197,0.0105,True
+Proposed-A3 Full (5-group LambdaRank),Frozen Dense-256 (bge-small),32,0.3105,0.2431,0.0673,0.0687,0.2031,0.002,0.1399,0.3385,0.06309,11,15,6,0.1039,0.1439,0.31547,False
+Proposed-A3 Full (5-group LambdaRank),Frozen Dense-512 (bge-small),32,0.3105,0.2711,0.0394,0.0399,0.1719,-0.0169,0.0993,0.232,0.20098,11,15,6,0.0879,0.1218,0.80392,False
+Proposed-A3 Full (5-group LambdaRank),CE (MiniLM-L-6-v2) top-20,32,0.3105,0.3032,0.0072,0.0075,0.1154,-0.0326,0.0462,0.0651,0.73053,10,15,7,0.059,0.0818,1.0,False
+Proposed-A3 Full (5-group LambdaRank),Fine-Tuned BGE (Temporal Hard Negs),32,0.3105,0.3059,0.0046,0.0044,0.1382,-0.0425,0.0509,0.032,0.85511,10,14,8,0.0707,0.0979,1.0,False
+Fine-Tuned BGE (Temporal Hard Negs),Frozen Dense-512 (bge-small),32,0.3059,0.2711,0.0348,0.0355,0.0896,0.0083,0.0693,0.3958,0.0245,9,20,3,0.0458,0.0635,0.14699,False
+CE (MiniLM-L-6-v2) top-20,Frozen Dense-512 (bge-small),32,0.3032,0.2711,0.0321,0.0324,0.1466,-0.0139,0.0856,0.2209,0.22458,9,18,5,0.0749,0.1038,0.80392,False
