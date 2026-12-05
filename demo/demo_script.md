@@ -1,0 +1,7 @@
+# 2–3 Minute Live Demo Walkthrough Script
+
+1. **Setup (0:00–0:20):** Launch `py -3.12 demo/app.py` and open `http://127.0.0.1:8501`. Point out that the demo loads **only** the saved seed-42 LightGBM checkpoint (`final_proposed_a3_seed42.txt`) and cached dev bundle (`32` queries, zero network/API calls).
+2. **Success Case — Workplace `169903_1225` (0:20–0:55):** Click preset `Top Win: Workplace (+0.584)`. Show `Frozen Dense-512` placing the gold document outside rank 1 (`nDCG@10 = 0.4162`) while `Proposed-A3 Full` promotes the gold passage to `#1` (`nDCG@10 = 1.0000`). Highlight the positive MiniLM Cross-Encoder SHAP contribution pill on rank `#1`.
+3. **Live Feature-Group Ablation Toggle (0:55–1:25):** Uncheck `MiniLM Cross-Encoder (4)` in the live toggle bar. Watch `Proposed-A3 Live nDCG@10` immediately drop in real time, visually confirming the `-0.0657` ablation finding. Re-check the box to restore.
+4. **Failure Case 1 — Quant `74929_1079` `pool_miss` (1:25–1:55):** Click `Failure: Pool Miss (Quant)`. Show `Gold Docs in Pool: 0 in Top-100 (Pool Miss)` — demonstrating why no second-stage reranker can recover missed first-stage candidates, motivating our Contrastive Temporal Hard-Negative FT track (`Recall@100: 0.6252 -> 0.7838`).
+5. **Failure Case 2 — Quant `70097_1088` `temporal_mismatch` & Law `101678_842` `partial_gold` (1:55–2:30):** Show `70097_1088` (explicit date *"March 11 2022"* RSX halt news outranking the general options rule at `#50`) and `101678_842` (Alaska statutes displacing the general court-access gold passage to `#8`).

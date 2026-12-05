@@ -1,4 +1,6 @@
-data/
+/data/
+RETECO_A3_submission.zip
+report_a3_overleaf.zip
 outputs/*
 !outputs/a2/
 !outputs/a3/
