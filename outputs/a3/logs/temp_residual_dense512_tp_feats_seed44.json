@@ -1,0 +1,64 @@
+{
+  "system_name": "Residual Dense-512 + Temporal Parse Feats (5 seeds)",
+  "config_path": "configs/a3/base.yaml",
+  "config_sha256": "13da68c698890a79275a16c7075c83a3b9e8bf785c19216da86f473076266c3a",
+  "seed": 44,
+  "git_commit": "06243ca8d5c6140bf82ea0026d2c03040683d630",
+  "git_dirty": true,
+  "hardware": {
+    "os": "Windows-11-10.0.26200-SP0",
+    "python": "3.12.10",
+    "cpu_count": 8,
+    "ram_gb": 15.78,
+    "gpu": "none (CPU-only)"
+  },
+  "train_wall_seconds": 0.1607,
+  "infer_wall_seconds": 0.005,
+  "peak_ram_mb": 739.23,
+  "metrics": {
+    "per_domain": {
+      "quant": {
+        "ndcg_cut_10": 0.09679,
+        "recall_10": 0.125,
+        "recall_100": 0.35,
+        "map_cut_10": 0.06278,
+        "recip_rank": 0.13598
+      },
+      "law": {
+        "ndcg_cut_10": 0.36042,
+        "recall_10": 0.51364,
+        "recall_100": 0.90455,
+        "map_cut_10": 0.27126,
+        "recip_rank": 0.3495
+      },
+      "workplace": {
+        "ndcg_cut_10": 0.37281,
+        "recall_10": 0.47576,
+        "recall_100": 0.62121,
+        "map_cut_10": 0.27273,
+        "recip_rank": 0.44264
+      }
+    },
+    "macro": {
+      "ndcg_cut_10": 0.27667,
+      "recall_10": 0.37147,
+      "recall_100": 0.62525,
+      "map_cut_10": 0.20226,
+      "recip_rank": 0.30937
+    },
+    "starter_kit_macro_ndcg10": 0.27667
+  },
+  "run_files": [
+    "outputs/a3/runs/temp_residual_dense512_tp_feats_seed44.run"
+  ],
+  "extra": {
+    "temporal_features": [
+      "tp_has_constraint",
+      "tp_has_year_bound",
+      "tp_satisfies_bound",
+      "tp_violation_dist",
+      "tp_soft_boost"
+    ]
+  },
+  "timestamp_utc": "2026-12-05T10:26:54.782956+00:00"
+}

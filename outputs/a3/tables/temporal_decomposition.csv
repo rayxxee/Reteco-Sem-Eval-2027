@@ -1,0 +1,29 @@
+variant,subset,n_queries,quant_ndcg10,law_ndcg10,workplace_ndcg10,macro_ndcg10,macro_std,recall_10,recall_100,map_10,mrr,delta_vs_dense512
+Dense-512 (Reference),all_queries,32,0.0924,0.3634,0.3575,0.2711,0.0000,0.3740,0.6252,0.1930,0.3102,+0.0000
+Dense-512 (Reference),constrained_any,23,0.1152,0.3204,0.3575,0.2644,0.0000,0.3779,0.6833,0.1802,0.3100,+0.0000
+Dense-512 (Reference),hard_year_bound,5,0.3066,0.5292,0.5000,0.4453,0.0000,0.6667,0.9167,0.2991,0.4800,+0.0000
+Dense-512 (Reference),unconstrained,9,0.0392,0.3992,N/A,0.2192,0.0000,0.2972,0.4958,0.1672,0.2145,+0.0000
+Dense-512 + Soft Boost (beta=0.0),all_queries,32,0.0924,0.3634,0.3575,0.2711,0.0000,0.3740,0.6252,0.1930,0.3102,+0.0000
+Dense-512 + Soft Boost (beta=0.0),constrained_any,23,0.1152,0.3204,0.3575,0.2644,0.0000,0.3779,0.6833,0.1802,0.3100,+0.0000
+Dense-512 + Soft Boost (beta=0.0),hard_year_bound,5,0.3066,0.5292,0.5000,0.4453,0.0000,0.6667,0.9167,0.2991,0.4800,+0.0000
+Dense-512 + Soft Boost (beta=0.0),unconstrained,9,0.0392,0.3992,N/A,0.2192,0.0000,0.2972,0.4958,0.1672,0.2145,+0.0000
+"Dense-512 + Hard Filter (demote violators, tol=0)",all_queries,32,0.0924,0.3667,0.3670,0.2754,0.0000,0.3740,0.6252,0.1979,0.3168,+0.0043
+"Dense-512 + Hard Filter (demote violators, tol=0)",constrained_any,23,0.1152,0.3276,0.3670,0.2700,0.0000,0.3779,0.6833,0.1865,0.3184,+0.0056
+"Dense-512 + Hard Filter (demote violators, tol=0)",hard_year_bound,5,0.3066,0.5471,0.6053,0.4863,0.0000,0.6667,0.9167,0.3472,0.5442,+0.0410
+"Dense-512 + Hard Filter (demote violators, tol=0)",unconstrained,9,0.0392,0.3992,N/A,0.2192,0.0000,0.2972,0.4958,0.1672,0.2145,+0.0000
+"Dense-512 + Hard Filter (demote violators, tol=2)",all_queries,32,0.0924,0.3667,0.3585,0.2725,0.0000,0.3740,0.6252,0.1947,0.3118,+0.0014
+"Dense-512 + Hard Filter (demote violators, tol=2)",constrained_any,23,0.1152,0.3276,0.3585,0.2671,0.0000,0.3779,0.6833,0.1833,0.3133,+0.0027
+"Dense-512 + Hard Filter (demote violators, tol=2)",hard_year_bound,5,0.3066,0.5471,0.5110,0.4549,0.0000,0.6667,0.9167,0.3115,0.4885,+0.0096
+"Dense-512 + Hard Filter (demote violators, tol=2)",unconstrained,9,0.0392,0.3992,N/A,0.2192,0.0000,0.2972,0.4958,0.1672,0.2145,+0.0000
+Dense-512 + Hard Filter (strict match priority),all_queries,32,0.0924,0.3667,0.3536,0.2709,0.0000,0.3740,0.6252,0.1929,0.3092,-0.0002
+Dense-512 + Hard Filter (strict match priority),constrained_any,23,0.1152,0.3276,0.3536,0.2655,0.0000,0.3779,0.6833,0.1815,0.3108,+0.0011
+Dense-512 + Hard Filter (strict match priority),hard_year_bound,5,0.3066,0.5471,0.4575,0.4370,0.0000,0.6667,0.9167,0.2917,0.4607,-0.0082
+Dense-512 + Hard Filter (strict match priority),unconstrained,9,0.0392,0.3992,N/A,0.2192,0.0000,0.2972,0.4958,0.1672,0.2145,+0.0000
+Proposed-A3 + Temporal Parse Feats (5 seeds),all_queries,32,0.1061,0.2613,0.3538,0.2404,0.0142,0.3352,0.6252,0.1699,0.2714,-0.0307
+Proposed-A3 + Temporal Parse Feats (5 seeds),constrained_any,23,0.1186,0.1598,0.3538,0.2107,0.0088,0.3032,0.6833,0.1419,0.2430,-0.0537
+Proposed-A3 + Temporal Parse Feats (5 seeds),hard_year_bound,5,0.3066,0.2259,0.5486,0.3603,0.0269,0.5500,0.9167,0.2382,0.3839,-0.0849
+Proposed-A3 + Temporal Parse Feats (5 seeds),unconstrained,9,0.0769,0.3459,N/A,0.2114,0.0234,0.3061,0.4958,0.1457,0.2368,-0.0078
+Residual Dense-512 + Temporal Parse Feats (5 seeds),all_queries,32,0.0984,0.3637,0.3732,0.2784,0.0049,0.3700,0.6252,0.2045,0.3149,+0.0073
+Residual Dense-512 + Temporal Parse Feats (5 seeds),constrained_any,23,0.1204,0.3247,0.3732,0.2728,0.0099,0.3529,0.6833,0.1969,0.3271,+0.0084
+Residual Dense-512 + Temporal Parse Feats (5 seeds),hard_year_bound,5,0.3066,0.4744,0.5222,0.4344,0.0110,0.6167,0.9167,0.3016,0.4741,-0.0109
+Residual Dense-512 + Temporal Parse Feats (5 seeds),unconstrained,9,0.0471,0.3962,N/A,0.2216,0.0028,0.3250,0.4958,0.1638,0.2084,+0.0024

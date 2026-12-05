@@ -1,0 +1,64 @@
+{
+  "system_name": "Proposed-A3 + Temporal Parse Feats (5 seeds)",
+  "config_path": "configs/a3/base.yaml",
+  "config_sha256": "13da68c698890a79275a16c7075c83a3b9e8bf785c19216da86f473076266c3a",
+  "seed": 45,
+  "git_commit": "06243ca8d5c6140bf82ea0026d2c03040683d630",
+  "git_dirty": true,
+  "hardware": {
+    "os": "Windows-11-10.0.26200-SP0",
+    "python": "3.12.10",
+    "cpu_count": 8,
+    "ram_gb": 15.78,
+    "gpu": "none (CPU-only)"
+  },
+  "train_wall_seconds": 0.2407,
+  "infer_wall_seconds": 0.0159,
+  "peak_ram_mb": 739.23,
+  "metrics": {
+    "per_domain": {
+      "quant": {
+        "ndcg_cut_10": 0.08594,
+        "recall_10": 0.075,
+        "recall_100": 0.35,
+        "map_cut_10": 0.0625,
+        "recip_rank": 0.16695
+      },
+      "law": {
+        "ndcg_cut_10": 0.23894,
+        "recall_10": 0.39242,
+        "recall_100": 0.90455,
+        "map_cut_10": 0.14399,
+        "recip_rank": 0.27131
+      },
+      "workplace": {
+        "ndcg_cut_10": 0.32658,
+        "recall_10": 0.4,
+        "recall_100": 0.62121,
+        "map_cut_10": 0.25076,
+        "recip_rank": 0.38022
+      }
+    },
+    "macro": {
+      "ndcg_cut_10": 0.21715,
+      "recall_10": 0.28914,
+      "recall_100": 0.62525,
+      "map_cut_10": 0.15242,
+      "recip_rank": 0.27283
+    },
+    "starter_kit_macro_ndcg10": 0.21716
+  },
+  "run_files": [
+    "outputs/a3/runs/temp_proposed_a3_tp_feats_seed45.run"
+  ],
+  "extra": {
+    "temporal_features": [
+      "tp_has_constraint",
+      "tp_has_year_bound",
+      "tp_satisfies_bound",
+      "tp_violation_dist",
+      "tp_soft_boost"
+    ]
+  },
+  "timestamp_utc": "2026-12-05T10:26:52.376903+00:00"
+}
