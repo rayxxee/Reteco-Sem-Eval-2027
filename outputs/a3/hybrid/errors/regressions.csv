@@ -1,0 +1,13 @@
+type,query_id,dense_ndcg,s5_ndcg,gold_rank_dense,gold_rank_s5,top_features_pushing_gold_down,p_ndcg,gold_rank_p,dense_term_gold_minus_fp,ce_term_gold_minus_fp
+S5<Dense,102830_840,0.12081,0.085248,27,10.0,dense_rank (-0.866); dense_score_norm (-0.721); rank_fusion (-0.260),,,,
+S5<Dense,102997_839,0.63668,0.155446,2,10.0,tfidf_cosine (-0.334); reciprocal_rank (-0.114); bm25_norm (-0.087),,,,
+S5<Dense,103233_838,0.54377,0.338686,3,5.0,dense_rank (-0.314); len_doc (-0.187); dense_score (-0.128),,,,
+S5<Dense,103790_832,1.0,0.589948,1,2.0,tfidf_cosine (-0.488); len_doc (-0.278); dense_rank (-0.158),,,,
+S5<Dense,104892_830,0.63093,0.129054,2,8.0,len_doc (-0.541); dense_score_norm (-0.199); log_len_doc (-0.096),,,,
+S5<Dense,106440_824,0.49115,0.211304,3,7.0,jaccard_overlap (-0.319); bm25_norm (-0.129); len_doc (-0.124),,,,
+S5<Dense,191906_1200,0.45251,0.33962400000000004,2,2.0,dense_rank (-0.206); dense_score_norm (-0.201); rank_fusion (-0.080),,,,
+S5<Dense,200148_1194,0.31546,0.0,8,33.0,dense_score_norm (-0.723); tfidf_cosine (-0.681); dense_rank (-0.503),,,,
+S5<Dense,70819_1086,0.19343,0.043682,8,20.0,dense_rank (-0.527); len_doc (-0.504); dense_score_norm (-0.128),,,,
+S5<Dense,73356_1084,0.61315,0.35088600000000003,1,3.0,len_doc (-0.152); mean_year_distance (-0.124); dense_score_norm (-0.060),,,,
+Proposed<Dense,102997_839,0.63668,,2,,,0.55851,1.0,0.024822858160395988,0.016244753899034813
+Proposed<Dense,106440_824,0.49115,,3,,,0.38162,7.0,-0.05729447957614081,-0.42549450833764907

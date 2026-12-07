@@ -1,0 +1,97 @@
+system,query_id,domain,has_year,max_query_gold_jaccard,max_gold_subwords,n_gold,fails,E-RECALL,E-RANK,E-RANK-demoted,E-NOTATION,E-VOCAB,E-TRUNC,E-TEMPORAL,E-DUP,ndcg10
+Dense256,83939_1059,quant,False,0.12017167381974249,241,2,True,False,True,False,False,True,False,False,False,0.0
+S5,83939_1059,quant,False,0.12017167381974249,241,2,True,False,True,False,False,True,False,False,False,0.0
+Proposed (final),83939_1059,quant,False,0.12017167381974249,241,2,False,False,False,False,False,False,False,False,False,0.17724
+Dense256,79564_1066,quant,False,0.11235955056179775,49,1,True,True,False,False,False,True,False,False,False,0.0
+S5,79564_1066,quant,False,0.11235955056179775,49,1,True,True,False,False,False,True,False,False,False,0.0
+Proposed (final),79564_1066,quant,False,0.11235955056179775,49,1,True,True,False,False,False,True,False,False,False,0.0
+Dense256,78710_1068,quant,False,0.0782122905027933,73,1,True,False,True,False,False,True,False,False,False,0.0
+S5,78710_1068,quant,False,0.0782122905027933,73,1,True,False,True,False,False,True,False,False,False,0.0
+Proposed (final),78710_1068,quant,False,0.0782122905027933,73,1,True,False,True,False,False,True,False,False,False,0.0
+Dense256,77873_1071,quant,False,0.13541666666666666,96,3,True,True,False,False,True,False,False,False,False,0.0
+S5,77873_1071,quant,False,0.13541666666666666,96,3,True,True,False,False,True,False,False,False,False,0.0
+Proposed (final),77873_1071,quant,False,0.13541666666666666,96,3,True,True,False,False,True,False,False,False,False,0.0
+Dense256,75646_1077,quant,False,0.140625,170,1,True,True,False,False,False,False,False,False,False,0.0
+S5,75646_1077,quant,False,0.140625,170,1,True,True,False,False,False,False,False,False,False,0.0
+Proposed (final),75646_1077,quant,False,0.140625,170,1,True,True,False,False,False,False,False,False,False,0.0
+Dense256,74929_1079,quant,True,0.09395973154362416,164,2,True,True,False,False,False,True,False,True,False,0.0
+S5,74929_1079,quant,True,0.09395973154362416,164,2,True,True,False,False,False,True,False,False,False,0.0
+Proposed (final),74929_1079,quant,True,0.09395973154362416,164,2,True,True,False,False,False,True,False,True,False,0.0
+Dense256,73356_1084,quant,True,0.12446351931330472,199,2,False,False,False,False,False,False,False,False,False,0.61315
+S5,73356_1084,quant,True,0.12446351931330472,199,2,False,False,False,False,False,False,False,False,False,0.35088600000000003
+Proposed (final),73356_1084,quant,True,0.12446351931330472,199,2,False,False,False,False,False,False,False,False,False,0.61315
+Dense256,70819_1086,quant,True,0.11917098445595854,166,2,False,False,False,False,False,False,False,False,False,0.19343
+S5,70819_1086,quant,True,0.11917098445595854,166,2,True,False,True,True,True,True,False,True,False,0.043682
+Proposed (final),70819_1086,quant,True,0.11917098445595854,166,2,False,False,False,False,False,False,False,False,False,0.38685
+Dense256,70097_1088,quant,True,0.11578947368421053,220,3,True,False,True,False,False,True,False,False,False,0.0
+S5,70097_1088,quant,True,0.11578947368421053,220,3,True,False,True,False,False,True,False,False,False,0.0
+Proposed (final),70097_1088,quant,True,0.11578947368421053,220,3,True,False,True,False,False,True,False,False,False,0.0
+Dense256,69707_1089,quant,False,0.17346938775510204,112,4,False,False,False,False,False,False,False,False,False,0.11285
+S5,69707_1089,quant,False,0.17346938775510204,112,4,False,False,False,False,False,False,False,False,False,0.153362
+Proposed (final),69707_1089,quant,False,0.17346938775510204,112,4,False,False,False,False,False,False,False,False,False,0.13906
+Dense256,106562_822,law,False,0.11347517730496454,204,3,False,False,False,False,False,False,False,False,False,0.53072
+S5,106562_822,law,False,0.11347517730496454,204,3,False,False,False,False,False,False,False,False,False,0.64096
+Proposed (final),106562_822,law,False,0.11347517730496454,204,3,False,False,False,False,False,False,False,False,False,0.67876
+Dense256,106440_824,law,True,0.0880281690140845,115,2,False,False,False,False,False,False,False,False,False,0.49115
+S5,106440_824,law,True,0.0880281690140845,115,2,False,False,False,False,False,False,False,False,False,0.211304
+Proposed (final),106440_824,law,True,0.0880281690140845,115,2,False,False,False,False,False,False,False,False,False,0.38162
+Dense256,104892_830,law,False,0.17346938775510204,150,1,False,False,False,False,False,False,False,False,False,0.63093
+S5,104892_830,law,False,0.17346938775510204,150,1,True,False,True,True,False,False,False,False,False,0.129054
+Proposed (final),104892_830,law,False,0.17346938775510204,150,1,False,False,False,False,False,False,False,False,False,0.63093
+Dense256,103790_832,law,False,0.09090909090909091,134,1,False,False,False,False,False,False,False,False,False,1.0
+S5,103790_832,law,False,0.09090909090909091,134,1,False,False,False,False,False,False,False,False,False,0.589948
+Proposed (final),103790_832,law,False,0.09090909090909091,134,1,False,False,False,False,False,False,False,False,False,1.0
+Dense256,103498_834,law,False,0.17777777777777778,168,5,False,False,False,False,False,False,False,False,False,0.11305
+S5,103498_834,law,False,0.17777777777777778,168,5,False,False,False,False,False,False,False,False,False,0.15884199999999998
+Proposed (final),103498_834,law,False,0.17777777777777778,168,5,False,False,False,False,False,False,False,False,False,0.11305
+Dense256,103373_837,law,False,0.09009009009009009,113,1,True,False,True,False,False,True,False,False,False,0.0
+S5,103373_837,law,False,0.09009009009009009,113,1,True,False,True,False,False,True,False,False,False,0.0
+Proposed (final),103373_837,law,False,0.09009009009009009,113,1,True,False,True,False,False,True,False,False,False,0.0
+Dense256,103233_838,law,False,0.14655172413793102,170,2,False,False,False,False,False,False,False,False,False,0.54377
+S5,103233_838,law,False,0.14655172413793102,170,2,False,False,False,False,False,False,False,False,False,0.338686
+Proposed (final),103233_838,law,False,0.14655172413793102,170,2,False,False,False,False,False,False,False,False,False,0.85034
+Dense256,102997_839,law,True,0.19786096256684493,198,4,False,False,False,False,False,False,False,False,False,0.63668
+S5,102997_839,law,True,0.19786096256684493,198,4,False,False,False,False,False,False,False,False,False,0.155446
+Proposed (final),102997_839,law,True,0.19786096256684493,198,4,False,False,False,False,False,False,False,False,False,0.55851
+Dense256,102830_840,law,False,0.168,282,5,False,False,False,False,False,False,False,False,False,0.12081
+S5,102830_840,law,False,0.168,282,5,False,False,False,False,False,False,False,False,False,0.085248
+Proposed (final),102830_840,law,False,0.168,282,5,False,False,False,False,False,False,False,False,False,0.37867
+Dense256,102419_841,law,False,0.08135593220338982,88,1,True,False,True,False,False,True,False,False,False,0.0
+S5,102419_841,law,False,0.08135593220338982,88,1,True,False,True,False,False,True,False,False,False,0.0
+Proposed (final),102419_841,law,False,0.08135593220338982,88,1,True,False,True,False,False,True,False,False,False,0.0
+Dense256,101678_842,law,False,0.15714285714285714,151,4,True,False,True,False,False,False,False,False,False,0.0
+S5,101678_842,law,False,0.15714285714285714,151,4,True,False,True,False,False,False,False,False,False,0.0
+Proposed (final),101678_842,law,False,0.15714285714285714,151,4,True,False,True,False,False,False,False,False,False,0.0
+Dense256,200148_1194,workplace,False,0.14136125654450263,202,1,False,False,False,False,False,False,False,False,False,0.31546
+S5,200148_1194,workplace,False,0.14136125654450263,202,1,True,False,True,True,False,False,False,False,False,0.0
+Proposed (final),200148_1194,workplace,False,0.14136125654450263,202,1,False,False,False,False,False,False,False,False,False,0.33333
+Dense256,194500_1197,workplace,False,0.10042735042735043,1151,2,True,False,True,False,False,True,True,False,False,0.0
+S5,194500_1197,workplace,False,0.10042735042735043,1151,2,True,False,True,False,False,True,True,False,False,0.043682
+Proposed (final),194500_1197,workplace,False,0.10042735042735043,1151,2,False,False,False,False,False,False,False,False,False,0.19343
+Dense256,191906_1200,workplace,False,0.1941747572815534,315,3,False,False,False,False,False,False,False,False,False,0.45251
+S5,191906_1200,workplace,False,0.1941747572815534,315,3,False,False,False,False,False,False,False,False,False,0.33962400000000004
+Proposed (final),191906_1200,workplace,False,0.1941747572815534,315,3,False,False,False,False,False,False,False,False,False,0.46928
+Dense256,190938_1203,workplace,False,0.17482517482517482,550,3,False,False,False,False,False,False,False,False,False,0.47762
+S5,190938_1203,workplace,False,0.17482517482517482,550,3,False,False,False,False,False,False,False,False,False,0.527772
+Proposed (final),190938_1203,workplace,False,0.17482517482517482,550,3,False,False,False,False,False,False,False,False,False,0.53072
+Dense256,183145_1209,workplace,True,0.12244897959183673,646,2,False,False,False,False,False,False,False,False,False,0.26407
+S5,183145_1209,workplace,True,0.12244897959183673,646,2,False,False,False,False,False,False,False,False,False,0.460984
+Proposed (final),183145_1209,workplace,True,0.12244897959183673,646,2,False,False,False,False,False,False,False,False,False,0.26407
+Dense256,181803_1211,workplace,False,0.12012987012987013,553,1,True,True,False,False,False,True,True,False,False,0.0
+S5,181803_1211,workplace,False,0.12012987012987013,553,1,True,True,False,False,False,True,True,False,False,0.0
+Proposed (final),181803_1211,workplace,False,0.12012987012987013,553,1,True,True,False,False,False,True,True,False,False,0.0
+Dense256,181712_1212,workplace,False,0.17254901960784313,594,2,False,False,False,False,False,False,False,False,False,0.51096
+S5,181712_1212,workplace,False,0.17254901960784313,594,2,False,False,False,False,False,False,False,False,False,0.7064860000000001
+Proposed (final),181712_1212,workplace,False,0.17254901960784313,594,2,False,False,False,False,False,False,False,False,False,0.65092
+Dense256,179162_1214,workplace,False,0.14590747330960854,591,5,False,False,False,False,False,False,False,False,False,0.55315
+S5,179162_1214,workplace,False,0.14590747330960854,591,5,False,False,False,False,False,False,False,False,False,0.55315
+Proposed (final),179162_1214,workplace,False,0.14590747330960854,591,5,False,False,False,False,False,False,False,False,False,0.55315
+Dense256,171543_1222,workplace,False,0.1261682242990654,669,5,True,True,False,False,False,False,True,False,False,0.0
+S5,171543_1222,workplace,False,0.1261682242990654,669,5,True,False,True,False,False,False,True,False,False,0.0
+Proposed (final),171543_1222,workplace,False,0.1261682242990654,669,5,True,False,True,False,False,False,True,False,False,0.0
+Dense256,169903_1225,workplace,False,0.15447154471544716,497,3,False,False,False,False,False,False,False,False,False,0.37029
+S5,169903_1225,workplace,False,0.15447154471544716,497,3,False,False,False,False,False,False,False,False,False,0.6432140000000001
+Proposed (final),169903_1225,workplace,False,0.15447154471544716,497,3,False,False,False,False,False,False,False,False,False,1.0
+Dense256,168198_1227,workplace,False,0.10869565217391304,303,2,True,True,False,False,False,True,True,False,False,0.0
+S5,168198_1227,workplace,False,0.10869565217391304,303,2,True,True,False,False,False,True,True,False,False,0.0
+Proposed (final),168198_1227,workplace,False,0.10869565217391304,303,2,True,True,False,False,False,True,True,False,False,0.0

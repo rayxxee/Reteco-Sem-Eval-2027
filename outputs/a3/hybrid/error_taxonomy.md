@@ -25,7 +25,7 @@
 | **E-NOTATION** | The query text matches the maths/LaTeX regex `\$[^$]+\$|\\(frac|sum|int|sqrt|mathbb|mathrm|sigma|alpha|beta|gamma|delta|mu|left|right|partial|cdot|times|le|ge)\b|\^\{|_\{`. |
 | **E-VOCAB** | The maximum query–gold Jaccard (lower-cased `[A-Za-z0-9]+` tokens, the P0-5 tokenizer) is below **the median query–gold Jaccard over all train (query, gold) pairs**. The threshold is computed once from train and written to `error_thresholds.json`. |
 | **E-TRUNC** | Some gold document is longer than **256 BGE subwords** (`BAAI/bge-small-en-v1.5` tokenizer, no special tokens) *and* that gold document is not in the Dense-256 top 10. |
-| **E-TEMPORAL** | The query contains a year (`has_year_query`, A2 regex 1900–2099), and the system's top-ranked false positive contains at least one year, none of which is within ±1 of any query year. |
+| **E-TEMPORAL** | The query contains a year (`has_year_query`, i.e. the A2 regex `temporal_utils._YEAR_REGEX`, which matches 1000–2029; the earlier "1900–2099" was a wrong paraphrase of this regex, and the operative definition was always the A2 regex), and the system's top-ranked false positive contains at least one year, none of which is within ±1 of any query year. |
 | **E-DUP** | A false positive in the system's top 10 has TF-IDF cosine > **0.9** with a gold document of the same query. TF-IDF is fitted on the domain corpus only (A2 `CorpusTFIDF`, 15,000 features). |
 
 ## Manual categories (annotated by Claude, needs human verification)

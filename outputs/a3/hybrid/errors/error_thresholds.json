@@ -1,0 +1,8 @@
+{
+  "E-VOCAB_train_median_jaccard": 0.12078438802576734,
+  "n_train_pairs": 208,
+  "E-DUP_cosine": 0.9,
+  "E-TRUNC_subwords": 256,
+  "tokenizer": "BAAI/bge-small-en-v1.5 (no special tokens)",
+  "year_regex": "A2 temporal_utils._YEAR_REGEX (1000-2029)"
+}
