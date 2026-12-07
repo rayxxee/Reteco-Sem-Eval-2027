@@ -1,0 +1,5 @@
+# Checkpoint 2: corrected train-CV of the reference ranking 'bm25_clean' (train only).
+name: cv_ref_bm25_clean
+kind: cv_reference
+reference: bm25_clean
+folds: data/splits/train_cv_folds.csv

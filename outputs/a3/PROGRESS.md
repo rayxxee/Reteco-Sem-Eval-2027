@@ -71,3 +71,29 @@
 **Note on conventions** (DEVIATIONS P0-21): canonical corrected CV is domain-macro per fold: dense 0.22609 vs S5 0.21848. The hybrid plan's 0.2277 / 0.2214 are the query-mean values. The direction is unchanged.
 
 **Next: checkpoint 2.** Corrected CV of the references (Dense-256, BM25, TF-IDF, Dense-512 and BM25-Clean from the prior team) and C1–C3 grids, plus the old-vs-corrected A2 grid table. No torch needed.
+## Checkpoint 2: corrected CV of references + C1–C3 (2026-12-08)
+Train only (no dev data read). Report: `outputs/a3/cv/CV_REPORT.md`. Tables: `outputs/a3/cv/*.csv`. Registry entries: `outputs/a3/registry/cv_*`.
+
+**Corrected train-CV nDCG@10** (domain-macro per fold; mean, SE over 5 folds; grid seed 42):
+
+| System | CV | SE |
+|---|---|---|
+| C3 best | 0.2461 | 0.0292 |
+| C2 best | 0.2382 | 0.0216 |
+| Dense-256 | 0.2261 | 0.0326 |
+| C1 best | 0.2252 | 0.0381 |
+| Dense-512 (prior team) | 0.2087 | |
+| BM25-Clean (prior team) | 0.1758 | |
+| TF-IDF | 0.1569 | |
+| BM25 | 0.0337 | |
+
+- **Seed-averaged over seeds 42–46** (each candidate's best config, same folds):
+  - C3 0.2295 ± 0.0162
+  - C2 0.2238 ± 0.0155
+  - C1 0.2049 ± 0.0141 (sample SD over 5 seeds)
+  - The seed-42 grid maxima are optimistic (winner's curse).
+- **A2 grid, old vs corrected:**
+  - old scoring reproduces A2's `cv_results_proposed.csv` to 1e-16;
+  - **3/12 configs beat dense under the old scoring, 0/12 corrected**;
+  - the corrected best A2 config is 50×15 (old best: 50×31).
+- **Tie-rule preview:** all three candidates are within 1 SE of the best (the SE is about 0.03), so the rule as written selects C1, which is below dense when seed-averaged. This must be decided before the selection is frozen (checkpoint 4).

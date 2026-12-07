@@ -1,0 +1,4 @@
+name: cv_ref_dense256
+kind: cv_reference
+reference: dense256
+folds: data/splits/train_cv_folds.csv

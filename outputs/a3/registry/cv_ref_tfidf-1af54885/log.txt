@@ -1,0 +1,3 @@
+[2026-12-07T19:51:09+00:00] run cv_ref_tfidf-1af54885 started; config sha256 1af54885aada409e5fc8c12b3e53d0fb568aef22389da14bcd701f9c12bbcb73
+[2026-12-07T19:51:09+00:00] reference=tfidf; folds=[0.26529, 0.08505, 0.17897, 0.11679, 0.13857]; mean=0.15694 sd=0.06954 se=0.03110
+[2026-12-07T19:51:09+00:00] finished in 0.52s

@@ -1,0 +1,7 @@
+# Checkpoint 2: candidate C2 (LambdaRank with init_score = lambda * query-min-max dense score). Train only.
+name: cv_c2
+kind: cv_c2
+seed: 42
+lambda: [0.5, 1.0, 2.0, 5.0]
+c1_grid: {n_estimators: [50, 100, 200], num_leaves: [7, 15, 31], max_negatives: [25, 50, all]}
+fixed: {learning_rate: 0.05, min_child_samples: 5, subsample: 0.8, colsample_bytree: 0.8}

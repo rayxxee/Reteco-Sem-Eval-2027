@@ -1,0 +1,5 @@
+# Checkpoint 2: corrected train-CV of the reference ranking 'tfidf' (train only).
+name: cv_ref_tfidf
+kind: cv_reference
+reference: tfidf
+folds: data/splits/train_cv_folds.csv

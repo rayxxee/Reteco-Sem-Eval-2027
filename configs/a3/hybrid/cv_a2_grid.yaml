@@ -1,0 +1,7 @@
+# Checkpoint 2: the A2 grid (rerank_a2 settings) scored old-way (pool-only qrels, query mean)
+# and corrected-way (full qrels, domain-macro per fold). Train only. Seed 42 (as A2).
+name: cv_a2_grid
+kind: cv_a2_grid
+seed: 42
+grid: {n_estimators: [50, 100, 200, 400], num_leaves: [7, 15, 31], max_negatives: [50]}
+fixed: {learning_rate: 0.05, min_child_samples: 5, subsample: 0.8, colsample_bytree: 0.8}

@@ -1,0 +1,5 @@
+# Checkpoint 2: corrected train-CV of the reference ranking 'dense512' (train only).
+name: cv_ref_dense512
+kind: cv_reference
+reference: dense512
+folds: data/splits/train_cv_folds.csv
