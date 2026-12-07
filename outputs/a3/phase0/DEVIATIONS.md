@@ -1,0 +1,182 @@
+# A3 Deviation and Inconsistency Log
+
+This file is the canonical record. It covers the eight inconsistencies listed in `A3_CLAUDE_CODE_PROMPT.md` §2 (P0-1 … P0-8) and every further deviation found in Phase 0 (P0-9 onwards). The existing A3 log `outputs/a3/deviations.md` (D1–D4) is kept unchanged and cross-referenced here.
+Each entry gives: **finding → evidence → resolution (the canonical value from now on) → where the wrong value appears and must be corrected**.
+
+---
+
+## P0-1: Final A2 reranker hyperparameters: 50 trees / 31 leaves (not 200)
+- **Evidence:**
+  - All five `outputs/a2/checkpoints/proposed_lambdarank_seed{42..46}.txt` contain exactly 50 `Tree=` blocks, `[num_iterations: 50]`, `[num_leaves: 31]` and `max_feature_idx=26` (27 features).
+  - CV winner: `outputs/a2/tables/cv_results_proposed.csv` row 1, `50,31,0.30257`. The `200,31` configuration is second at 0.30188.
+  - Both 50 and 200 are on the grid; 50 wins.
+  - Reproduction from these boosters gives 0.18749 (see `repro_check.csv`).
+- **Resolution:** S5 = LambdaRank, **50 trees, 31 leaves**, learning rate 0.05, min_child_samples 5, feature/bagging fraction 0.8. The S3 boosters have 100 trees and 15 leaves, as the A2 text says.
+- **Wrong values appear at:**
+  - `src/a2/make_architecture.py:221` ("200 trees, 31 leaves") and `:288` ("Best: n_est=200") → A2 Figures 1–2;
+  - `src/a2/ablations.py:4` (docstring) and `:82,101` (fallback 200);
+  - `src/a2/rerank_a2.py:362–363` (`--resume` prints `n_est=200, leaves=15`, which are not the loaded models);
+  - existing A3 `report/a3/slides/slides.tex:66` ("31 leaves, 100 trees").
+
+  The A3 figures and slides will use the canonical value. A2 sources are not edited (rule 4); this log records the correction.
+
+## P0-2: Ablation figure label "Full Proposed (0.185)"
+- **Evidence:** 0.185 is the **seed-42** value 0.18455, not the 5-seed mean 0.18749. The A2 Fig. 3 bars also disagree with Table 5. For example, A3 No-Lexical is drawn at about 0.181 but the table says 0.2036. The caption describes orange A6/A7 bars that are not in the figure. The current `src/a2/ablations.py` no longer produces that label, so the figure in the A2 PDF came from an earlier version.
+- **Resolution:** The A3 ablation figure (Phase 7) is generated from the 5-seed per-query outputs. It is a forest plot of paired Δ with CIs, with the reference line at the 5-seed mean.
+
+## P0-3: "Within 1 SD" labels in A2 Table 5
+- **Evidence:** `src/a2/csv_to_latex.py:150–154` assigns the fixed string "No (within 1 SD / CI spans zero)" to every row except Full and A5a. This is false for:
+  - **A2 No-Dense:** Δ = −0.0557, which is about 2.9× the seed SD of 0.019;
+  - **A6a Dense-512:** the paired CI [+0.0041, +0.0608] excludes 0 (`significance.csv`).
+
+  Seed SD is not a significance test in any case.
+- **Resolution:** In A3, each ablation is judged by (i) a paired per-query permutation test, a domain-stratified bootstrap CI and Holm correction, and separately (ii) seed stability, using the Phase 4 verdict rules. The A2 labels are not reused.
+
+## P0-4: BM25 score: 0.01588 (our run) vs 0.0347 (A1 §8/§10)
+- **Evidence:**
+  - 0.0347 = mean(0.0237, 0.0574, 0.0230). These are the **official Lucene/pyserini BM25 dev numbers** published in `starter_kit/starter_kit/BASELINE_RESULTS.md`, hard-coded in `run_phase1.py:130–144`. No run in this repository produces 0.0347. pyserini and Java are not installed here.
+  - 0.01588 is the starter-kit pure-Python `bm25.py` (k1 = 0.9, b = 0.4, `[A-Za-z0-9]+` tokens, no HTML or stopword removal). It is reproduced from the saved run and by re-running `bm25.py` from scratch (`repro_check.csv`, rows "BM25" and "BM25 (starter_kit re-run)").
+  - The existing A3 `bm25_sanity.md` reached the same conclusion.
+- **Resolution:** The canonical in-house BM25 is **0.01588 (starter-kit `bm25.py`)**. 0.0347 is cited only as "official Lucene BM25 (reported in BASELINE_RESULTS.md; not re-run)", classed as an external/approximate number.
+
+## P0-5: Query/document length and Jaccard statistics
+- **Evidence:** three incompatible conventions:
+  1. **A1 EDA** (`run_phase2_eda.py`): `[A-Za-z0-9]+` tokens, dev queries only, a 5,000-document random sample. This produced the EDA figure (queries 161 / 100 / 173), and A1 Table 2 has the per-domain values permuted (173 / 112 / 100).
+  2. **A2 audit** (`src/a2/run_audit.py`): whitespace tokens for lengths, `\w+` sets for Jaccard, train+dev, full corpus.
+  3. **A1 text "Jaccard 0.01–0.05"**: hand-written prose (`run_phase2_eda.py:291`). The A2 figure "0.040–0.052 alphanumeric" has no backing file.
+- **Resolution:** Recomputed with **one tokenizer**, the starter-kit `re.findall(r"[A-Za-z0-9]+", text.lower())` on raw text, over the **full corpus**, with train, dev and pooled queries reported separately. Jaccard is computed on token sets, gold vs 50 random documents per query with RandomState(42). Whitespace lengths are reported alongside, only to explain the older numbers. Output: `outputs/a3/phase0/dataset_stats.csv` / `.json`. These values supersede all earlier ones.
+- *Values: see §Results below. Also P0-16 (maximum length) and P0-17 (year and gold counts).*
+
+## P0-6: Library versions and hardware
+- **Evidence:**
+  - A1 reports lightgbm 4.3 / scikit-learn 1.5 / sentence-transformers 3.0 / torch 2.3 / pytrec-eval-terrier 0.5.6.
+  - A2 (`outputs/a2/environment.txt`) reports Python 3.12.10, lightgbm 4.6.0, scikit-learn 1.8.0, pytrec_eval-terrier 0.5.10, sentence-transformers 6.1.0, torch 2.12.0.
+- **Resolution:**
+  - A3 is run in a venv on **Python 3.13.5** with the A2-pinned packages where wheels exist. Frozen in `env/requirements-lock.txt` and `env/system_info.txt`, and reported once in the paper.
+  - A1/A2 versions are historical.
+  - Version effect: per your instruction, LightGBM differences < 1e-3 would be treated as a likely version effect, logged here and not treated as bugs. **Observed: none.** Rankings are byte-identical (§Results).
+  - All pinned versions had cp313 Windows wheels, so no version substitutions were needed. `pytrec_eval-terrier` stays at 0.5.10. `tokenizers` 0.23.3 was added, only for the subword-length statistic.
+
+## P0-7: Two Overleaf projects
+- A1: `overleaf.com/project/6acfc2274ca1204458ebdf73`
+- A2: `overleaf.com/project/6af9dbc1b843f23a84f7cae7`
+- **Open:** which project receives the A3 paper is **to be asked before Phase 8**. Nothing is assumed.
+
+## P0-8: Architecture figure "Macro Recall: 67.4%" on the train path
+- **Evidence:** `candidate_recall.csv`: union recall is **dev 0.6737** and **train 0.6680**. The label is hard-coded at `src/a2/make_architecture.py:198`, inside the training-side box.
+- **Resolution:** The A3 architecture figure shows train 66.8% and dev 67.4%, each labelled.
+
+---
+
+## Additional deviations found in Phase 0
+
+## P0-9: Upstream starter-kit scorer changed after A1
+- `starter_kit` HEAD `069fd1bc` vs the copy in `RETECO_Submission_Code.zip`:
+  - `bm25.py` and `BASELINE_RESULTS.md` are **identical**.
+  - `scorer.py` now orders documents by **score (descending), ties broken by document ID (descending)**, as pytrec_eval / trec_eval do. It ignores the rank column, counts only the first occurrence of each document ID, and scores missing topics as 0.
+  - `ir_metrics.py` changes are docstrings only.
+- **Impact:** A2/A3 scoring uses pytrec_eval through `src/a2/eval_utils.py`, which already orders by score. A3 run writers must still emit scores that are strictly consistent with rank (no ties that disagree with rank order), so that the official scorer and our scorer agree. Phase 1 adds a test for this.
+
+## P0-10: A2 (and existing-A3) train-CV uses pool-only qrels, which inflates CV nDCG
+- **Evidence:** `src/a2/rerank_a2.py:149–154` builds `train_qrels` from `train_df[label > 0]`, i.e. only gold documents **inside the union pool**:
+  - Out-of-pool gold documents are missing from the ideal DCG, so per-query nDCG is too high.
+  - Queries with no gold in the pool are skipped (`if q in train_qrels`), so their 0 never enters the mean.
+
+  `src/a3/first_stage_fusion.py:227–244` (existing A3) does the same.
+- **Not leakage** (dev qrels are never used), but a **measurement bias**: it explains part of the CV-vs-dev gap (CV 0.30 vs dev 0.19 for S5), and it favours lower-recall pools in any CV comparison of pools.
+- **Quantified:** see `cv_qrels_diagnostic.json` and §Results.
+- **Resolution:** A3 CV (Phase 1 onwards) uses the **full official train qrels**, with every train query counted and domain-macro aggregation within each fold. The reported A2 CV numbers (0.3026 / 0.3003) are labelled "pool-only qrels (biased upward)".
+
+## P0-11: Evaluator change D1 (existing A3) to `src/a2/eval_utils.py`
+- **Evidence:** commit `1bf52a3` changed the A2 evaluator.
+  - **Old behaviour:** any document with score exactly 0.0 was rewritten to `10000 − rank`, i.e. moved **above** all positively scored documents.
+  - **New behaviour:** synthetic rank scores are used only when *all* scores for the query are 0.
+- **Assessment:** the fix is correct. `phase0_repro.py` scores every run with both versions (the column `reproduced_legacy_eval` uses `git show 716d028:src/a2/eval_utils.py`).
+- *Impact on published A2 numbers: see §Results.*
+
+## P0-12: Seed SD convention
+- A2 and the existing A3 report `np.std` with ddof = 0. From A3 onwards we report the **sample SD (ddof = 1)** and say so. Under that convention the A2 S5 value reads **0.18749 ± 0.02146** (reproduced; `repro_check.csv`, note on the "5-seed sd_ddof0" macro row).
+
+## P0-13: Python 3.13 instead of 3.12
+- Chosen by you (Phase 0 planning). Logged under P0-6.
+
+## Cross-reference: existing A3 deviations (`outputs/a3/deviations.md`)
+| ID | Summary | Phase 0 status |
+|---|---|---|
+| D1 | BM25-Clean baseline plus the eval_utils fix | Re-scored (`repro_check.csv`, "[existing A3]" rows). Evaluator fix: see P0-11. |
+| D2 | Dense-512 pool with interpolation, residual and regularised LambdaRank, chosen by CV | Affected by P0-10 (pool-only CV qrels) and AUDIT X2 (early stopping on the validation fold). The name "Proposed-A3" is ambiguous (AUDIT X4). |
+| D3 | bge-reranker-base run on Colab T4 | Cannot be regenerated locally (no CE cache). Re-scored from the saved runs only. |
+| D4 | 6 of 13 domains for scaling | Re-scored from the saved runs with the iota/cardano/monero qrels downloaded in Phase 0. |
+
+---
+
+## P0-14: Windows CRLF checkout breaks loading of the LightGBM checkpoints
+- **Finding:** `git ls-files --eol` shows the checkpoints as `i/lf w/crlf`. LightGBM rejects the CRLF text ("Model format error"), so `rerank_a2.py --resume` and `run_a6.py` cannot load the A2 boosters on a Windows clone with `core.autocrlf=true`.
+- **Resolution:** Phase 0 loads them through `lgb.Booster(model_str=text.replace("\r\n", "\n"))`; files on disk are untouched. Phase 1 will add `.gitattributes` (`outputs/**/checkpoints/*.txt -text`).
+
+## P0-15: "S5 seed 42 = 0.18455" is a misattribution
+- **Evidence:**
+  - The final seed-42 booster gives **0.17220**, which matches `ablation_per_query.csv` (0.17219).
+  - 0.18455 appears in `CHANGES.md:77` as the **5-seed mean of an earlier, superseded S5 model** ("0.18455 ± 0.02259"). The final CV-tuned 50×31 model ("0.18749 ± 0.01919") replaced it.
+  - The same stale model is described in `outputs/a2/ablation_notes.md:23` (quant 0.04162, law 0.19212, workplace 0.31990, macro 0.18455) and in `preliminary_verification.md:128`.
+  - It is also the source of "Full Proposed (0.185)" in A2 Fig. 3 (P0-2).
+- **Resolution:** The canonical per-seed S5 values are 0.17220 / 0.18956 / 0.17487 / 0.22397 / 0.17685 for seeds 42–46, giving a mean of 0.18749. 0.18455 is not used again. The A2 §7.3 statement "dev (0.18455 vs. 0.18749) remain within seed noise" compared two different models and is withdrawn.
+
+## P0-16: Maximum document length is about 250k tokens, not "3,000+"
+- **Evidence:** `dataset_stats.csv`. The longest document per domain is 257,823 / 272,490 / 251,936 alphanumeric tokens (quant / law / workplace), or 249,933 / 272,386 / 281,075 by whitespace.
+- The A1 statement ("over 2,840 tokens"), the A2 statement ("max 3,000+") and the prompt's "max over 3,000" all understate this by about two orders of magnitude. The A1 EDA figure, whose axes run to about 250k, was correct.
+- **Resolution:** Report the medians and the maximum from `dataset_stats.csv`.
+
+## P0-17: Small count and rounding errors in A2 dataset facts
+- **Year coverage:**
+  - Train is 21/73 = **28.8%** (A2 says 28.4%).
+  - Dev is 7/32 = **21.9%** (A2 says 21.5%).
+  - The counts are the same, so this is a rounding or typing slip.
+  - Year ranges appear in 0/105 queries, as A2 says.
+- **Gold documents per query:**
+  - **Dev:** 1–5, median 2. This is what the "1–5" range describes.
+  - **Train:** up to **9** (workplace) and 6 (law). Median train gold count for law is 3.5.
+- **Gold documents over 256 BGE subwords (dev), counted with the `[CLS]`/`[SEP]` special tokens included:**
+  - quant 0/21, law **1/29**, workplace 23/29 (79.3%), matching `a6_gold_length.csv`. So the prompt's "no quant or law gold docs" is wrong by one: one law gold document is over the limit.
+  - **12/29 workplace gold documents exceed 512 subwords**, so even Dense-512 truncates them.
+
+## P0-18: Reversal of the A2 CV claim under correct qrels (quantifies P0-10)
+On A2's own folds (`StratifiedGroupKFold(5, shuffle, rs=42)`; S5 retrained with the 50×31 configuration, reproducing 0.30257 exactly):
+
+| Train-CV nDCG@10 (mean of 5 folds) | Pool-only qrels (A2) | Full train qrels |
+|---|---|---|
+| Frozen dense | 0.30035 | **0.22773** |
+| S5 (50 trees, 31 leaves) | 0.30257 | **0.22137** |
+| S5 − dense | +0.0022 | **−0.0064** |
+
+12 of the 73 train queries (16%) have no gold document in the union pool. The A2 method silently dropped them. With correct qrels, **train-CV agrees with dev: S5 is below frozen dense**. The A2 sentence "S5 0.3026 ± 0.0722 vs dense 0.3003 ± 0.0829" is reported from now on only with the label "pool-only qrels (biased)". (`cv_qrels_diagnostic.json`)
+
+## P0-19: Hardware description
+`env/system_info.txt`: Intel 8th-gen mobile CPU (Family 6 Model 142), **4 physical / 8 logical cores**, 16.94 GB RAM, Windows 11 build 26300, no GPU. A1 and A2 said "8 CPU cores". That figure is the logical count and will be described as such.
+
+---
+
+## Results
+All numbers come from `repro_check.csv`, `dataset_stats.csv` / `.json` and `cv_qrels_diagnostic.json`.
+
+**Reproduction (P0-1, P0-4, P0-6, P0-11):**
+- 251/251 claimed values reproduce, with maximum |Δ| = 1e-5. The boosters with 50 trees and 31 leaves reproduce S5 = 0.18749 exactly (P0-1).
+- The starter-kit BM25 re-run reproduces 0.01588, with top-100 lists identical for 32/32 queries (P0-4).
+- **There is no LightGBM version effect at all** (P0-6). Python 3.13 with LightGBM 4.6.0 gives byte-identical top-100 rankings to the saved A2 runs. The 1e-3 rule from your note was not needed.
+- **The pre-D1 and post-D1 evaluators agree on every row**, so D1 changed no A2 number (P0-11).
+
+**Dataset statistics (P0-5)**, canonical tokenizer `[A-Za-z0-9]+` on lowercased raw text. Values are quant / law / workplace:
+
+| Statistic | quant | law | workplace |
+|---|---|---|---|
+| Document length, median (full corpus) | 157 | 149 | 149 |
+| Document length, median (whitespace) | 151 | 145 | 145 |
+| Dev query length, median | 161 | 100 | 173 |
+| Train query length, median | 207.5 | 123.5 | 193 |
+| All queries, median | 203.5 | 115 | 180 |
+| Dev gold Jaccard, median | 0.115 | 0.147 | 0.124 |
+| Dev random Jaccard, median | 0.078 | 0.076 | 0.088 |
+| All-queries gold Jaccard, median | 0.111 | 0.132 | 0.122 |
+
+- The dev query medians **equal the EDA figure exactly** (it used the same tokenizer on dev queries). **A1 Table 2 (173 / 112 / 100) is wrong**: its values are permuted between domains, and 112 matches nothing.
+- **A1's "0.01–0.05" Jaccard is wrong.** A2's "0.109–0.132" is the all-queries `\w+` value, and it agrees with ours to within 0.002. A2's "0.040–0.052 alphanumeric" has no source and is withdrawn.

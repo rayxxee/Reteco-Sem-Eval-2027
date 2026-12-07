@@ -1,0 +1,15 @@
+{
+  "train_year_coverage": {
+    "with_year": 21,
+    "n": 73,
+    "pct": 28.8
+  },
+  "dev_year_coverage": {
+    "with_year": 7,
+    "n": 32,
+    "pct": 21.9
+  },
+  "tokenizer": "re.findall(r'[A-Za-z0-9]+', text.lower()) on raw text (starter_kit/bm25.py)",
+  "jaccard_random_docs_per_query": 50,
+  "rng": "numpy.random.RandomState(42), domains processed in order quant, law, workplace"
+}

@@ -1,0 +1,63 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+C:\Users\user\Downloads\ass3\Reteco-Sem-Eval-2027\.venv\Lib\site-packages\huggingface_hub\file_download.py:149: UserWarning: `huggingface_hub` cache-system uses symlinks by default to efficiently store duplicated files but your machine does not support them in C:\Users\user\.cache\huggingface\hub\models--BAAI--bge-small-en-v1.5. Caching files will still work but in a degraded version that might require more space on your disk. This warning can be disabled by setting the `HF_HUB_DISABLE_SYMLINKS_WARNING` environment variable. For more details, see https://huggingface.co/docs/huggingface_hub/how-to-cache#limitations.
+To support symlinks on Windows, you either need to activate Developer Mode or to run Python as an administrator. In order to activate developer mode, see this article: https://docs.microsoft.com/en-us/windows/apps/get-started/enable-your-device-for-development
+  warnings.warn(message)
+[ok] quant
+[ok] law
+[ok] workplace
+                                    0       1          2
+domain                          quant     law  workplace
+corpus_docs                     25040   36110      43584
+doc_len_median_alnum            157.0   149.0      149.0
+doc_len_mean_alnum              309.4   353.0      285.1
+doc_len_max_alnum              257823  272490     251936
+doc_len_median_ws               151.0   145.0      145.0
+doc_len_max_ws                 249933  272386     281075
+train_queries                      24      24         25
+train_query_len_median_alnum    207.5   123.5      193.0
+train_query_len_median_ws       163.0   109.0      165.0
+train_gold_per_query_median       2.0     3.5        2.0
+train_gold_per_query_min            1       1          1
+train_gold_per_query_max            5       6          9
+train_jaccard_gold_median      0.1071  0.1297      0.119
+train_jaccard_random_median    0.0737  0.0739     0.0808
+train_queries_with_year             9       9          3
+train_queries_with_year_range       0       0          0
+dev_queries                        10      11         11
+dev_query_len_median_alnum      161.0   100.0      173.0
+dev_query_len_median_ws         137.5    98.0      164.0
+dev_gold_per_query_median         2.0     2.0        2.0
+dev_gold_per_query_min              1       1          1
+dev_gold_per_query_max              4       5          5
+dev_jaccard_gold_median         0.115  0.1466     0.1237
+dev_jaccard_random_median      0.0783  0.0757     0.0875
+dev_queries_with_year               4       2          1
+dev_queries_with_year_range         0       0          0
+dev_gold_docs                      21      29         29
+dev_gold_gt256_subwords             0       1         23
+dev_gold_gt512_subwords             0       0         12
+all_queries                        34      35         36
+all_query_len_median_alnum      203.5   115.0      180.0
+all_query_len_median_ws         159.5   101.0      164.5
+all_gold_per_query_median         2.0     3.0        2.0
+all_gold_per_query_min              1       1          1
+all_gold_per_query_max              5       6          9
+all_jaccard_gold_median        0.1107  0.1323     0.1216
+all_jaccard_random_median       0.075  0.0759     0.0827
+all_queries_with_year              13      11          4
+all_queries_with_year_range         0       0          0
+{
+  "train_year_coverage": {
+    "with_year": 21,
+    "n": 73,
+    "pct": 28.8
+  },
+  "dev_year_coverage": {
+    "with_year": 7,
+    "n": 32,
+    "pct": 21.9
+  },
+  "tokenizer": "re.findall(r'[A-Za-z0-9]+', text.lower()) on raw text (starter_kit/bm25.py)",
+  "jaccard_random_docs_per_query": 50,
+  "rng": "numpy.random.RandomState(42), domains processed in order quant, law, workplace"
+}

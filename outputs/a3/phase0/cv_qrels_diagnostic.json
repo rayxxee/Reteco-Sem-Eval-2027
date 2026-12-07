@@ -1,0 +1,61 @@
+{
+  "pool_only_qrels_A2_method": {
+    "mean": 0.30035,
+    "sd_ddof0": 0.08287,
+    "folds": [
+      0.39278,
+      0.17836,
+      0.31999,
+      0.23292,
+      0.37768
+    ]
+  },
+  "full_qrels_all_queries": {
+    "mean": 0.22773,
+    "sd_ddof0": 0.06631,
+    "folds": [
+      0.30716,
+      0.14614,
+      0.29733,
+      0.16317,
+      0.22485
+    ]
+  },
+  "full_qrels_macro_by_domain": {
+    "mean": 0.22609,
+    "sd_ddof0": 0.06515,
+    "folds": [
+      0.30716,
+      0.15294,
+      0.29733,
+      0.16317,
+      0.20986
+    ]
+  },
+  "S5_50x31_pool_only_qrels_A2_method": {
+    "mean": 0.30257,
+    "sd_ddof0": 0.07221,
+    "folds": [
+      0.31011,
+      0.17523,
+      0.33289,
+      0.29795,
+      0.39667
+    ]
+  },
+  "S5_50x31_full_qrels_all_queries": {
+    "mean": 0.22137,
+    "sd_ddof0": 0.05222,
+    "folds": [
+      0.23223,
+      0.14254,
+      0.30085,
+      0.19418,
+      0.23707
+    ]
+  },
+  "claimed_A2_dense_cv": 0.300346913986014,
+  "claimed_A2_S5_cv_50x31": 0.3025714207459208,
+  "train_queries_with_no_gold_in_union_pool": 12,
+  "n_train_queries": 73
+}

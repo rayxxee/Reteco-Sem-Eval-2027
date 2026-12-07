@@ -1,0 +1,28 @@
+================================================================================
+BUILDING CANDIDATE POOLS (Union of BM25@100 and Dense@100)
+Domains: ['quant', 'law', 'workplace'] | Splits: ['train', 'dev']
+================================================================================
+
+Processing Split: TRAIN...
+  [Quant train] Queries=24 | Pool Size=190.5 | BM25@50 Recall=5.56% | Dense@100 Recall=54.03% | Union Recall=54.03% (Upper Bound)
+  [Law train] Queries=24 | Pool Size=184.5 | BM25@50 Recall=18.33% | Dense@100 Recall=74.86% | Union Recall=76.25% (Upper Bound)
+  [Workplace train] Queries=25 | Pool Size=195.2 | BM25@50 Recall=17.11% | Dense@100 Recall=70.13% | Union Recall=70.13% (Upper Bound)
+  Saved 13,882 candidate rows to C:\Users\user\Downloads\ass3\Reteco-Sem-Eval-2027\data\processed\a2\candidates_train.parquet
+
+Processing Split: DEV...
+  [Quant dev] Queries=10 | Pool Size=192.0 | BM25@50 Recall=0.00% | Dense@100 Recall=45.00% | Union Recall=45.00% (Upper Bound)
+  [Law dev] Queries=11 | Pool Size=189.5 | BM25@50 Recall=18.18% | Dense@100 Recall=90.45% | Union Recall=90.45% (Upper Bound)
+  [Workplace dev] Queries=11 | Pool Size=195.0 | BM25@50 Recall=16.97% | Dense@100 Recall=58.48% | Union Recall=66.67% (Upper Bound)
+  Saved 6,150 candidate rows to C:\Users\user\Downloads\ass3\Reteco-Sem-Eval-2027\data\processed\a2\candidates_dev.parquet
+
+Saved candidate recall upper bounds to C:\Users\user\Downloads\ass3\Reteco-Sem-Eval-2027\outputs\a2\tables\candidate_recall.csv
+
+split    domain  num_queries  total_gold_docs  pool_size_mean  pool_size_min  pool_size_max  bm25_top50_recall  dense_top100_recall  union_pool_recall  gain_over_bm50  gain_over_dense100
+train     quant           24               59           190.5            177            200             0.0556               0.5403             0.5403          0.4847              0.0000
+train       law           24               76           184.5            164            195             0.1833               0.7486             0.7625          0.5792              0.0139
+train workplace           25               73           195.2            185            200             0.1711               0.7013             0.7013          0.5302              0.0000
+train     Macro           73              208           190.1            164            200             0.1367               0.6634             0.6680          0.5314              0.0046
+  dev     quant           10               21           192.0            184            200             0.0000               0.4500             0.4500          0.4500              0.0000
+  dev       law           11               29           189.5            156            200             0.1818               0.9045             0.9045          0.7227              0.0000
+  dev workplace           11               29           195.0            191            199             0.1697               0.5848             0.6667          0.4970              0.0818
+  dev     Macro           32               79           192.2            156            200             0.1172               0.6465             0.6737          0.5566              0.0273
