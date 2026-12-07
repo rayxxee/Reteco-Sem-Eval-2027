@@ -118,7 +118,8 @@ class Run:
             "run_id": self.run_id, "experiment": self.exp, "seed": self.seed,
             "config_sha256": self.hash,
             "git_commit": _git("rev-parse", "HEAD"),
-            "git_dirty": bool(_git("status", "--porcelain")),
+            # dirty = uncommitted changes to TRACKED files (the run's own new outputs don't count)
+            "git_dirty": bool(_git("status", "--porcelain", "--untracked-files=no")),
             "started_utc": self._start.isoformat(timespec="seconds"),
             "finished_utc": end.isoformat(timespec="seconds"),
             "runtime_s": round(time.perf_counter() - self._t0, 2),
