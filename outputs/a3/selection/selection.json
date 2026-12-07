@@ -1,0 +1,72 @@
+{
+  "status": "FROZEN",
+  "leader": "C5",
+  "chosen": "C5",
+  "chosen_name": "C5 (dense/cross-encoder interpolation)",
+  "chosen_config": {
+    "ce_model": "minilm",
+    "alpha": 0.3,
+    "deterministic": true,
+    "source": "best config of outputs/a3/cv/cv_c5.csv"
+  },
+  "candidates_missing": [],
+  "steps": [
+    {
+      "leader": "C5",
+      "simpler": "C1",
+      "delta_macro": 0.06097270888888889,
+      "ci_lo": 0.019364929638888882,
+      "ci_hi": 0.10498355488888884,
+      "delta_query_mean": 0.061099589041095886,
+      "p_le_0": 0.0016,
+      "includes_0": false,
+      "n_boot": 10000,
+      "boot_seed": 20261208
+    },
+    {
+      "leader": "C5",
+      "simpler": "C3",
+      "delta_macro": 0.043504028888888886,
+      "ci_lo": 0.00648061847222222,
+      "ci_hi": 0.08208135802777776,
+      "delta_query_mean": 0.04364057534246575,
+      "p_le_0": 0.0108,
+      "includes_0": false,
+      "n_boot": 10000,
+      "boot_seed": 20261208
+    },
+    {
+      "leader": "C5",
+      "simpler": "C2",
+      "delta_macro": 0.04889396555555555,
+      "ci_lo": 0.010568365638888891,
+      "ci_hi": 0.08997445580555555,
+      "delta_query_mean": 0.049112328767123285,
+      "p_le_0": 0.006,
+      "includes_0": false,
+      "n_boot": 10000,
+      "boot_seed": 20261208
+    }
+  ],
+  "vs_dense": {
+    "C5": {
+      "delta_macro": 0.04628292777777777,
+      "ci_lo": 0.006029093194444443,
+      "ci_hi": 0.08957842513888889,
+      "delta_query_mean": 0.04686986301369863,
+      "p_le_0": 0.0115,
+      "includes_0": false,
+      "n_boot": 10000,
+      "boot_seed": 20261208
+    }
+  },
+  "dense256_cv": {
+    "mean": 0.22609070000000003,
+    "sd": 0.07283488601857553,
+    "se": 0.03257275125419678,
+    "k": 5
+  },
+  "git_commit": "cdda9478861127c769c942d670170065b9c82153",
+  "utc": "2026-12-07T20:51:21+00:00",
+  "rule": "DEVIATIONS CP2-1"
+}

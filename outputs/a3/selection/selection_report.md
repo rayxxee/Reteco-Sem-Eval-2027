@@ -1,10 +1,8 @@
-# Selection report: Proposed (final) — **DRAFT**
-
-> **Draft, not frozen.** Missing candidate CV results: none. The selection is frozen only after C4/C5 exist and is shown to the user (checkpoint 4) before any dev run.
+# Selection report: Proposed (final) — **FROZEN**
 
 Rule: `outputs/a3/phase0/DEVIATIONS.md` CP2-1 (refined after C1–C3 train-CV, before cross-encoder scores and before any dev evaluation). Train data only: 73 queries, frozen folds, full official train qrels. No dev data was read.
 
-Commit `367a094`, 2026-12-07T20:45:24+00:00.
+Commit `cdda947`, 2026-12-07T20:51:21+00:00.
 
 ## Candidates (seed-averaged corrected CV, macro nDCG@10)
 
@@ -27,7 +25,7 @@ Per-domain columns: per-domain CV = mean over folds of within-fold domain means 
 | C5 | C3 | +0.0435 | [+0.0065, +0.0821] | +0.0436 | no: keep looking |
 | C5 | C2 | +0.0489 | [+0.0106, +0.0900] | +0.0491 | no: keep looking |
 
-**Leader: C5. Selected: C5 (dense/cross-encoder interpolation)** (draft)
+**Leader: C5. Selected: C5 (dense/cross-encoder interpolation)** — named **Proposed (final)**.
 
 Configuration: `{"ce_model": "minilm", "alpha": 0.3, "deterministic": true, "source": "best config of outputs/a3/cv/cv_c5.csv"}`
 
