@@ -1,42 +1,48 @@
-# A3 Error Taxonomy (Defined Operational Rules Before Example Inspection)
+# Error taxonomy (A3, Phase 5). Fixed before any example is inspected.
 
-This document defines the mutually exclusive primary error taxonomy and multi-label secondary flags applied to all dev queries with per-query `nDCG@10 < 0.1` for both `Proposed-A3 Full` and `Frozen Dense-512`. All rules below were fixed prior to inspecting dev query or document text.
+**Committed before** any per-query example, document text or false positive of the A3 dev runs was looked at. The definitions are operational: every automatic label is computed by `src/a3/error_analysis_a3h.py` from the saved runs and data. Thresholds are fixed here, from train data or a priori.
 
----
+## Scope
+- **Systems:**
+  - Dense-256 (A1 saved run);
+  - S5 (A2 LambdaRank, seeds 42–46);
+  - Proposed (final), deterministic.
+- **S5 voting rule:** a query gets a label for S5 if the label holds in **≥ 3 of 5 seeds**.
+- **Queries:** the 32 dev queries.
+- **Definitions:**
+  - A query **fails** for a system if nDCG@10 = 0, i.e. no gold document in its top 10.
+  - A query is **weak** if 0 < nDCG@10 < 0.5.
+  - The categories below are assigned to failing queries. E-RECALL and E-RANK partition the failures. The other labels can co-occur, and a co-occurrence table is reported.
+- **Candidate set:** the union pool (BM25@100 ∪ Dense@100) for S5 and Proposed (final); the Dense-256 top-100 for Dense-256.
 
-## Operational Decision Tree (Assigned in Priority Order 1 -> 8)
+## Automatic categories
+| Label | Operational definition |
+|---|---|
+| **E-RECALL** | No gold document of the query is in the system's candidate set. |
+| **E-RANK** | At least one gold document is in the candidate set, and the best gold rank is > 10. Sub-label **E-RANK-demoted** (S5 and Proposed only): Dense-256 had a gold document in its top 10 for this query, i.e. the reranker demoted it. |
+| **E-NOTATION** | The query text matches the maths/LaTeX regex `\$[^$]+\$|\\(frac|sum|int|sqrt|mathbb|mathrm|sigma|alpha|beta|gamma|delta|mu|left|right|partial|cdot|times|le|ge)\b|\^\{|_\{`. |
+| **E-VOCAB** | The maximum query–gold Jaccard (lower-cased `[A-Za-z0-9]+` tokens, the P0-5 tokenizer) is below **the median query–gold Jaccard over all train (query, gold) pairs**. The threshold is computed once from train and written to `error_thresholds.json`. |
+| **E-TRUNC** | Some gold document is longer than **256 BGE subwords** (`BAAI/bge-small-en-v1.5` tokenizer, no special tokens) *and* that gold document is not in the Dense-256 top 10. |
+| **E-TEMPORAL** | The query contains a year (`has_year_query`, A2 regex 1900–2099), and the system's top-ranked false positive contains at least one year, none of which is within ±1 of any query year. |
+| **E-DUP** | A false positive in the system's top 10 has TF-IDF cosine > **0.9** with a gold document of the same query. TF-IDF is fitted on the domain corpus only (A2 `CorpusTFIDF`, 15,000 features). |
 
-Let $Q$ be a dev query with gold relevant set $G$ ($|G| \ge 1$), candidate pool $C$ (top-100 Dense-512), and top-10 ranked predictions $R_{10}$. A query fails if `nDCG@10 < 0.1`.
+## Manual categories (annotated by Claude, needs human verification)
+Applied to the failing queries of **Proposed (final)**, and to the queries where S5 < Dense-256 when an explanation needs them.
 
-### Category 1: `pool_miss` (First-Stage Coverage Failure)
-- **Operational rule:** `len(G & C) == 0` (zero gold documents appear anywhere in the top-100 candidate pool).
-- **Interpretation:** Reranker cannot recover relevant documents never retrieved by Dense-512@100; false negative caused entirely by Stage 1 retrieval miss.
+| Label | Criterion |
+|---|---|
+| **E-MULTIHOP** | Finding the gold document requires combining **≥ 2 distinct pieces of information** that no single surface cue gives: e.g. a rule plus a date to apply it to, a definition plus a computation, or two documents chained. It is judged from the query and the gold document only. Each query gets yes/no and a one-line reason. |
+| **E-ANNOT** | Each of the **top-3 false positives** gets a 3-way rating: *relevant* (it answers the question as well as the gold), *partially* (it is on-topic and useful but incomplete), or *not*. Each rating has a one-line reason. The query is labelled E-ANNOT if any of its top-3 false positives is rated *relevant* (a possible missing judgment). |
 
-### Category 2: `temporal_mismatch` (Chronological / Period Inversion)
-- **Operational rule:** At least one gold doc is in $C$ (`len(G & C) >= 1`), AND either:
-  - Query contains an explicit temporal constraint/year (parsed by regex+spaCy or explicit 4-digit year), and at least one top-3 predicted non-gold doc has a year violating the query bound or shifted away (`tp_satisfies_bound == 0` or `min_year_distance >= 3`) while a gold doc in $C$ satisfies or sits closer to the query year (`min_year_distance_gold < min_year_distance_top3_non_gold`); OR
-  - Query has an explicit year/range and the top-3 predicted non-gold documents share zero years with the query while the candidate gold doc shares an exact or closer year.
+**Rules for manual labels:**
+- Ratings are made from trimmed texts (first ~1,500 characters).
+- They are marked **"annotated by Claude, needs human verification"** in every table and in the paper.
+- Manual labels never change any reported metric.
 
-### Category 3: `formula_notation_failure` (Domain-Specific Symbolic / Quantitative Mismatch)
-- **Operational rule:** `domain == "quant"`, gold doc(s) are in $C$ (`len(G & C) >= 1`), AND the query or gold doc contains dense mathematical notation / LaTeX symbols (`$`, `\frac`, `\sum`, `\int`, Greek/math operators, equations) or quantitative tickers/formulas, AND lexical overlap (`bm25_norm`, `jaccard_overlap`) between query and gold is very low (`tfidf_cosine < 0.08` and `jaccard_overlap < 0.08`).
-
-### Category 4: `long_document_truncation` (Evidence Beyond 512-Token Window)
-- **Operational rule:** Gold doc(s) are in $C$, at least one gold doc exceeds `len_doc > 512` whitespace words (~650+ subword tokens, truncated by Bi-Encoder and Cross-Encoder 512-token limit), AND `MaxP` (chunked scoring) ranks a gold doc strictly higher than `Dense-512` (`rank_maxp_best_gold < rank_dense512_best_gold` by at least 5 positions or into top-10).
-
-### Category 5: `near_duplicate_ambiguity` (Revision / Thread Duplicate Confusion)
-- **Operational rule:** Top-3 predicted non-gold docs contain an entry present in the domain `duplicate_map.json` (either a duplicate cluster sibling of a gold doc, or multiple near-duplicate Q&A/answer revisions in top-10 with high TF-IDF cosine `> 0.55` to gold text), causing relevant evidence to be displaced by duplicate/unlabeled variants.
-
-### Category 6: `query_underspecification` (Short / Ambiguous Intent Without Discriminative Anchors)
-- **Operational rule:** Query length `len_query <= 8` whitespace words AND contains neither explicit year tokens (`has_year_query == 0`) nor named temporal phrases (`tp_has_constraint == 0`), leading high-level topically similar non-gold documents to saturate top-10.
-
-### Category 7: `partial_gold` (Partial Retrieval Below Threshold)
-- **Operational rule:** Multiple gold documents exist (`|G| >= 2`) AND at least one gold doc appears in ranks `6..10` (`0 < nDCG@10 < 0.1`, e.g., 1 of many gold docs placed around rank 8–10) while earlier ranks `1..5` are occupied by non-gold distractors.
-
-### Category 8: `lexical_semantic_gap` (Semantic Paraphrase / Ranking Calibration Miss)
-- **Operational rule (catch-all):** At least one gold doc is inside candidate pool $C$ (`len(G & C) >= 1`, typically ranked `11..100`), no specific rule 2–7 triggers cleanly, and non-gold topically adjacent documents outrank the gold document due to semantic paraphrase gap or vocabulary mismatch.
-
----
-
-## Error Perspective Breakdown
-- **False Negatives (FN):** Gold documents ranked outside top-10 (`rank > 10` inside $C$, or absent from $C$ altogether). Every failure query with `nDCG@10 == 0.0` has 100% FN at `@10`.
-- **False Positives (FP):** High-ranked non-gold documents occupying ranks `1..3` when `nDCG@10 < 0.1` (displacing relevant candidates).
+## Reporting
+- **Counts** for each category × domain × system, as a table and a stacked bar figure.
+- **Co-occurrence matrix** of the labels.
+- **Regressions:** the queries where S5 < Dense-256 and where Proposed (final) < Dense-256.
+  - For S5: per-query **TreeSHAP** (LightGBM `pred_contrib`, averaged over seeds) shows which features pushed the gold document down relative to the top false positive.
+  - For Proposed (final): the score is exactly 0.3·dense_norm + 0.7·CE_norm, so the gold vs top-FP difference splits exactly into the dense and cross-encoder terms.
+- **Representative examples:** 6–10 examples, successes and failures, with trimmed texts. The data is Stack Exchange, CC BY-SA, and is cited.
