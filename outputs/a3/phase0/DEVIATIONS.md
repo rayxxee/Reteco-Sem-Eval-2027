@@ -156,6 +156,33 @@ Each entry gives: **finding → evidence → resolution (the canonical value fro
 - **Labels:** dev scores are computed in the same pass, but they carry no labels. They are not read until the frozen system is evaluated on dev.
 - **Latency:** cross-encoder latency in the efficiency section is measured on a **T4 GPU**, not on this CPU, and is labelled as such.
 
+## CP4-1: Nested CV for the selection-adjusted estimate (requested by the user, 2026-12-08)
+- **Purpose:** `src/a3/nested_cv.py` gives a selection-adjusted estimate. It does **not** change the frozen selection.
+- **Method:** the outer loop is the 5 frozen folds. The inner loop is leave-one-fold-out over the 4 training folds. Configurations are chosen by mean inner fold-macro nDCG@10, then refit on the 4 folds and scored on the held-out fold. Seed 42 only.
+- **Reduced grids,** to keep the runtime short:
+  - C2: λ ∈ {1, 2, 5} × 50 trees × leaves {7, 15, 31} × negatives {25, 50} (18 configurations; the selection grid had 108);
+  - C4: CE set ∈ {MiniLM, both} × trees {50, 100} × leaves {7, 15, 31} × negatives {25, 50} (24 configurations; the selection grid had 81).
+  - C1, C3 and C5 use their full selection grids.
+- **Results** (`outputs/a3/selection/nested_cv.csv`; nested vs non-nested seed-averaged):
+
+  | Candidate | Nested | Non-nested |
+  |---|---|---|
+  | C5 | 0.2557 | 0.2748 |
+  | C4 | 0.2188 | 0.2465 |
+  | C3 | 0.2144 | 0.2295 |
+  | C2 | 0.2028 | 0.2238 |
+  | C1 | 0.1885 | 0.2126 |
+  | Dense-256 (frozen, nothing to tune) | 0.2261 | 0.2261 |
+
+  Only C5 stays above Dense-256 after selection adjustment, and the candidate ranking is unchanged.
+
+## CP4-2: Phase 2 runs not done locally (TODO(human))
+- **A6** (512-token / MaxP features for the reranker) and **A7** (dense without the query prefix) need GPU/torch re-encoding, so they are not run.
+- The A2 values are quoted from `outputs/a2/tables/ablations.csv` and labelled "A2 (not re-run)".
+- The prior team's Dense-512 run is reported as a comparison system, not as A6.
+- Colab notebooks already exist: `colab/a6_encode_512.ipynb` (prior team). Running them is TODO(human).
+- **The A12 regularisation grid,** A8 and A13 are descriptive, as pre-registered.
+
 ## Cross-reference: existing A3 deviations (`outputs/a3/deviations.md`)
 | ID | Summary | Phase 0 status |
 |---|---|---|

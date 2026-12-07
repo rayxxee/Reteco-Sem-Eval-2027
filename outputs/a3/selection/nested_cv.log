@@ -1,0 +1,36 @@
+C5 outer fold 0: chose {"ce_model": "minilm", "alpha": 0.3} inner=0.2588 outer=0.3390
+C5 outer fold 1: chose {"ce_model": "minilm", "alpha": 0.5} inner=0.2752 outer=0.2224
+C5 outer fold 2: chose {"ce_model": "minilm", "alpha": 0.2} inner=0.2626 outer=0.3065
+C5 outer fold 3: chose {"ce_model": "minilm", "alpha": 0.2} inner=0.3066 outer=0.1307
+C5 outer fold 4: chose {"ce_model": "minilm", "alpha": 0.3} inner=0.2736 outer=0.2797
+== C5: nested 0.2557 (SE 0.0366) in 75s
+C1 outer fold 0: chose {"n_estimators": 100, "num_leaves": 7, "max_negatives": null} inner=0.1884 outer=0.1473
+C1 outer fold 1: chose {"n_estimators": 100, "num_leaves": 7, "max_negatives": 50} inner=0.2297 outer=0.1683
+C1 outer fold 2: chose {"n_estimators": 50, "num_leaves": 31, "max_negatives": 25} inner=0.1668 outer=0.2648
+C1 outer fold 3: chose {"n_estimators": 100, "num_leaves": 31, "max_negatives": 50} inner=0.2491 outer=0.1646
+C1 outer fold 4: chose {"n_estimators": 50, "num_leaves": 7, "max_negatives": 25} inner=0.2247 outer=0.1975
+== C1: nested 0.1885 (SE 0.0207) in 323s
+C3 outer fold 0: chose {"n_estimators": 50, "num_leaves": 31, "max_negatives": null, "alpha": 0.6} inner=0.2274 outer=0.2342
+C3 outer fold 1: chose {"n_estimators": 50, "num_leaves": 7, "max_negatives": null, "alpha": 0.5} inner=0.2604 outer=0.1700
+C3 outer fold 2: chose {"n_estimators": 200, "num_leaves": 31, "max_negatives": 50, "alpha": 0.8} inner=0.2164 outer=0.3061
+C3 outer fold 3: chose {"n_estimators": 100, "num_leaves": 15, "max_negatives": 50, "alpha": 0.3} inner=0.2762 outer=0.1473
+C3 outer fold 4: chose {"n_estimators": 200, "num_leaves": 7, "max_negatives": 25, "alpha": 0.2} inner=0.2524 outer=0.2144
+== C3: nested 0.2144 (SE 0.0276) in 1644s
+C2 outer fold 0: chose {"n_estimators": 50, "num_leaves": 31, "max_negatives": 50, "init_lambda": 2.0} inner=0.2056 outer=0.2353
+C2 outer fold 1: chose {"n_estimators": 50, "num_leaves": 15, "max_negatives": 50, "init_lambda": 5.0} inner=0.2568 outer=0.1434
+C2 outer fold 2: chose {"n_estimators": 50, "num_leaves": 15, "max_negatives": 50, "init_lambda": 5.0} inner=0.2034 outer=0.2806
+C2 outer fold 3: chose {"n_estimators": 50, "num_leaves": 31, "max_negatives": 50, "init_lambda": 5.0} inner=0.2708 outer=0.1507
+C2 outer fold 4: chose {"n_estimators": 50, "num_leaves": 7, "max_negatives": 25, "init_lambda": 5.0} inner=0.2415 outer=0.2039
+== C2: nested 0.2028 (SE 0.0258) in 173s
+C4 outer fold 0: chose {"n_estimators": 50, "num_leaves": 15, "max_negatives": 50, "ce_set": "both"} inner=0.2546 outer=0.2077
+C4 outer fold 1: chose {"n_estimators": 100, "num_leaves": 31, "max_negatives": 50, "ce_set": "both"} inner=0.2827 outer=0.2109
+C4 outer fold 2: chose {"n_estimators": 100, "num_leaves": 15, "max_negatives": 25, "ce_set": "minilm"} inner=0.2345 outer=0.3112
+C4 outer fold 3: chose {"n_estimators": 50, "num_leaves": 15, "max_negatives": 50, "ce_set": "minilm"} inner=0.2990 outer=0.1690
+C4 outer fold 4: chose {"n_estimators": 100, "num_leaves": 7, "max_negatives": 25, "ce_set": "both"} inner=0.2528 outer=0.1953
+== C4: nested 0.2188 (SE 0.0242) in 262s
+  candidate  nested_cv  nested_se  non_nested_seed42  non_nested_seedavg  grid_size                                          folds  runtime_s
+0        C5   0.255663   0.036625           0.274850            0.274850         22   [0.33899, 0.2224, 0.30655, 0.13071, 0.27966]       75.3
+1        C1   0.188489   0.020704           0.225188            0.212573         27    [0.1473, 0.16831, 0.26477, 0.1646, 0.19747]      323.2
+2        C3   0.214403   0.027643           0.246102            0.229464        297  [0.23417, 0.17002, 0.30613, 0.14726, 0.21443]     1643.7
+3        C2   0.202762   0.025842           0.238151            0.223778         18   [0.23531, 0.14337, 0.28057, 0.15066, 0.2039]      173.0
+4        C4   0.218837   0.024241           0.266120            0.246549         24  [0.20768, 0.21094, 0.31121, 0.16902, 0.19534]      261.5
