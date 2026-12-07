@@ -117,6 +117,14 @@ Each entry gives: **finding → evidence → resolution (the canonical value fro
    | S5 (50 trees, 31 leaves, A2 config) | 0.22137 | **0.21848** |
 
    The hybrid plan quotes 0.2277 / 0.2214, which are the query-mean values. Tables from Phase 2 onward use the domain-macro column. The model is unchanged: the new module reproduces 0.22137 exactly under the query-mean convention.
+
+   **Canonical convention (confirmed by the user, 2026-12-08):**
+   - **Headline:** domain-macro nDCG@10 within each held-out fold, then the mean over the 5 folds. Dense-256 = **0.22609**, S5 = **0.21848**.
+   - **Per-domain columns:** the per-domain mean within each fold, then the mean over folds. The three domain values therefore average exactly to the headline. This is enforced by tests in `tests/test_a3h_cv.py` and `tests/test_a3h_selection.py`, within 1e-9.
+   - Seed-averaged tables average these per-seed values over seeds.
+   - **Footnote** wherever per-domain CV values appear: "per-domain CV = mean over folds of within-fold domain means".
+   - Earlier drafts of `selection_report.md` used per-domain query means over all of a domain's train queries. Those were regenerated.
+   - **Source of numbers:** the hybrid plan's 0.2277 / 0.2214 are superseded, because they came from the query-mean diagnostic in `cv_qrels_diagnostic.json`. The paper and slides take these numbers only from `results_macros.tex`, never from the plan text.
 3. **Reproducible LightGBM:** `deterministic=True`, `force_row_wise=True`, `n_jobs=4` (`core.lgb_params`). This changes no numbers (item 2).
 4. **`.gitattributes`:** `outputs/**/checkpoints/*.txt -text`. The checkpoints were re-checked out with LF, and `lgb.Booster(model_file=…)` now loads them natively (fixes P0-14). The CRLF-safe loader `core.load_booster` stays as a fallback.
 5. **`tests/test_maxp.py`:** skips when the Colab MaxP embeddings are absent (hybrid §5.1). This is the only edit to a pre-existing test.

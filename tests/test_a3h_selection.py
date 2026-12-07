@@ -97,3 +97,16 @@ def test_c5_alpha_one_is_dense_and_c4_runs():
     feats = C.FEATURE_COLUMNS + C.ce_cols(["minilm"])
     p = C.fold_predictions_feats({"n_estimators": 5, "num_leaves": 7, "max_negatives": 25}, feats, pce, folds, 42)
     assert sum(len(v) for v in p.values()) == len(pce)
+
+
+def test_report_tables_per_domain_average_to_headline():
+    """The committed CV and selection tables obey P0-21 (when present)."""
+    from src.a3.core import ROOT
+    for path, head in ((ROOT / "outputs/a3/cv/cv_summary.csv", "cv_mean"),
+                       (ROOT / "outputs/a3/selection/selection_table.csv", "cv_seedavg")):
+        if not path.exists():
+            continue
+        t = pd.read_csv(path)
+        pre = "cv_" if head == "cv_mean" else "q_"
+        dom = t[[f"{pre}quant", f"{pre}law", f"{pre}workplace"]].mean(axis=1)
+        np.testing.assert_allclose(dom, t[head], atol=1e-9)

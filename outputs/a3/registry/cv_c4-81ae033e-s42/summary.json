@@ -1,0 +1,46 @@
+{
+  "run_id": "cv_c4-81ae033e-s42",
+  "experiment": "cv_c4",
+  "seed": 42,
+  "config_sha256": "81ae033e5497c5eb0eed8b061e018f172f3d98a5abd5b7224fc41d9be4083eae",
+  "git_commit": "367a094812f087be97d7a31a548547e731149035",
+  "git_dirty": true,
+  "started_utc": "2026-12-07T20:41:25+00:00",
+  "finished_utc": "2026-12-07T20:44:14+00:00",
+  "runtime_s": 169.08,
+  "peak_ram_mb": 232.8,
+  "platform": "Windows-11-10.0.26300-SP0",
+  "versions": {
+    "python": "3.13.5",
+    "lightgbm": "4.6.0",
+    "numpy": "2.4.4",
+    "pandas": "2.3.3",
+    "scikit-learn": "1.8.0",
+    "pytrec_eval-terrier": "0.5.10",
+    "pyarrow": "25.0.1",
+    "scipy": "1.18.1"
+  },
+  "results": {
+    "cv_ndcg10": {
+      "mean": 0.26611989999999996,
+      "sd": 0.060871907686870536,
+      "se": 0.0272227447015869,
+      "k": 5
+    },
+    "best_config": {
+      "n_estimators": 50,
+      "num_leaves": 15,
+      "max_negatives": 25,
+      "candidate": "C4",
+      "ce_set": "minilm",
+      "cv_mean": 0.26611989999999996,
+      "cv_sd": 0.060871907686870536,
+      "cv_se": 0.0272227447015869,
+      "folds": "[0.23847, 0.26808, 0.31771, 0.17882, 0.32752]",
+      "cv_law": 0.2574092,
+      "cv_quant": 0.1422081,
+      "cv_workplace": 0.3987424
+    },
+    "n_configs": 81
+  }
+}

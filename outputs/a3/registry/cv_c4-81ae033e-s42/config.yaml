@@ -1,0 +1,25 @@
+name: cv_c4
+kind: cv_c4
+seed: 42
+ce_set:
+- minilm
+- bge
+- both
+c1_grid:
+  n_estimators:
+  - 50
+  - 100
+  - 200
+  num_leaves:
+  - 7
+  - 15
+  - 31
+  max_negatives:
+  - 25
+  - 50
+  - all
+fixed:
+  learning_rate: 0.05
+  min_child_samples: 5
+  subsample: 0.8
+  colsample_bytree: 0.8

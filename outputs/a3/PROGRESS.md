@@ -25,7 +25,9 @@
 
 **Key numbers**
 - S5 = 0.18749 ± 0.01919 (ddof 0) = **± 0.02146 (ddof 1)**. Seeds 42–46: 0.17220 / 0.18956 / 0.17487 / 0.22397 / 0.17685.
-- Train-CV with **correct (full) qrels**: dense **0.2277** vs S5 **0.2214**. A2 reported 0.3003 vs 0.3026 using pool-only qrels, so the sign of the comparison reverses.
+- Train-CV with **correct (full) qrels**: dense **0.2261** vs S5 **0.2185**. A2 reported 0.3003 vs 0.3026 using pool-only qrels, so the sign of the comparison reverses.
+  - This uses the canonical convention: domain-macro per fold, then the mean over folds (DEVIATIONS P0-21).
+  - The earlier values 0.2277 / 0.2214 were a query-mean diagnostic (`outputs/a3/phase0/cv_qrels_diagnostic.json`). They are superseded.
 - 12/73 train queries (16%) have no gold document in the union pool.
 
 **Surprises**
@@ -68,7 +70,7 @@
 - Tests: 26 new tests in `tests/test_a3h_{metrics,trec,cv,leakage,determinism}.py`. **`pytest tests`: 46 passed, 1 skipped.**
 - Smoke run: `python -m src.a3.experiments --config configs/a3/hybrid/smoke_cv_dense256.yaml` gives Dense-256 corrected CV = **0.22609** (sample SD 0.07283, SE 0.03257), equal to the Phase 0 anchor. The registry entry is in `outputs/a3/registry/`. A second invocation is skipped.
 
-**Note on conventions** (DEVIATIONS P0-21): canonical corrected CV is domain-macro per fold: dense 0.22609 vs S5 0.21848. The hybrid plan's 0.2277 / 0.2214 are the query-mean values. The direction is unchanged.
+**Note on conventions** (DEVIATIONS P0-21): canonical corrected CV is domain-macro per fold: dense 0.22609 vs S5 0.21848. The hybrid plan's 0.2277 / 0.2214 were a query-mean diagnostic and are superseded; numbers in the paper and slides come only from `results_macros.tex`.
 
 **Next: checkpoint 2.** Corrected CV of the references (Dense-256, BM25, TF-IDF, Dense-512 and BM25-Clean from the prior team) and C1–C3 grids, plus the old-vs-corrected A2 grid table. No torch needed.
 ## Checkpoint 2: corrected CV of references + C1–C3 (2026-12-08)
@@ -112,3 +114,22 @@ Train only (no dev data read). Report: `outputs/a3/cv/CV_REPORT.md`. Tables: `ou
   - Report: `outputs/a3/selection/selection_report.md`.
 
 **Next:** when the scores are back, run `verify` → `cv_c4` → `cv_c5` → the draft selection with C1–C5. Then **checkpoint 4**: show `selection_report.md`, freeze, and write `PROTOCOL_A3.md` before any dev run.
+
+## Checkpoint 4 (in progress): C4/C5 CV and draft selection with all candidates (2026-12-08)
+- **Cross-encoder scores verified** (`python -m src.a3.ce_inputs verify`):
+  - 20,032 rows; no NaNs; no duplicate keys; content hash `655d4af2…` matches.
+  - Tesla T4 run. Model commits: MiniLM `233902d2…`, BGE `2cfc18c9…`.
+  - Determinism re-score: maximum |Δ| 1.4e-6 (MiniLM) and 1.5e-5 (BGE).
+  - T4 latency: 7.1 ms/pair (MiniLM) and 32.0 ms/pair (BGE).
+  - Metadata and the score-file sha256 are in `outputs/a3/ce/`.
+- **C5 corrected CV:** best is MiniLM with α=0.3, **0.2748** (deterministic). The BGE best is 0.2353, and α=1 equals dense (0.2261).
+- **C4 corrected CV:** best is MiniLM features with 50 trees, 15 leaves and 25 negatives: 0.2661 on seed 42 and **0.2465** seed-averaged.
+- **Draft selection (C1–C5; NOT frozen):**
+  - The leader is **C5**, and it clearly beats every simpler candidate (all CIs exclude 0). Selected: **C5**.
+  - C5 vs Dense-256: Δ +0.0463, CI [+0.0060, +0.0896].
+  - Report: `outputs/a3/selection/selection_report.md`.
+- **Conventions:**
+  - The P0-21 canonical per-domain convention is applied, and both reports are regenerated.
+  - New tests check that the per-domain values average to the headline. **`pytest tests`: 56 passed, 1 skipped.**
+  - PROGRESS key numbers are corrected to 0.2261 / 0.2185.
+- **Waiting for:** the user's review of `selection_report.md`, then `--freeze` and `PROTOCOL_A3.md`. No dev evaluation has been run.

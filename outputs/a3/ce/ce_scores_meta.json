@@ -1,0 +1,37 @@
+{
+  "content_sha256": "655d4af2c598113bd058dbc60eb272d95218740949bc2745846f991a8a374761",
+  "input_bundle_sha256": "7ce0b2ea22f82126031f68739ec0f7f97c9a3ffcc9de80209172600246bdf14d",
+  "models": {
+    "minilm": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+    "bge": "BAAI/bge-reranker-base"
+  },
+  "model_revisions": {
+    "cross-encoder/ms-marco-MiniLM-L-6-v2": "233902d25c440f23af6f7d6e94d2946bac0bee0a",
+    "BAAI/bge-reranker-base": "2cfc18c9415c912f9d8155881c133215df768a70"
+  },
+  "max_length": 512,
+  "truncation": "longest_first",
+  "dtype": "float32",
+  "score": "raw logit",
+  "gpu": "Tesla T4",
+  "torch": "2.14.1+cu130",
+  "transformers": "5.24.1",
+  "python": "3.13.16",
+  "timing": {
+    "minilm": {
+      "total_s": 142.68,
+      "ms_per_pair": 7.123,
+      "ms_per_pair_single_query_median": 6.537,
+      "batch_size": 64,
+      "rescore_max_abs_diff": 1.430511474609375e-06
+    },
+    "bge": {
+      "total_s": 640.93,
+      "ms_per_pair": 31.995,
+      "ms_per_pair_single_query_median": 30.754,
+      "batch_size": 32,
+      "rescore_max_abs_diff": 1.4901161193847656e-05
+    }
+  },
+  "finished_utc": "2026-12-07T20:35:38+00:00"
+}

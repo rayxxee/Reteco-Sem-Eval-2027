@@ -1,41 +1,61 @@
 {
   "status": "DRAFT",
-  "leader": "C3",
-  "chosen": "C3",
-  "chosen_name": "C3 (dense/S5 interpolation)",
+  "leader": "C5",
+  "chosen": "C5",
+  "chosen_name": "C5 (dense/cross-encoder interpolation)",
   "chosen_config": {
-    "n_estimators": 100,
-    "num_leaves": 31,
-    "max_negatives": 50,
+    "ce_model": "minilm",
     "alpha": 0.3,
-    "source": "best seed-42 config of outputs/a3/cv/cv_c3.csv"
+    "deterministic": true,
+    "source": "best config of outputs/a3/cv/cv_c5.csv"
   },
-  "candidates_missing": [
-    "C5",
-    "C4"
-  ],
+  "candidates_missing": [],
   "steps": [
     {
-      "leader": "C3",
+      "leader": "C5",
       "simpler": "C1",
-      "delta_macro": 0.017468679999999997,
-      "ci_lo": 0.001291314444444447,
-      "ci_hi": 0.03488988183333332,
-      "delta_query_mean": 0.017459013698630135,
-      "p_le_0": 0.0173,
+      "delta_macro": 0.06097270888888889,
+      "ci_lo": 0.019364929638888882,
+      "ci_hi": 0.10498355488888884,
+      "delta_query_mean": 0.061099589041095886,
+      "p_le_0": 0.0016,
+      "includes_0": false,
+      "n_boot": 10000,
+      "boot_seed": 20261208
+    },
+    {
+      "leader": "C5",
+      "simpler": "C3",
+      "delta_macro": 0.043504028888888886,
+      "ci_lo": 0.00648061847222222,
+      "ci_hi": 0.08208135802777776,
+      "delta_query_mean": 0.04364057534246575,
+      "p_le_0": 0.0108,
+      "includes_0": false,
+      "n_boot": 10000,
+      "boot_seed": 20261208
+    },
+    {
+      "leader": "C5",
+      "simpler": "C2",
+      "delta_macro": 0.04889396555555555,
+      "ci_lo": 0.010568365638888891,
+      "ci_hi": 0.08997445580555555,
+      "delta_query_mean": 0.049112328767123285,
+      "p_le_0": 0.006,
       "includes_0": false,
       "n_boot": 10000,
       "boot_seed": 20261208
     }
   ],
   "vs_dense": {
-    "C3": {
-      "delta_macro": 0.002778898888888886,
-      "ci_lo": -0.033013991888888886,
-      "ci_hi": 0.03514568694444442,
-      "delta_query_mean": 0.0032292876712328752,
-      "p_le_0": 0.4258,
-      "includes_0": true,
+    "C5": {
+      "delta_macro": 0.04628292777777777,
+      "ci_lo": 0.006029093194444443,
+      "ci_hi": 0.08957842513888889,
+      "delta_query_mean": 0.04686986301369863,
+      "p_le_0": 0.0115,
+      "includes_0": false,
       "n_boot": 10000,
       "boot_seed": 20261208
     }
@@ -46,7 +66,7 @@
     "se": 0.03257275125419678,
     "k": 5
   },
-  "git_commit": "de4f69a771b72f042eed5bd09fb94ebad672f50d",
-  "utc": "2026-12-07T20:08:13+00:00",
+  "git_commit": "367a094812f087be97d7a31a548547e731149035",
+  "utc": "2026-12-07T20:45:24+00:00",
   "rule": "DEVIATIONS CP2-1"
 }

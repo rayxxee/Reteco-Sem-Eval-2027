@@ -124,6 +124,15 @@ def select(table: pd.DataFrame, per_query: pd.DataFrame):
     return leader, chosen, steps
 
 
+FOOTNOTE = "per-domain CV = mean over folds of within-fold domain means"
+
+
+def per_domain_cv(pq: pd.DataFrame) -> dict:
+    """Canonical per-domain CV (DEVIATIONS P0-21): within-fold domain means, then the mean over folds.
+    The domains' values average exactly to the headline (mean over folds of the fold domain-macro)."""
+    return pq.groupby(["fold", "domain"])["ndcg10"].mean().groupby("domain").mean().to_dict()
+
+
 def _git():
     return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
 
@@ -168,7 +177,8 @@ def main(argv=None):
     for c in cfgs:
         v = seed_cv[seed_cv.candidate == c]["cv"]
         st = seed_stats(v) if len(v) > 1 else {"mean": float(v.iloc[0]), "sd": 0.0, "n": 1}
-        dom = allpq[allpq.candidate == c].groupby("domain")["ndcg10"].mean()
+        sub = allpq[allpq.candidate == c]
+        dom = pd.DataFrame([per_domain_cv(g) for _, g in sub.groupby("seed")]).mean()   # seed-averaged
         table.append({"candidate": c, "name": NAMES[c], "cv_seedavg": st["mean"], "sd_over_seeds": st["sd"],
                       "n_seeds": st["n"], "seed_min": float(v.min()), "seed_max": float(v.max()),
                       **{f"q_{d}": float(dom[d]) for d in dom.index},
@@ -215,10 +225,10 @@ def write_report(res, table, dense, cfgs):
     for _, r in table.sort_values("cv_seedavg", ascending=False).iterrows():
         md.append(f"| {r['name']} | {f(r.cv_seedavg)} | {f(r.sd_over_seeds)} | {r.n_seeds} | {f(r.seed_min)}–{f(r.seed_max)} | "
                   f"{r.minus_dense:+.4f} | {f(r.q_quant)} | {f(r.q_law)} | {f(r.q_workplace)} | `{r.config}` |")
-    dq = dense.per_query.groupby("domain")["ndcg10"].mean()
+    dq = per_domain_cv(dense.per_query)
     md.append(f"| Dense-256 (frozen, reference) | {f(dense.stats['mean'])} | — | — | — | — | {f(dq['quant'])} | {f(dq['law'])} | "
               f"{f(dq['workplace'])} | A1 saved run |")
-    md += ["", "Per-domain columns are query means over the domain's train queries (out-of-fold, seed-averaged).", "",
+    md += ["", f"Per-domain columns: {FOOTNOTE} (seed-averaged for candidates); the three values average exactly to the CV column.", "",
            "## Paired comparisons (leader − simpler; 73 queries; 95% CI; 10,000 domain-stratified resamples)", ""]
     if res["steps"]:
         md += ["| Leader | Simpler | Δ macro | 95% CI | Δ query-mean | CI includes 0 → |", "|---|---|---|---|---|---|"]

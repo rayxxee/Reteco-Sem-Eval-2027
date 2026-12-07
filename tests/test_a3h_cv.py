@@ -74,3 +74,23 @@ def test_pool_dense_ranking_equals_dense_run_at_10(pool):
     a = cv.cv_reference("dense256", run=run)
     b = cv.cv_reference("dense256")
     assert a.fold_macro == pytest.approx(b.fold_macro, abs=1e-9)
+
+
+@needs_data
+def test_per_domain_cv_columns_average_to_headline(pool):
+    """P0-21: per-domain CV = mean over folds of within-fold domain means; they average to the headline."""
+    import numpy as np
+    from src.a3.selection import per_domain_cv
+    for r in (cv.cv_reference("dense256"),
+              cv.cv_pool_system(lambda: cv.LambdaRankSystem(FEATURE_COLUMNS, n_estimators=10, num_leaves=7), pool, seed=42)):
+        dom = {d: np.mean([f[d] for f in r.fold_per_domain]) for d in r.fold_per_domain[0]}
+        assert np.mean(list(dom.values())) == pytest.approx(r.stats["mean"], abs=1e-9)
+        pd_dom = per_domain_cv(r.per_query)
+        assert np.mean(list(pd_dom.values())) == pytest.approx(r.stats["mean"], abs=1e-9)
+        for d in dom:
+            assert pd_dom[d] == pytest.approx(dom[d], abs=1e-12)
+
+
+@needs_data
+def test_dense256_canonical_headline_and_s5():
+    assert cv.cv_reference("dense256").stats["mean"] == pytest.approx(0.22609, abs=1e-5)

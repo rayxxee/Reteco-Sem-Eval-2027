@@ -121,7 +121,8 @@ def main():
     md = ["# Checkpoint 2: corrected train-CV (references + C1–C3)", "",
           "Train data only (73 queries, frozen folds `data/splits/train_cv_folds.csv`). Each held-out fold is scored against the "
           "full official train qrels, domain-macro nDCG@10; mean, **sample SD** and **SE = SD/√5** over the 5 folds. "
-          "Model seed 42 for the grids. No dev data was read.", "",
+          "Model seed 42 for the grids. No dev data was read. Per-domain columns: per-domain CV = mean over folds of "
+          "within-fold domain means (they average exactly to the CV column).", "",
           "## Summary (best configuration per candidate)", "",
           "| System | Provenance | CV nDCG@10 | SD | SE | quant | law | workplace | Config |", "|---|---|---|---|---|---|---|---|---|"]
     for _, r in summ.sort_values("cv_mean", ascending=False).iterrows():
