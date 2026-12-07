@@ -1,0 +1,23 @@
+system,group,provenance
+proposed_final,proposed,this work; deterministic; frozen at b7e9f0c
+C1,candidate,this work; non-chosen candidate
+C2,candidate,this work; non-chosen candidate
+C3,candidate,this work; non-chosen candidate
+C4,candidate,this work; non-chosen candidate
+S5_harness,comparison,A2 configuration retrained in the A3 harness
+E1_minilm,comparison,this work; zero-shot CE over Dense-256 top-100; deterministic
+E1_bge,comparison,this work; zero-shot CE over Dense-256 top-100; deterministic
+S1_random,comparison,"A2 trivial baseline logic, re-run"
+S1_len_shortest,comparison,"A2 trivial baseline logic, re-run; deterministic"
+S1_len_longest,comparison,"A2 trivial baseline logic, re-run; deterministic"
+BM25,comparison,A1 saved run (starter-kit BM25); deterministic
+TFIDF,comparison,A1 saved run; deterministic
+Dense256,comparison,"A1 saved run (frozen bge-small, 256 tokens); deterministic"
+S3,comparison,A2 saved runs
+S5,comparison,A2 saved runs (as published)
+Dense512,prior,Prior-team-A3 (re-scored); not regenerable locally
+BM25_clean,prior,Prior-team-A3 (re-scored); not regenerable locally
+CE_MiniLM_k20_prior,prior,"Prior-team-A3 (re-scored); not regenerable locally; possibly dev-informed (k=20 is the dev-best depth, AUDIT X5)"
+CE_BGE_k20_prior,prior,"Prior-team-A3 (re-scored); not regenerable locally; possibly dev-informed (k=20, AUDIT X5)"
+FT_BGE_hardneg,prior,Prior-team-A3 (re-scored); not regenerable locally; fine-tuned dense (prior work)
+PriorTeamA3_system,prior,Prior-team-A3 (re-scored); not regenerable locally; possibly dev-informed

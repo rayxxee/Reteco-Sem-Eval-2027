@@ -133,3 +133,56 @@ Train only (no dev data read). Report: `outputs/a3/cv/CV_REPORT.md`. Tables: `ou
   - New tests check that the per-domain values average to the headline. **`pytest tests`: 56 passed, 1 skipped.**
   - PROGRESS key numbers are corrected to 0.2261 / 0.2185.
 - **Waiting for:** the user's review of `selection_report.md`, then `--freeze` and `PROTOCOL_A3.md`. No dev evaluation has been run.
+
+## Checkpoint 4: selection frozen (2026-12-08)
+- **Selection:** approved by the user and frozen: **Proposed (final) = C5**, Dense-256 + MiniLM cross-encoder at α=0.3. Commit `b7e9f0c`.
+- **Pre-registration:** `outputs/a3/PROTOCOL_A3.md`, committed at `494e26d` before any A3 dev evaluation. It records the hypotheses, the dev system list, the Holm families and the ablation list.
+- **Nested-CV estimate:** requested by the user and running (`src/a3/nested_cv.py`). It does not change the selection.
+
+## Checkpoint 5: the single dev evaluation (2026-12-08)
+- Run with `python -m src.a3.dev_eval`.
+- **Outputs:**
+  - `outputs/a3/dev/per_query.csv`: 22 systems, every seed;
+  - `outputs/a3/dev/runs/`: runs written by this harness, validated;
+  - `outputs/a3/dev_eval.log`.
+- **Crash re-run:** the first invocation crashed on a wrong prior-team file name (FT-BGE) after scoring the other systems. The re-run scored the same systems with identical results. No system or configuration changed.
+- **S5 retrained in the A3 harness reproduces the published A2 S5 dev runs exactly**, seed by seed (0.1875 ± 0.0215).
+
+**Dev nDCG@10 (macro; mean ± sample SD over seeds where seeded):**
+
+| System | Dev | quant | law | workplace |
+|---|---|---|---|---|
+| Prior-team-A3 system (possibly dev-informed) | 0.3105 ± 0.0076 | 0.1147 | 0.3930 | 0.4237 |
+| FT-BGE hard negatives (prior; 3 seeds) | 0.3059 ± 0.0039 | 0.1046 | 0.3781 | 0.4349 |
+| **Proposed (final)** (deterministic) | **0.3041** | 0.1316 | 0.4174 | 0.3632 |
+| CE-MiniLM@20 over Dense-512 (prior; k chosen on dev) | 0.3032 | | | |
+| C4 | 0.2925 ± 0.0158 | | | |
+| E1-MiniLM (ours, zero-shot over Dense-256 top-100) | 0.2861 | | | |
+| Dense-512 (prior) | 0.2711 | | | |
+| Dense-256 | 0.2431 | 0.0919 | 0.3697 | 0.2676 |
+| C2 | 0.2430 ± 0.0290 | | | |
+| E1-BGE | 0.2243 | | | |
+| C3 | 0.2154 ± 0.0107 | | | |
+| C1 | 0.1982 ± 0.0259 | | | |
+| S5 | 0.1875 ± 0.0215 | | | |
+| TF-IDF | 0.1474 | | | |
+| BM25-Clean | 0.1376 | | | |
+| S3 | 0.0541 | | | |
+| BM25 | 0.0159 | | | |
+| S1 (random and length priors) | 0.0000 | | | |
+
+**Primary Holm family** (domain-macro Δ, 95% domain-stratified bootstrap CI, sign-flip permutation p, Holm):
+
+| Comparison | Δ | 95% CI | p_Holm |
+|---|---|---|---|
+| Proposed (final) vs Dense-256 | +0.0610 | [+0.0193, +0.1115] | **0.013** (W/T/L 12/18/2; 12 both-zero) |
+| Proposed (final) vs S5 | +0.1166 | | 0.0015 |
+| Proposed (final) vs S3 | +0.2500 | | 0.0006 |
+| Proposed (final) vs BM25 | +0.2882 | | 0.0006 |
+| Dense-256 vs BM25 | +0.2272 | | 0.0006 |
+| Proposed (final) vs Dense-512 | +0.0330 | [−0.0145, +0.0875] | 0.24 (n.s.) |
+
+**Observations:**
+- H6 is supported on dev. The dev Δ vs Dense-256 (+0.061) matches the train-CV estimate (+0.046).
+- The ranking of the candidates on dev (C5 > C4 > C2 > C3 > C1) is the same as their corrected-CV ranking.
+- The prior team's systems are within about 0.01 of Proposed (final). They are possibly dev-informed and not significantly different (secondary family; see the Phase 3 statistics).
