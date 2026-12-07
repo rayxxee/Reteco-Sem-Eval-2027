@@ -100,6 +100,27 @@ Each entry gives: **finding → evidence → resolution (the canonical value fro
 ## P0-13: Python 3.13 instead of 3.12
 - Chosen by you (Phase 0 planning). Logged under P0-6.
 
+## P0-20: Frozen CV folds (Phase 1)
+- `data/splits/train_cv_folds.csv` holds `StratifiedGroupKFold(5, shuffle=True, random_state=42)` over the 73 official train queries.
+- It uses the same input order as A2 (the unique (domain, query_id) in the row order of the A2 train feature matrix), so **the folds equal A2's folds** (asserted in `tests/test_a3h_cv.py`).
+- Every fold contains all three domains: 4–5 queries per domain per fold.
+- Every A3 candidate and reference system uses this file (A3_HYBRID_PLAN §2.1).
+- Qid lists are in `data/splits/{train,dev}_qids_{domain}.txt`.
+
+## P0-21: Conventions adopted in Phase 1
+1. **Seed variation:** sample SD (ddof=1), captioned "sample SD over n seeds" (`src/a3/core.seed_stats`). CV variation: sample SD over the 5 folds and SE = SD/√5 (`fold_stats`).
+2. **Corrected-CV aggregation**, as in hybrid §2.2: within each held-out fold, domain-macro over the **full** train qrels; then mean / SD / SE over the 5 folds. The Phase 0 diagnostic (P0-18) used a *query mean* within each fold. Both conventions give the same direction:
+
+   | Train-CV nDCG@10 | Query mean per fold (P0-18) | **Domain-macro per fold (canonical from now on)** |
+   |---|---|---|
+   | Frozen Dense-256 | 0.22773 | **0.22609** |
+   | S5 (50 trees, 31 leaves, A2 config) | 0.22137 | **0.21848** |
+
+   The hybrid plan quotes 0.2277 / 0.2214, which are the query-mean values. Tables from Phase 2 onward use the domain-macro column. The model is unchanged: the new module reproduces 0.22137 exactly under the query-mean convention.
+3. **Reproducible LightGBM:** `deterministic=True`, `force_row_wise=True`, `n_jobs=4` (`core.lgb_params`). This changes no numbers (item 2).
+4. **`.gitattributes`:** `outputs/**/checkpoints/*.txt -text`. The checkpoints were re-checked out with LF, and `lgb.Booster(model_file=…)` now loads them natively (fixes P0-14). The CRLF-safe loader `core.load_booster` stays as a fallback.
+5. **`tests/test_maxp.py`:** skips when the Colab MaxP embeddings are absent (hybrid §5.1). This is the only edit to a pre-existing test.
+
 ## Cross-reference: existing A3 deviations (`outputs/a3/deviations.md`)
 | ID | Summary | Phase 0 status |
 |---|---|---|

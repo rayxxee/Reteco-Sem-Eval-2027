@@ -44,4 +44,30 @@
    - Beamer or PowerPoint, and the speaker split;
    - whether there is a test-phase submission.
 
-**Next: Phase 1** (infrastructure: run registry, metrics wrapper, full-qrels CV, tests including the leakage and determinism tests, `.gitattributes` fix), after your decision on question 1.
+## Phase 1: Infrastructure (hybrid plan §5.1; checkpoint 1, 2026-12-08)
+
+**Done**
+- New modules, with no clash with the prior-team `src/a3/*` files:
+  - `src/a3/core.py`: constants, `config_hash`, CRLF-safe `load_booster`, `seed_stats` (ddof=1), `fold_stats` (SD and SE), reproducible `lgb_params`.
+  - `src/a3/metrics.py`: per-query evaluation over every qrels query, `macro` / `query_mean`, a strict TREC writer and validator.
+  - **`src/a3/cv_corrected.py`:**
+    - frozen folds;
+    - full-qrels fold scoring;
+    - leakage guards (`assert_train_only`, `assert_fit_scope`, `inner_split`);
+    - reference runs with provenance labels;
+    - `LambdaRankSystem` (with an optional `init_score`, for C2);
+    - `cv_pool_system`, `grid_cv`.
+  - `src/a3/run_registry.py`: run ID, config hash, git commit and dirty flag, timestamps, runtime, peak RAM, versions, `index.csv`, idempotent.
+  - `src/a3/cache.py`: content-addressed parquet cache.
+  - `src/a3/experiments.py`: single entry point. Kind `cv_reference` only; the other kinds are added at their checkpoints.
+- Frozen folds: `data/splits/train_cv_folds.csv` (= A2 folds) and the qid lists.
+- Repo fixes:
+  - `.gitattributes` (boosters load natively; P0-14);
+  - `.gitignore` now admits `data/splits/` (the corpus stays ignored);
+  - `test_maxp` skips when its embeddings are absent.
+- Tests: 26 new tests in `tests/test_a3h_{metrics,trec,cv,leakage,determinism}.py`. **`pytest tests`: 46 passed, 1 skipped.**
+- Smoke run: `python -m src.a3.experiments --config configs/a3/hybrid/smoke_cv_dense256.yaml` gives Dense-256 corrected CV = **0.22609** (sample SD 0.07283, SE 0.03257), equal to the Phase 0 anchor. The registry entry is in `outputs/a3/registry/`. A second invocation is skipped.
+
+**Note on conventions** (DEVIATIONS P0-21): canonical corrected CV is domain-macro per fold: dense 0.22609 vs S5 0.21848. The hybrid plan's 0.2277 / 0.2214 are the query-mean values. The direction is unchanged.
+
+**Next: checkpoint 2.** Corrected CV of the references (Dense-256, BM25, TF-IDF, Dense-512 and BM25-Clean from the prior team) and C1–C3 grids, plus the old-vs-corrected A2 grid table. No torch needed.
