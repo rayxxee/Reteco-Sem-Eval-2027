@@ -1,0 +1,2 @@
+run_id,experiment,seed,config_sha256,git_commit,git_dirty,finished_utc,runtime_s,peak_ram_mb
+smoke_cv_dense256-dd9d70b0,smoke_cv_dense256,,dd9d70b025120618d440652650f457dec77256a53ae60a4581e75b49f26c6f71,394bfe1ab5d30154c9ed761f4222db264010a869,False,2026-12-07T19:47:14+00:00,0.37,159.4
