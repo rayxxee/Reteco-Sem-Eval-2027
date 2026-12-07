@@ -226,3 +226,19 @@ Train only (no dev data read). Report: `outputs/a3/cv/CV_REPORT.md`. Tables: `ou
   - In C4, the MiniLM features rank 2nd, 4th and 5th by SHAP.
   - The SHAP regression analysis (Phase 5) shows `len_doc` among the top features pushing gold down in 5 of the 10 queries where S5 < Dense.
 - **Post-hoc** (pre-registered ablation, but it suggests a variant): restricting Proposed (final) to the Dense@100 pool gives dev 0.3180 (+0.014, n.s.). It is not adopted; Proposed (final) stays frozen.
+
+## Phase 6: comparison and efficiency (2026-12-08)
+- **Code:** `src/a3/comparison_a3h.py` and `src/a3/efficiency_a3h.py`.
+- **Outputs:** `outputs/a3/hybrid/results/{external_comparison,efficiency}.csv`, and `outputs/a3/hybrid/references_verified.bib` (TEMPO entry).
+- **Internal (direct) comparison:** all systems are evaluated in one harness on identical data and qrels (Phase 3 tables).
+- **External comparison, verified by web fetch / local files** (none from memory):
+  - **Official RETECO BM25** (v1.1, dev; starter kit `BASELINE_RESULTS.md`): quant 0.0237, law 0.0574, workplace 0.0230, **3-domain macro 0.0347** (direct). This is exactly A1's "BM25 0.0347". Our harness BM25 (starter-kit Python BM25) is 0.0159. Both are now explained (P0-4).
+  - **TEMPO paper** (arXiv:2601.09523v1, Table 3): **approximate** only, because it uses the v1.0 corpus before deduplication, all queries, and an unstated split.
+    - 3-domain macro values computed here: BM25 0.071, BGE 0.236, E5 0.269, SFR 0.297, ReasonIR 0.291, Rader 0.326, DiVeR 0.367.
+    - Proposed (final), 0.304 on dev, sits between dense retrievers and the best reasoning retrievers, but is not directly comparable.
+  - **Same-thread documents:** TEMPO §3.2 describes hard negatives built from GPT-4o-generated Google queries. It does not describe documents from the question's own thread, so their origin is **TODO(human)** (ask the organisers or check the TEMPO repo).
+- **Efficiency:**
+  - LightGBM rerankers: about 4 ms/query on CPU; training on all 73 queries takes 0.4 s; S5 has 1,550 leaf values.
+  - Proposed (final): the interpolation costs about 3 ms/query, but it needs MiniLM scores (22.7M parameters, frozen). On a T4 they take 6.5 ms/pair: about 1.26 s/query for the union pool (192 pairs) or 0.65 s for the dense top-100.
+  - BGE-reranker (278M parameters): about 5.9 s/query.
+  - Dense encoding cost is TODO(human), because it can't be measured without torch.
