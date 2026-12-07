@@ -1,0 +1,17 @@
+source,system,has_year,n_queries,mean_ndcg10
+dev,S5_ref,False,25,0.19640112
+dev,S5_ref,True,7,0.17461457142857142
+dev,A1_no_temporal,False,25,0.18879096
+dev,A1_no_temporal,True,7,0.18334485714285714
+dev,P_final,False,25,0.3079552
+dev,P_final,True,7,0.3148857142857143
+dev,Dense256,False,25,0.2292848
+dev,Dense256,True,7,0.3140685714285714
+cv,S5_ref,False,52,0.2434848846153846
+cv,S5_ref,True,21,0.11012733333333333
+cv,A1_no_temporal,False,52,0.23395511538461541
+cv,A1_no_temporal,True,21,0.11099542857142856
+cv,P_final,False,52,0.3207280769230769
+cv,P_final,True,21,0.16439761904761904
+cv,Dense256,False,52,0.26585557692307693
+cv,Dense256,True,21,0.13734380952380953

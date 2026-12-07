@@ -186,3 +186,43 @@ Train only (no dev data read). Report: `outputs/a3/cv/CV_REPORT.md`. Tables: `ou
 - H6 is supported on dev. The dev Δ vs Dense-256 (+0.061) matches the train-CV estimate (+0.046).
 - The ranking of the candidates on dev (C5 > C4 > C2 > C3 > C1) is the same as their corrected-CV ranking.
 - The prior team's systems are within about 0.01 of Proposed (final). They are possibly dev-informed and not significantly different (secondary family; see the Phase 3 statistics).
+
+## Phase 3: results and statistics (2026-12-08)
+- **Code:** `src/a3/stats_a3h.py` and `src/a3/results_a3h.py`.
+- **Outputs** (`outputs/a3/hybrid/results/`): `main_table.csv` (dev metrics plus corrected train-CV), `significance.csv` (both Holm families as pre-registered), `robustness_long.csv` / `robustness_summary.csv`, `variance.csv`, `subgroups.csv`, `cv_per_query_all.csv`.
+- **Primary family:** unchanged from checkpoint 5.
+  - Proposed (final) beats Dense-256, S5, S3 and BM25 (all p_Holm ≤ 0.013).
+  - Dense-256 beats BM25.
+  - Proposed (final) vs Dense-512 is n.s. (+0.033, p_Holm 0.24).
+- **Secondary family** (27 tests, Holm):
+  - Significant: Proposed (final) > C1 (+0.106, p_Holm 0.029) and > BM25-Clean (+0.167, 0.003); A5a BM25@50 pool < S5 (−0.135, 0.005).
+  - Not significant: everything else, including the comparisons with the prior team's best systems (Δ −0.006 to +0.001) and with C4 (+0.012).
+- **Robustness** (signs over domains × metrics × dev/CV × seeds):
+  - Proposed (final) > Dense-256: positive in **16/16 dev and 14/16 train-CV** cells.
+  - Proposed (final) > S5: 96/96 dev and 93/96 CV.
+  - S5 < Dense-256: 65/80 dev and 61/80 CV.
+  - **The main conclusions hold on both evidence sources.**
+- **Corrected train-CV next to dev:**
+
+  | System | Dev | Train-CV |
+  |---|---|---|
+  | Proposed (final) | 0.3041 | 0.2748 |
+  | C4 | 0.2925 | 0.2465 |
+  | E1-MiniLM | 0.2861 | 0.2572 |
+  | Dense-512 | 0.2711 | 0.2087 |
+  | Dense-256 | 0.2431 | 0.2261 |
+  | S5 | 0.1875 | 0.2029 |
+
+## Phase 4: ablation interpretation (2026-12-08)
+- **Code:** `src/a3/ablation_interp_a3h.py`.
+- **Outputs:** `ablation_table.csv` (verdicts by the master-prompt rules), `feature_importance.csv` (gain plus exact TreeSHAP via LightGBM `pred_contrib`, 5 seeds; no `shap` install), `coverage.csv`, `a13_year_subset.csv`.
+- **Verdicts:**
+  - **Consistent contributor:** the union pool vs BM25@50 (A5a: −0.135 dev, −0.075 CV; pool recall explains it).
+  - **Weak / suggestive** (right sign everywhere, CI includes 0): dense features (A2: −0.056, 3/3 domains, 5/5 seeds; CI upper bound +0.002), the listwise objective (A4), lexical features (A3; dev and CV disagree in sign), the non-dense features (A10a), and for Proposed (final): the dense anchor (P_CEonly −0.021), MiniLM over BGE (P_BGE −0.028), and the union over the Dense@100 pool (P_densepool +0.014).
+  - **Inconclusive / inactive:** temporal features (A1, A10b; a query-year match fires on 3.3% of dev pairs, and only 7/32 dev queries contain a year), the Dense@100 vs union pool (A5b), and the negative-sampling ratio (A11).
+- **A13** (descriptive, n = 7 dev / 21 train): removing the temporal features does not hurt on year queries (dev 0.175 → 0.183; CV 0.110 → 0.111).
+- **Feature importance:**
+  - S5 relies mainly on `dense_score_norm`, `dense_rank`, `tfidf_cosine` and `len_doc` (a document-length shortcut ranks 4th by SHAP).
+  - In C4, the MiniLM features rank 2nd, 4th and 5th by SHAP.
+  - The SHAP regression analysis (Phase 5) shows `len_doc` among the top features pushing gold down in 5 of the 10 queries where S5 < Dense.
+- **Post-hoc** (pre-registered ablation, but it suggests a variant): restricting Proposed (final) to the Dense@100 pool gives dev 0.3180 (+0.014, n.s.). It is not adopted; Proposed (final) stays frozen.
