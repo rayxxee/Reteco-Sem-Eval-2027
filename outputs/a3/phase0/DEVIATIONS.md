@@ -121,6 +121,33 @@ Each entry gives: **finding → evidence → resolution (the canonical value fro
 4. **`.gitattributes`:** `outputs/**/checkpoints/*.txt -text`. The checkpoints were re-checked out with LF, and `lgb.Booster(model_file=…)` now loads them natively (fixes P0-14). The CRLF-safe loader `core.load_booster` stays as a fallback.
 5. **`tests/test_maxp.py`:** skips when the Colab MaxP embeddings are absent (hybrid §5.1). This is the only edit to a pre-existing test.
 
+## CP2-1: Selection rule refined (decided by the user on 2026-12-08)
+**When:** the rule was refined **after the C1–C3 train-CV, before any cross-encoder score exists and before any dev evaluation.**
+
+**Reason:** the unpaired fold SE ignores the fold difficulty that all candidates share. With SE ≈ 0.03, the rule as written ("within 1 SE → simpler") tied every candidate and would have selected C1, which is below frozen dense when seed-averaged (`outputs/a3/cv/CV_REPORT.md`).
+
+**Rule** (it replaces A3_HYBRID_PLAN §3 "within 1 SE"; implemented in `src/a3/selection.py`):
+1. **Leader:** the candidate with the highest **seed-averaged** corrected-CV macro nDCG@10 (seeds 42–46, frozen folds; mean over seeds of the 5-fold mean of fold-level domain-macro nDCG@10).
+2. **Paired comparison:** for each candidate simpler than the leader, in the order **C1 < C3 < C2 < C5 < C4**, compute the paired difference leader − simpler on the 73 train queries, using out-of-fold per-query nDCG@10 averaged over the 5 seeds. Estimate a **95% bootstrap CI** (10,000 resamples, stratified by domain; the statistic is the domain-macro mean difference).
+3. **Choice:** go through the simpler candidates in simplicity order. The first one whose CI includes 0 is chosen. If the leader clearly beats all of them, the leader is chosen.
+4. **Configurations:**
+   - C1 uses the corrected best configuration, **50 trees × 15 leaves** with 50 negatives per query. This is the corrected-CV best of the A2 grid (A2 settings). The C1 grid's own seed-42 maximum was 50×7 with all negatives (0.2252); it is reported but not used.
+   - C2–C5 use their best seed-42 grid configuration.
+   - Every candidate is then scored by its seed-averaged CV.
+5. **Dense-256 reference:** frozen Dense-256 is reported on the same folds in the selection table. Whatever is chosen, its dev result is reported as-is, even if it loses to dense.
+6. **Freeze:** the selection is not frozen until the C4/C5 CV results exist. `selection_report.md` is shown to the user (checkpoint 4) before any dev run.
+
+## CP2-2: Cross-encoder scores computed on Colab (torch gate; decided by the user on 2026-12-08)
+- **No local torch.** A Colab notebook (`colab/a3h_ce_scoring.ipynb`) scores every union-pool (query, document) pair: train 13,882 + dev 6,150. Two models are used, `cross-encoder/ms-marco-MiniLM-L-6-v2` and `BAAI/bge-reranker-base`, on a free T4.
+- **Why the union pool:** it contains each query's dense top-100, so "depth 100" holds. C4 (features) and C5 (interpolation) both need a score for every pool row.
+- **Input definition:** identical to the prior team's `src/a3/cross_encoder.py`:
+  - HTML stripped, whitespace collapsed, first 4,000 characters, for both query and document;
+  - `max_length=512`, truncation `longest_first`;
+  - raw logits (no sigmoid).
+- **Integrity:** the notebook reads a hashed input bundle built locally (`src/a3/ce_inputs.py`). The returned `ce_scores.parquet` records the input hash, the model commit hashes and the GPU. It is rejected locally if anything mismatches.
+- **Labels:** dev scores are computed in the same pass, but they carry no labels. They are not read until the frozen system is evaluated on dev.
+- **Latency:** cross-encoder latency in the efficiency section is measured on a **T4 GPU**, not on this CPU, and is labelled as such.
+
 ## Cross-reference: existing A3 deviations (`outputs/a3/deviations.md`)
 | ID | Summary | Phase 0 status |
 |---|---|---|

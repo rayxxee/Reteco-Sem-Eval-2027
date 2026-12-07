@@ -110,8 +110,26 @@ def run_cv_c2(cfg, force):
     return _grid_run(cfg, force, body)
 
 
+def run_cv_c4(cfg, force):
+    from src.a3 import candidates as C
+
+    def body(pool, folds, r):
+        pce = C.attach_ce(pool, "train")
+        return C.run_c4(pce, folds, seed=cfg.get("seed", 42), log=r.log), None, {}
+    return _grid_run(cfg, force, body)
+
+
+def run_cv_c5(cfg, force):
+    from src.a3 import candidates as C
+
+    def body(pool, folds, r):
+        pce = C.attach_ce(pool, "train")
+        return C.run_c5(pce, folds, log=r.log), None, {}
+    return _grid_run(cfg, force, body)
+
+
 KINDS = {"cv_reference": run_cv_reference, "cv_a2_grid": run_cv_a2_grid,
-         "cv_c1_c3": run_cv_c1_c3, "cv_c2": run_cv_c2}
+         "cv_c1_c3": run_cv_c1_c3, "cv_c2": run_cv_c2, "cv_c4": run_cv_c4, "cv_c5": run_cv_c5}
 
 
 def main(argv=None):

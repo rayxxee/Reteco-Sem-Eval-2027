@@ -1,0 +1,52 @@
+{
+  "status": "DRAFT",
+  "leader": "C3",
+  "chosen": "C3",
+  "chosen_name": "C3 (dense/S5 interpolation)",
+  "chosen_config": {
+    "n_estimators": 100,
+    "num_leaves": 31,
+    "max_negatives": 50,
+    "alpha": 0.3,
+    "source": "best seed-42 config of outputs/a3/cv/cv_c3.csv"
+  },
+  "candidates_missing": [
+    "C5",
+    "C4"
+  ],
+  "steps": [
+    {
+      "leader": "C3",
+      "simpler": "C1",
+      "delta_macro": 0.017468679999999997,
+      "ci_lo": 0.001291314444444447,
+      "ci_hi": 0.03488988183333332,
+      "delta_query_mean": 0.017459013698630135,
+      "p_le_0": 0.0173,
+      "includes_0": false,
+      "n_boot": 10000,
+      "boot_seed": 20261208
+    }
+  ],
+  "vs_dense": {
+    "C3": {
+      "delta_macro": 0.002778898888888886,
+      "ci_lo": -0.033013991888888886,
+      "ci_hi": 0.03514568694444442,
+      "delta_query_mean": 0.0032292876712328752,
+      "p_le_0": 0.4258,
+      "includes_0": true,
+      "n_boot": 10000,
+      "boot_seed": 20261208
+    }
+  },
+  "dense256_cv": {
+    "mean": 0.22609070000000003,
+    "sd": 0.07283488601857553,
+    "se": 0.03257275125419678,
+    "k": 5
+  },
+  "git_commit": "de4f69a771b72f042eed5bd09fb94ebad672f50d",
+  "utc": "2026-12-07T20:08:13+00:00",
+  "rule": "DEVIATIONS CP2-1"
+}

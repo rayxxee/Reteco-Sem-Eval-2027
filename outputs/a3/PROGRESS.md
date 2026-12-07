@@ -97,3 +97,18 @@ Train only (no dev data read). Report: `outputs/a3/cv/CV_REPORT.md`. Tables: `ou
   - **3/12 configs beat dense under the old scoring, 0/12 corrected**;
   - the corrected best A2 config is 50×15 (old best: 50×31).
 - **Tie-rule preview:** all three candidates are within 1 SE of the best (the SE is about 0.03), so the rule as written selects C1, which is below dense when seed-averaged. This must be decided before the selection is frozen (checkpoint 4).
+
+## Checkpoint 3: torch gate and selection rule (2026-12-08; decided by the user)
+- **Torch gate: Colab** (DEVIATIONS CP2-2). No local torch.
+  - `src/a3/ce_inputs.py` built `data/processed/a3h/ce/ce_inputs.zip`: 6.5 MB, 20,032 union-pool pairs for train and dev, no labels. Content hash `655d4af2…`, committed in `outputs/a3/ce/ce_inputs_manifest.json`.
+  - Notebook: `colab/a3h_ce_scoring.ipynb`, scoring with MiniLM and bge-reranker-base on a T4. Instructions: `colab/README_a3h_ce.md`.
+  - **Waiting for the user to run it** and copy `ce_scores.zip` back.
+- **Selection rule refined** before any cross-encoder score or dev evaluation (DEVIATIONS CP2-1). It uses the seed-averaged CV leader, then paired domain-stratified bootstrap CIs against simpler candidates. C1 = 50×15. Dense-256 is reported. Implemented in `src/a3/selection.py`.
+- C4/C5 code and configs are ready (`candidates.py`, `configs/a3/hybrid/cv_c{4,5}.yaml`), tested with synthetic scores. **`pytest tests`: 53 passed, 1 skipped.**
+- **Draft selection on C1–C3 only (not frozen):**
+  - C3 0.2295, C2 0.2238, C1 0.2126, seed-averaged; Dense-256 is 0.2261.
+  - The leader C3 clearly beats C1 (Δ +0.0175, 95% CI [+0.0013, +0.0349]), so the draft selects C3.
+  - C3 vs Dense-256: Δ +0.0028, CI [−0.0330, +0.0351], which is indistinguishable.
+  - Report: `outputs/a3/selection/selection_report.md`.
+
+**Next:** when the scores are back, run `verify` → `cv_c4` → `cv_c5` → the draft selection with C1–C5. Then **checkpoint 4**: show `selection_report.md`, freeze, and write `PROTOCOL_A3.md` before any dev run.

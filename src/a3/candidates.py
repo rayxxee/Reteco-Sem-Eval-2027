@@ -155,3 +155,85 @@ def run_c3(c1_preds: Dict[int, Dict[int, pd.DataFrame]], folds, log=print) -> pd
 
 def best_per_domain_table(df: pd.DataFrame) -> pd.DataFrame:
     return df.sort_values("cv_mean", ascending=False).head(1)
+
+
+# ── C3 helper, C4 / C5 (cross-encoder; need data/processed/a3h/ce/ce_scores.parquet) ─────────
+def mix(va: pd.DataFrame, a: float, other: np.ndarray) -> np.ndarray:
+    """alpha * dense_score_norm + (1 - alpha) * query-min-max(other)."""
+    return a * va["dense_score_norm"].to_numpy() + (1 - a) * qnorm(va, other)
+
+
+CE_MODELS = ["minilm", "bge"]
+C4_SETS = {"minilm": ["minilm"], "bge": ["bge"], "both": ["minilm", "bge"]}
+C5_ALPHAS = C3_ALPHAS
+
+
+def ce_cols(models) -> List[str]:
+    return [f"ce_{m}{s}" for m in models for s in ("", "_norm", "_z", "_rank")]
+
+
+def attach_ce(pool: pd.DataFrame, split: str, scores: Optional[pd.DataFrame] = None) -> pd.DataFrame:
+    """Add query-local cross-encoder features (raw logit, min-max, z, rank/pool size). Nothing is fitted."""
+    if scores is None:
+        from src.a3.ce_inputs import verify
+        scores = verify()
+    s = scores[scores["split"] == split][["domain", "query_id", "doc_id", *[f"ce_{m}" for m in CE_MODELS]]]
+    out = pool.merge(s, on=["domain", "query_id", "doc_id"], how="left", validate="one_to_one")
+    for m in CE_MODELS:
+        c = f"ce_{m}"
+        if out[c].isna().any():
+            raise ValueError(f"{c} missing for {int(out[c].isna().sum())} pool rows")
+        g = out.groupby("query_id")[c]
+        out[c + "_norm"] = qnorm(out, out[c].to_numpy())
+        out[c + "_z"] = ((out[c] - g.transform("mean")) / g.transform("std").replace(0, 1).fillna(1)).to_numpy()
+        out[c + "_rank"] = (g.rank(ascending=False, method="first") / g.transform("size")).to_numpy()
+    return out
+
+
+def _system_feats(cfg: dict, features: List[str]) -> cv.LambdaRankSystem:
+    return cv.LambdaRankSystem(features, n_estimators=cfg["n_estimators"], num_leaves=cfg["num_leaves"],
+                               max_negatives=cfg["max_negatives"], **A2_FIXED)
+
+
+def fold_predictions_feats(cfg, features, pool, folds, seed) -> Dict[int, pd.DataFrame]:
+    out = {}
+    for k in range(N_FOLDS):
+        tr_q = set(folds[folds["fold"] != k]["query_id"])
+        va_q = set(folds[folds["fold"] == k]["query_id"])
+        tr = pool[pool["query_id"].isin(tr_q)]
+        va = pool[pool["query_id"].isin(va_q)].copy()
+        cv.assert_fit_scope(tr, tr_q, what=f"fold {k} training frame")
+        va["pred"] = _system_feats(cfg, features).fit(tr, seed=seed, fold=k).predict(va)
+        out[k] = va
+    return out
+
+
+def run_c4(pool_ce, folds, seed=42, log=print) -> pd.DataFrame:
+    rows = []
+    for set_name, models in C4_SETS.items():
+        feats = FEATURE_COLUMNS + ce_cols(models)
+        for cfg in C1_GRID:
+            res = score_predictions(fold_predictions_feats(cfg, feats, pool_ce, folds, seed), folds)
+            rows.append(_row(cfg, res, candidate="C4", ce_set=set_name))
+            log(f"C4 {set_name} {cfg}: {res.stats['mean']:.5f}")
+    return pd.DataFrame(rows)
+
+
+def c5_predictions(pool_ce, folds, model: str, alpha: float) -> Dict[int, pd.DataFrame]:
+    """C5: alpha * norm(dense) + (1-alpha) * norm(CE) on the union pool. No training, no seed."""
+    out = {}
+    for k in range(N_FOLDS):
+        va = pool_ce[pool_ce["query_id"].isin(set(folds[folds["fold"] == k]["query_id"]))].copy()
+        va["mix"] = mix(va, alpha, va[f"ce_{model}"].to_numpy())
+        out[k] = va
+    return out
+
+
+def run_c5(pool_ce, folds, log=print) -> pd.DataFrame:
+    rows = []
+    for m in CE_MODELS:
+        for a in C5_ALPHAS:
+            res = score_predictions(c5_predictions(pool_ce, folds, m, a), folds, col="mix")
+            rows.append({**_row({}, res, candidate="C5", ce_model=m, alpha=a)})
+        log(f"C5 {m}: done")
+    return pd.DataFrame(rows)

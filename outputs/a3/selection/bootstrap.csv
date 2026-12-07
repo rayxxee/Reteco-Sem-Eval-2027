@@ -1,0 +1,2 @@
+leader,simpler,delta_macro,ci_lo,ci_hi,delta_query_mean,p_le_0,includes_0,n_boot,boot_seed
+C3,C1,0.017468679999999997,0.001291314444444447,0.03488988183333332,0.017459013698630135,0.0173,False,10000,20261208
