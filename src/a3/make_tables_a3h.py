@@ -31,6 +31,30 @@ SYS = {"proposed_final": "Prop", "Dense256": "Dense", "Dense512": "DenseLong", "
        "P_CEonly": "PCEOnly", "P_BGE": "PBge", "P_densepool": "PDensePool"}
 MACROS: dict[str, str] = {}
 
+# Display names used in the paper, slides and demo. The earlier A3 package is our own team's exploratory
+# iteration ("A3-v0"); the output CSVs keep their internal labels.
+DISPLAY = {"proposed_final": "Proposed (final)", "P_final": "Proposed (final)", "Dense256": "Dense-256",
+           "S5": "S5 (A2 LambdaRank)", "S5_harness": "S5 (retrained)", "S5_ref": "S5 (retrained)",
+           "S3": "S3 (A2 pointwise)", "BM25": "BM25", "TFIDF": "TF-IDF",
+           "C1": "C1 (S5 re-tuned)", "C2": r"C2 (dense \texttt{init\_score})", "C3": "C3 (dense/S5 interp.)",
+           "C4": "C4 (S5 + CE features)", "E1_minilm": "E1 MiniLM (zero-shot)",
+           "E1_bge": "E1 BGE-reranker (zero-shot)", "Dense512": "A3-v0 Dense-512",
+           "BM25_clean": "A3-v0 BM25-Clean", "CE_MiniLM_k20_prior": "A3-v0 CE-MiniLM@20",
+           "CE_BGE_k20_prior": "A3-v0 CE-BGE@20", "FT_BGE_hardneg": "A3-v0 FT-BGE",
+           "PriorTeamA3_system": "A3-v0 system",
+           "P_CEonly": r"P: CE only ($\alpha$=0)", "P_BGE": "P: BGE-reranker", "P_densepool": "P: Dense@100 pool",
+           "A1_no_temporal": "A1 no temporal", "A2_no_dense": "A2 no dense", "A3_no_lexical": "A3 no lexical",
+           "A4_pointwise": "A4 pointwise", "A5a_pool_bm25at50": "A5a BM25@50 pool",
+           "A5b_pool_dense100": "A5b Dense@100 pool", "A10a_dense_only": "A10a dense only",
+           "A10b_dense_temporal": "A10b dense+temporal", "A11_neg10": "A11 10 neg.", "A11_neg25": "A11 25 neg.",
+           "A11_neg100": "A11 100 neg.", "A11_negall": "A11 all neg.", "S1_random": "S1 random (5 seeds)",
+           "S1_len_shortest": "S1 shortest-first", "S1_len_longest": "S1 longest-first"}
+A3V0 = {"Dense512", "BM25_clean", "CE_MiniLM_k20_prior", "CE_BGE_k20_prior", "FT_BGE_hardneg", "PriorTeamA3_system"}
+
+
+def disp(sid: str) -> str:
+    return DISPLAY.get(sid, sid.replace("_", r"\_"))
+
 
 def cs(s: str) -> str:
     """Any id -> a letters-only TeX control-sequence fragment."""
@@ -226,6 +250,51 @@ def errors():
     dv = t[t.split == "dev"]
     put("ThreadTopTenDense", dv["Dense256_thread_docs_in_top10"].sum(), "int")
     put("ThreadTopTenProp", dv["Proposed (final)_thread_docs_in_top10"].sum(), "int")
+    put("TaxonomyCommit", "e042a7f")   # error taxonomy committed before any example was inspected
+    # per-domain failure counts
+    cd = pd.read_csv(ROOT / "outputs/a3/hybrid/errors/error_counts.csv")
+    for _, x in cd[cd.domain != "all"].iterrows():
+        b = cs("proposed_final" if x.system.startswith("Proposed") else x.system)
+        put(f"Fails{b}{cs(x.domain)}", x.fails, "int")
+        put(f"Recall{b}Fails{cs(x.domain)}", x["E-RECALL"], "int")
+    # regressions (S5 < Dense: per-query TreeSHAP; Proposed < Dense: exact two-term decomposition)
+    rg = pd.read_csv(ROOT / "outputs/a3/hybrid/errors/regressions.csv")
+    s5 = rg[rg.type == "S5<Dense"]
+    top3 = s5.top_features_pushing_gold_down.fillna("").str.split("; ").apply(lambda L: [f.split(" (")[0] for f in L])
+    put("RegSFiveN", len(s5), "int")
+    put("RegSFiveDenseTopThree", int(top3.apply(lambda L: any(f in ("dense_rank", "dense_score_norm", "dense_score")
+                                                                for f in L)).sum()), "int")
+    put("RegSFiveLenDocTopThree", int(top3.apply(lambda L: "len_doc" in L).sum()), "int")
+    put("RegSFiveLenDocTopOne", int(top3.apply(lambda L: bool(L) and L[0] == "len_doc").sum()), "int")
+    pr = rg[rg.type == "Proposed<Dense"].set_index("query_id")
+    put("RegPropN", len(pr), "int")
+    r = pr.loc["106440_824"]
+    put("RegPropCETerm", r.ce_term_gold_minus_fp, "+")
+    put("RegPropDenseTerm", r.dense_term_gold_minus_fp, "+")
+    put("RegPropGoldRankDense", r.gold_rank_dense, "int")
+    put("RegPropGoldRankProp", r.gold_rank_p, "int")
+    imp = pd.read_csv(RES / "feature_importance.csv")
+    top = imp[imp.model == "S5"].sort_values("rank_shap")
+    put("ShapTopSFive", top.feature.iloc[0].replace("_", "\\_"))
+    put("ShapSecondSFive", top.feature.iloc[1].replace("_", "\\_"))
+    # error categories x domain x system table
+    rows, prev = [], None
+    for _, x in cd.sort_values(["system", "domain"], key=lambda s: s.map(
+            {"Dense256": 0, "S5": 1, "Proposed (final)": 2, "quant": 0, "law": 1, "workplace": 2, "all": 3})
+            if s.name in ("system", "domain") else s).iterrows():
+        if prev is not None and x.system != prev:
+            rows.append("MIDRULE")
+        prev = x.system
+        nm = {"Dense256": "Dense-256", "S5": "S5", "Proposed (final)": "Proposed (final)"}[x.system]
+        rows.append([nm, "\\textbf{all}" if x.domain == "all" else x.domain, f"{int(x.fails)}/{int(x.n_queries)}"]
+                    + [str(int(x[k])) for k in ("E-RECALL", "E-RANK", "E-RANK-demoted", "E-VOCAB", "E-TRUNC",
+                                                "E-NOTATION", "E-TEMPORAL", "E-DUP")])
+    tex_table("errors.tex", ["System", "Domain", "Fails", "RECALL", "RANK", "demoted", "VOCAB", "TRUNC", "NOTATION",
+                             "TEMPORAL", "DUP"], rows, "llccccccccc",
+              "Automatic error categories (E-$\\ast$) over failing dev queries (nDCG@10 = 0), by system and domain. "
+              "RECALL and RANK partition the failures; the other labels can co-occur. S5: a label counts if it "
+              "holds in $\\geq$3 of 5 seeds. Taxonomy fixed before inspection (commit \\TaxonomyCommit{}).",
+              "tab:errors", wide=True, size="\\footnotesize")
 
 
 def efficiency_external():
@@ -248,64 +317,264 @@ def efficiency_external():
     return x
 
 
-def tex_table(path, header, rows, colspec, caption, label, note=None):
-    out = ["% generated by src/a3/make_tables_a3h.py -- do not edit", "\\begin{table}[t]", "\\centering", "\\small",
+def tex_table(path, header, rows, colspec, caption, label, note=None, wide=False, size="\\small"):
+    env = "table*" if wide else "table"
+    out = ["% generated by src/a3/make_tables_a3h.py -- do not edit", f"\\begin{{{env}}}[t]", "\\centering", size,
            f"\\begin{{tabular}}{{{colspec}}}", "\\toprule", " & ".join(header) + " \\\\", "\\midrule"]
-    out += [" & ".join(r) + " \\\\" for r in rows]
+    out += [("\\midrule" if r == "MIDRULE" else " & ".join(r) + " \\\\") for r in rows]
     out += ["\\bottomrule", "\\end{tabular}"]
     if note:
         out.append(f"\\par\\smallskip\\footnotesize {note}")
-    out += [f"\\caption{{{caption}}}", f"\\label{{{label}}}", "\\end{table}"]
+    out += [f"\\caption{{{caption}}}", f"\\label{{{label}}}", f"\\end{{{env}}}"]
     (TAB / path).write_text("\n".join(out) + "\n", encoding="utf-8")
     # bare tabular (no float) for the Beamer slides
     body = [out[0], f"\\begin{{tabular}}{{{colspec}}}", "\\toprule", " & ".join(header) + " \\\\", "\\midrule"]
-    body += [" & ".join(r) + " \\\\" for r in rows] + ["\\bottomrule", "\\end{tabular}"]
+    body += [("\\midrule" if r == "MIDRULE" else " & ".join(r) + " \\\\") for r in rows]
+    body += ["\\bottomrule", "\\end{tabular}"]
     (TAB / path.replace(".tex", "_body.tex")).write_text("\n".join(body) + "\n", encoding="utf-8")
 
 
-def f3(v, sd=None):
+def f4(v, sd=None):
+    """Tables use 4 decimals (text uses 3, via the macros)."""
     if v is None or pd.isna(v):
         return "--"
-    return f"{v:.3f}" + (f"$\\pm${sd:.3f}" if sd is not None and not pd.isna(sd) else "")
+    return f"{v:.4f}" + (f"$\\pm${sd:.4f}" if sd is not None and not pd.isna(sd) else "")
+
+
+def pfmt(p):
+    return "$<$0.001" if p < 0.001 else f"{p:.3f}"
+
+
+def sig_rows(sig):
+    rows = []
+    for _, r in sig.iterrows():
+        rows.append([f"{disp(r.A)} vs {disp(r.B)}", f"{r.delta_macro:+.4f}", f"[{r.ci_lo:+.4f}, {r.ci_hi:+.4f}]",
+                     pfmt(r.p_holm), f"{int(r.W)}/{int(r['T'])}/{int(r.L)}", str(int(r.ties_both_zero)),
+                     f"{r.d_z:.2f}", f"{r.mde80:.3f}"])
+    return rows
+
+
+SIG_HEAD = ["Comparison", "$\\Delta$ macro", "95\\% CI", "$p_\\text{Holm}$", "W/T/L", "0/0", "$d_z$", "MDE$_{80}$"]
 
 
 def write_tables(mt, sig, sel_rows, abl):
     TAB.mkdir(parents=True, exist_ok=True)
-    order = ["proposed_final", "C4", "C2", "C3", "C1", "E1_minilm", "E1_bge", "Dense256", "S5", "S3", "TFIDF", "BM25",
-             "PriorTeamA3_system", "FT_BGE_hardneg", "CE_MiniLM_k20_prior", "CE_BGE_k20_prior", "Dense512", "BM25_clean"]
+    dag = " \\textsuperscript{\\dag}"
+    groups = [["proposed_final"], ["C4", "C2", "C3", "C1", "E1_minilm", "E1_bge"],
+              ["Dense256", "S5", "S3", "TFIDF", "BM25"],
+              ["PriorTeamA3_system", "FT_BGE_hardneg", "CE_MiniLM_k20_prior", "CE_BGE_k20_prior", "Dense512", "BM25_clean"]]
     rows = []
-    for s in order:
-        r = mt.loc[s]
-        name = r.label.replace("&", "\\&") + (" \\textsuperscript{\\dag}" if s in ("PriorTeamA3_system", "FT_BGE_hardneg",
-                                              "CE_MiniLM_k20_prior", "CE_BGE_k20_prior", "Dense512", "BM25_clean") else "")
-        rows.append([("\\textbf{" + name + "}") if s == "proposed_final" else name,
-                     f3(r.ndcg10, r.ndcg10_sd if r.n_seeds > 1 else None), f3(r.ndcg10_quant), f3(r.ndcg10_law),
-                     f3(r.ndcg10_workplace), f3(r.r10), f3(r.mrr), f3(r.r100), f3(r.get("cv_ndcg10"))])
-    tex_table("main_results.tex", ["System", "nDCG@10", "quant", "law", "workpl.", "R@10", "MRR", "R@100", "CV"], rows,
-              "lcccccccc", "Dev results (32 queries; nDCG@10 macro over domains). Seeded systems: mean $\\pm$ sample SD "
-              "over seeds 42--46. CV = corrected train-CV (73 queries, 5 frozen folds). \\dag{} prior-team runs, "
-              "re-scored, possibly dev-informed.", "tab:main")
-    rows = []
-    for _, r in sig[sig.family == "primary"].iterrows():
-        rows.append([r.comparison.replace("&", "\\&"), f"{r.delta_macro:+.3f}", f"[{r.ci_lo:+.3f}, {r.ci_hi:+.3f}]",
-                     "$<$0.001" if r.p_holm < 0.001 else f"{r.p_holm:.3f}", f"{int(r.W)}/{int(r['T'])}/{int(r.L)}",
-                     f"{r.d_z:.2f}", f"{r.mde80:.3f}"])
-    tex_table("significance_primary.tex", ["Comparison", "$\\Delta$", "95\\% CI", "$p_\\text{Holm}$", "W/T/L", "$d_z$",
-                                           "MDE$_{80}$"], rows, "lcccccc",
-              "Primary family (pre-registered, Holm-corrected): paired sign-flip permutation test (10k) on the "
-              "domain-macro $\\Delta$ nDCG@10; domain-stratified bootstrap CI (10k).", "tab:primary")
-    rows = [[n.replace("&", "\\&"), f"{cv:.4f}", "--" if sd is None or pd.isna(sd) else f"{sd:.4f}",
+    for gi, g in enumerate(groups):
+        if gi:
+            rows.append("MIDRULE")
+        for s in g:
+            r = mt.loc[s]
+            name = disp(s) + (dag if s in A3V0 else "")
+            rows.append([("\\textbf{" + name + "}") if s == "proposed_final" else name,
+                         f4(r.ndcg10, r.ndcg10_sd if r.n_seeds > 1 else None), f4(r.ndcg10_quant), f4(r.ndcg10_law),
+                         f4(r.ndcg10_workplace), f4(r.r10), f4(r.map10), f4(r.mrr), f4(r.r100), f4(r.get("cv_ndcg10"))])
+    tex_table("main_results.tex", ["System", "nDCG@10", "quant", "law", "workplace", "R@10", "MAP@10", "MRR", "R@100",
+                                   "CV"], rows, "lccccccccc",
+              "Main results. nDCG@10 is the official domain-macro metric; quant/law/workplace are per-domain nDCG@10; "
+              "R@10, MAP@10, MRR and R@100 are domain-macro. Dev split (32 queries) evaluated once; official test "
+              "results are not yet available (the test set is released with the evaluation phase, 10--31 January "
+              "2027). Seeded systems: mean $\\pm$ sample SD over seeds 42--46; others are deterministic. "
+              "CV = corrected train-CV (73 queries, 5 frozen folds). Groups: selected system; non-selected "
+              "candidates and zero-shot cross-encoders; references; \\dag{} A3-v0 systems (re-scored; selection "
+              "possibly informed by dev results; \\cref{app:a3v0}).", "tab:main", wide=True)
+
+    tex_table("significance_primary.tex", SIG_HEAD, sig_rows(sig[sig.family == "primary"]), "lccccccc",
+              "Primary family (pre-registered at commit \\ProtocolCommit{}, Holm-corrected): paired two-sided "
+              "sign-flip permutation test (10k) on the domain-macro $\\Delta$ nDCG@10, domain-stratified bootstrap "
+              "95\\% CI (10k). W/T/L over the 32 dev queries; 0/0 = ties where both systems score 0; MDE$_{80}$ = "
+              "minimum detectable effect at 80\\% power. Dev split; official test results are not yet available.",
+              "tab:primary", wide=True)
+    tex_table("significance_secondary.tex", SIG_HEAD, sig_rows(sig[sig.family == "secondary"]), "lccccccc",
+              "Secondary family (Holm-corrected separately; same tests as \\cref{tab:primary}). Includes the "
+              "non-selected candidates, zero-shot cross-encoders, A3-v0 systems and all ablations.",
+              "tab:secondary", wide=True, size="\\footnotesize")
+
+    rows = [[n.replace("&", "\\&").replace("_", "\\_"), f"{cv:.4f}", "--" if sd is None or pd.isna(sd) else f"{sd:.4f}",
              "--" if nn is None or pd.isna(nn) else f"{nn:.4f}", f"{md:+.4f}"] for n, cv, sd, nn, md in sel_rows]
-    tex_table("selection.tex", ["Candidate", "CV (seed avg.)", "SD seeds", "nested CV", "$-$ Dense-256"], rows, "lcccc",
-              "Selection on corrected train-CV only (no dev). Nested CV = selection-adjusted estimate "
-              "(configuration chosen inside each outer training fold; seed 42; reduced grids for C2/C4).", "tab:selection")
+    tex_table("selection.tex", ["Candidate", "CV", "SD seeds", "Nested", "$-$Dense"], rows, "lcccc",
+              "Selection on corrected train-CV only (no dev). CV = seed-averaged corrected CV; Nested = "
+              "selection-adjusted estimate (configuration chosen inside each outer training fold; seed 42; reduced "
+              "grids for C2/C4); $-$Dense = CV minus Dense-256 (\\DenseCV{}).", "tab:selection")
+
     rows = []
     for _, r in abl.iterrows():
-        rows.append([r.ablation.replace("_", "\\_"), f"{r.delta_dev_macro:+.3f}", f"[{r.ci_lo:+.3f}, {r.ci_hi:+.3f}]",
-                     f"{r.delta_cv:+.3f}", r.domains_same_sign, r.seeds_same_sign, r.verdict.split(" (")[0]])
-    tex_table("ablations.tex", ["Ablation", "$\\Delta$ dev", "95\\% CI", "$\\Delta$ CV", "dom.", "seeds", "verdict"], rows,
-              "lcccccl", "Ablations (variant $-$ reference; S5 retrained in the A3 harness for A*, Proposed (final) for "
-              "P\\_*). Holm-corrected within the secondary family.", "tab:ablations")
+        verdict = r.verdict.split(" (")[0]
+        rows.append([disp(r.ablation), r.component_tested.replace("α", "$\\alpha$").replace("≈", "$\\approx$"),
+                     r.hypothesis.replace("≈", "$\\approx$").replace("_", "\\_"),
+                     f"{r.delta_dev_macro:+.4f}", f"[{r.ci_lo:+.4f}, {r.ci_hi:+.4f}]",
+                     pfmt(sig.set_index(["A", "B"]).p_holm.get((r.ablation, "P_final" if r.ablation.startswith("P_")
+                                                                  else "S5_ref"), float("nan"))),
+                     f"{r.delta_cv:+.4f}", r.domains_same_sign, r.seeds_same_sign, verdict])
+    tex_table("ablations.tex", ["Ablation", "Component tested", "Hypothesis (restated)", "$\\Delta$ dev", "95\\% CI",
+                                "$p_\\text{Holm}$", "$\\Delta$ CV", "dom.", "seeds", "Verdict"], rows,
+              "lp{2.6cm}p{3.4cm}ccccccp{2.0cm}",
+              "Ablations: variant $-$ reference on dev (32 queries) and corrected train-CV. A* variants are "
+              "measured against S5 retrained in the A3 harness (mean over seeds 42--46); P: variants against "
+              "Proposed (final) (deterministic). $p_\\text{Holm}$ within the secondary family. dom./seeds = "
+              "number of domains/seeds with the same sign as the macro $\\Delta$. Verdict rules: "
+              "\\cref{sec:ablation}.", "tab:ablations", wide=True, size="\\scriptsize")
+
+
+def extra_tables(mt):
+    """Dataset, comparison, efficiency, subgroup, variance, nested-CV and per-domain tables (+ their macros)."""
+    ds = pd.read_csv(ROOT / "outputs/a3/phase0/dataset_stats.csv").set_index("domain")
+    rows = []
+    for d in ("quant", "law", "workplace"):
+        x = ds.loc[d]
+        rows.append([d, f"{int(x.corpus_docs):,}".replace(",", "{,}"), str(int(x.train_queries)), str(int(x.dev_queries)),
+                     f"{x.all_gold_per_query_median:g} [{int(x.all_gold_per_query_min)}--{int(x.all_gold_per_query_max)}]",
+                     f"{x.doc_len_median_alnum:.0f} / {x.doc_len_mean_alnum:.0f} / {int(x.doc_len_max_alnum):,}".replace(",", "{,}"),
+                     f"{x.all_query_len_median_alnum:g}",
+                     f"{int(x.all_queries_with_year)}/{int(x.all_queries)}",
+                     f"{int(x.dev_gold_gt256_subwords)}/{int(x.dev_gold_docs)}"])
+        put(f"Data{cs(d)}Docs", f"{int(x.corpus_docs):,}".replace(",", "{,}"))
+        put(f"Data{cs(d)}GoldMedian", f"{x.all_gold_per_query_median:g}")
+        put(f"Data{cs(d)}GoldMax", x.all_gold_per_query_max, "int")
+        put(f"Data{cs(d)}DocMedian", x.doc_len_median_alnum, ".0f")
+        put(f"Data{cs(d)}DocMean", x.doc_len_mean_alnum, ".0f")
+        put(f"Data{cs(d)}DevGoldLong", x.dev_gold_gt256_subwords, "int")
+        put(f"Data{cs(d)}DevGold", x.dev_gold_docs, "int")
+    put("DataDocsTotal", f"{int(ds.corpus_docs.sum()):,}".replace(",", "{,}"))
+    put("DataDocMaxK", ds.doc_len_max_alnum.max() / 1000, ".0f")
+    put("DataYearQueriesAll", int(ds.all_queries_with_year.sum()), "int")
+    put("DataYearRangeAll", int(ds.all_queries_with_year_range.sum()), "int")
+    put("DataQueriesAll", int(ds.all_queries.sum()), "int")
+    put("DataDevGoldLongTotal", int(ds.dev_gold_gt256_subwords.sum()), "int")
+    put("DataDevGoldTotal", int(ds.dev_gold_docs.sum()), "int")
+    tex_table("dataset.tex", ["Domain", "Docs", "Train q", "Dev q", "Gold/q med. [range]", "Doc len med./mean/max",
+                              "Query len med.", "Year q", "Dev gold $>$256"], rows, "lrrrcccrr",
+              "Dataset statistics (RETECO v1.1, Hugging Face revision \\EnvDataRevision{}), recomputed with one "
+              "tokenizer (lower-cased \\texttt{[A-Za-z0-9]+}). Gold per query and query length over train+dev; "
+              "Year q = queries with an explicit year (train+dev); Dev gold $>$256 = dev gold documents longer than "
+              "256 BGE subwords.", "tab:data", wide=True)
+
+    x = pd.read_csv(RES / "external_comparison.csv")
+    rows = [["Proposed (final) (ours)", "dev (32 q)", f4(mt.loc["proposed_final", "ndcg10_quant"]),
+             f4(mt.loc["proposed_final", "ndcg10_law"]), f4(mt.loc["proposed_final", "ndcg10_workplace"]),
+             f4(mt.loc["proposed_final", "ndcg10"]), "--"]]
+    for s in ("PriorTeamA3_system", "FT_BGE_hardneg", "Dense512"):
+        rows.append([disp(s), "dev (32 q)", f4(mt.loc[s, "ndcg10_quant"]), f4(mt.loc[s, "ndcg10_law"]),
+                     f4(mt.loc[s, "ndcg10_workplace"]), f4(mt.loc[s, "ndcg10"]), "direct (selection caveat)"])
+    rows.append("MIDRULE")
+    o = x[(x.system == "Official BM25") & (x.split == "dev")].iloc[0]
+    rows.append(["Official BM25 (starter kit)", "dev", f4(o.quant), f4(o.law), f4(o.workplace), f4(o.macro3), "direct"])
+    tempo = x[x.source.str.startswith("TEMPO (")].sort_values("macro3")
+    for _, r in tempo.iterrows():
+        rows.append([f"TEMPO: {r.system}", "all q, v1.0", f"{r.quant:.3f}", f"{r.law:.3f}", f"{r.workplace:.3f}",
+                     f"{r.macro3:.4f}", "approximate"])
+    rows.append(["BRIGHT, ReasonIR, TimeQA, RECOR", "--", "--", "--", "--", "--", "non-comparable"])
+    tex_table("external.tex", ["System", "Split", "quant", "law", "workplace", "Macro", "Comparability"], rows,
+              "llcccccl",
+              "Comparison with relevant work (nDCG@10). \\emph{Direct}: same data version, domains, split, qrels and "
+              "metric. \\emph{Approximate}: TEMPO Table~3 \\citep{tempo} reports all queries of each domain on the "
+              "corpus before the v1.1 deduplication; its macro over our three domains is computed here. "
+              "\\emph{Non-comparable}: different domains, tasks or corpora. A3-v0 systems are direct on the split, "
+              "but their selection was possibly informed by dev results. TEMPO values are 3-decimal as published.",
+              "tab:external", wide=True)
+
+    e = pd.read_csv(RES / "efficiency.csv").set_index("system")
+    def ms(v):
+        return "--" if pd.isna(v) else (f"{v / 1000:.2f}\\,s" if v >= 1000 else f"{v:.1f}\\,ms")
+    def params(v):
+        return "--" if pd.isna(v) else (f"{v / 1e6:.1f}M" if v >= 1e6 else f"{int(v):,}".replace(",", "{,}"))
+    names = {"S5": ("S5 (LambdaRank)", "feature gain + SHAP"), "C4": ("C4 (LambdaRank + CE)", "feature gain + SHAP"),
+             "Proposed (final)": ("Proposed (final): interpolation", "exact 2-term decomposition"),
+             "cross-encoder minilm": ("MiniLM cross-encoder scoring", "black box"),
+             "cross-encoder bge": ("BGE-reranker scoring", "black box"),
+             "Dense-256 (bge-small)": ("Dense-256 encoding", "black box")}
+    rows = []
+    for s, (nm, interp) in names.items():
+        r = e.loc[s]
+        lat = ms(r.latency_ms_per_query)
+        if s.startswith("Dense"):
+            lat = "not measured"
+        hw = "--" if pd.isna(r.hardware) else str(r.hardware).replace("Colab Tesla T4", "T4 GPU")
+        rows.append([nm, hw, lat,
+                     "--" if pd.isna(r.train_s_full) or r.train_s_full == 0 else f"{r.train_s_full:.2f}\\,s",
+                     params(r.trainable_params), interp])
+    tex_table("efficiency.tex", ["Stage", "Hardware", "Latency / query", "Training", "Parameters", "Interpretability"],
+              rows, "llcccl",
+              "Efficiency and interpretability (union pool, about \\PoolPairsPerQuery{} documents per query; median "
+              "of $\\geq$5 repeats). Rerank latencies exclude first-stage retrieval. LightGBM parameters = number of "
+              "leaf values; the cross-encoders are frozen pretrained models (zero-shot). Peak process RAM for "
+              "reranking: \\PeakRAM{}\\,MB. Dense-256 encoding latency was not measured: it needs \\texttt{torch}, "
+              "which is not installed in the CPU environment (cached embeddings were used).", "tab:efficiency",
+              wide=True)
+    put("PeakRAM", e.peak_ram_mb_process.max(), ".0f")
+
+    sg = pd.read_csv(RES / "subgroups.csv")
+    lab = {("domain", "quant"): "domain: quant", ("domain", "law"): "domain: law",
+           ("domain", "workplace"): "domain: workplace", ("has_year", "True"): "query has a year",
+           ("has_year", "False"): "query has no year", ("n_gold_bin", "1"): "1 gold", ("n_gold_bin", "2"): "2 gold",
+           ("n_gold_bin", ">=3"): "$\\geq$3 gold", ("qlen_tercile", "short"): "query length: short",
+           ("qlen_tercile", "medium"): "query length: medium", ("qlen_tercile", "long"): "query length: long",
+           ("gold_gt256", "True"): "a gold doc $>$256 subwords", ("gold_gt256", "False"): "all gold $\\leq$256 subwords"}
+    rows, prev = [], None
+    for _, r in sg.iterrows():
+        if prev is not None and r.subgroup != prev:
+            rows.append("MIDRULE")
+        prev = r.subgroup
+        n = int(r.n)
+        rows.append([lab.get((r.subgroup, str(r.value)), f"{r.subgroup}={r.value}") + ("" if n >= 10 else "$^\\ast$"),
+                     str(n), f4(r.ndcg10_Dense256), f4(r.ndcg10_S5), f4(r.ndcg10_proposed_final),
+                     f"{r.delta_P_minus_Dense:+.4f}", f"{r.delta_S5_minus_Dense:+.4f}"])
+        put(f"Sub{cs(r.subgroup)}{cs(str(r.value).replace('>=', 'ge'))}N", n, "int")
+        put(f"Sub{cs(r.subgroup)}{cs(str(r.value).replace('>=', 'ge'))}PropDelta", r.delta_P_minus_Dense, "+")
+        put(f"Sub{cs(r.subgroup)}{cs(str(r.value).replace('>=', 'ge'))}SFiveDelta", r.delta_S5_minus_Dense, "+")
+    tex_table("subgroups.tex", ["Subgroup", "$n$", "Dense-256", "S5", "Proposed", "P$-$D", "S5$-$D"], rows,
+              "lcccccc",
+              "Dev subgroups (per-query mean nDCG@10, not domain-macro). $^\\ast$ cells with $n<10$ are descriptive "
+              "only. S5: mean over seeds 42--46.", "tab:subgroups", size="\\footnotesize")
+
+    v = pd.read_csv(RES / "variance.csv").set_index("system")
+    rows = []
+    for s in ("proposed_final", "Dense256", "S5", "C1", "C2", "C3", "C4", "PriorTeamA3_system", "FT_BGE_hardneg"):
+        r = v.loc[s]
+        rows.append([disp(s), str(int(r.n_seeds)), f4(r.seed_sd), f4(r.query_bootstrap_sd),
+                     "--" if pd.isna(r.seed_sd) else f"{r.query_bootstrap_sd / r.seed_sd:.1f}"])
+    for s, nm in (("S5", "SFive"), ("C4", "CFour"), ("proposed_final", "Prop"), ("Dense256", "Dense")):
+        put(f"Var{nm}SeedSD", v.loc[s, "seed_sd"], ".3f")
+        put(f"Var{nm}BootSD", v.loc[s, "query_bootstrap_sd"], ".3f")
+    put("VarRatioMin", (v.query_bootstrap_sd / v.seed_sd).min(), ".1f")
+    put("VarRatioMax", (v.query_bootstrap_sd / v.seed_sd).max(), ".1f")
+    tex_table("variance.tex", ["System", "Seeds", "Seed SD", "Query bootstrap SD", "Ratio"], rows, "lcccc",
+              "Variance decomposition of dev macro nDCG@10: sample SD over seeds vs SD of the domain-stratified "
+              "query bootstrap (10k). Query sampling dominates for every seeded system.", "tab:variance",
+              size="\\footnotesize")
+
+    nested = pd.read_csv(ROOT / "outputs/a3/selection/nested_cv.csv")
+    rows = [[r.candidate, f"{r.non_nested_seedavg:.4f}", f"{r.non_nested_seed42:.4f}", f"{r.nested_cv:.4f}",
+             f"{r.nested_se:.4f}", f"{r.nested_cv - r.non_nested_seedavg:+.4f}", str(int(r.grid_size))]
+            for _, r in nested.sort_values("nested_cv", ascending=False).iterrows()]
+    rows.append(["Dense-256", f"{float(MACROS['DenseCV']):.4f}", f"{float(MACROS['DenseCV']):.4f}",
+                 f"{float(MACROS['DenseCV']):.4f}", MACROS["DenseCVSE"], "+0.0000", "0"])
+    tex_table("nested.tex", ["Candidate", "CV (seed avg.)", "CV (seed 42)", "Nested CV", "SE", "Selection cost",
+                             "Grid"], rows, "lcccccc",
+              "Nested CV: the configuration of each candidate is chosen inside each outer training fold (seed 42), "
+              "so the estimate includes the cost of selection. SE over the 5 outer folds.", "tab:nested")
+
+    rows = []
+    for s in ("proposed_final", "C4", "C2", "C3", "C1", "E1_minilm", "E1_bge", "Dense256", "S5", "S3", "TFIDF", "BM25",
+              "PriorTeamA3_system", "FT_BGE_hardneg", "CE_MiniLM_k20_prior", "CE_BGE_k20_prior", "Dense512",
+              "BM25_clean", "S1_random", "S1_len_shortest", "S1_len_longest"):
+        r = mt.loc[s]
+        sd = r.n_seeds > 1
+        rows.append([disp(s).replace("S1_random", "S1 random"),
+                     f4(r.ndcg10_quant, r.ndcg10_quant_sd if sd else None),
+                     f4(r.ndcg10_law, r.ndcg10_law_sd if sd else None),
+                     f4(r.ndcg10_workplace, r.ndcg10_workplace_sd if sd else None),
+                     f4(r.r10, r.r10_sd if sd else None), f4(r.map10, r.map10_sd if sd else None),
+                     f4(r.mrr, r.mrr_sd if sd else None)])
+    tex_table("per_domain_full.tex", ["System", "quant", "law", "workplace", "R@10", "MAP@10", "MRR"], rows,
+              "lcccccc",
+              "Full dev results with sample SD over seeds 42--46 where seeded (per-domain nDCG@10; secondary metrics "
+              "domain-macro). S1 baselines (random, shortest-first, longest-first) score 0 on every metric.",
+              "tab:perdomain", wide=True, size="\\footnotesize")
 
 
 def environment_and_grids():
@@ -372,6 +641,7 @@ def main():
     PAPER.mkdir(exist_ok=True)
     TAB.mkdir(parents=True, exist_ok=True)
     environment_and_grids()   # must run before the macro file is written
+    extra_tables(mt)          # also defines macros
     lines = ["% generated by src/a3/make_tables_a3h.py from outputs/ -- do not edit by hand"]
     lines += [f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in sorted(MACROS.items())]
     (PAPER / "results_macros.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")

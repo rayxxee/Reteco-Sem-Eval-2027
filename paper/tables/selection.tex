@@ -4,15 +4,15 @@
 \small
 \begin{tabular}{lcccc}
 \toprule
-Candidate & CV (seed avg.) & SD seeds & nested CV & $-$ Dense-256 \\
+Candidate & CV & SD seeds & Nested & $-$Dense \\
 \midrule
 C1 (S5 LambdaRank grid) & 0.2126 & 0.0094 & 0.1885 & -0.0135 \\
-C2 (LambdaRank, dense init_score) & 0.2238 & 0.0155 & 0.2028 & -0.0023 \\
+C2 (LambdaRank, dense init\_score) & 0.2238 & 0.0155 & 0.2028 & -0.0023 \\
 C3 (dense/S5 interpolation) & 0.2295 & 0.0162 & 0.2144 & +0.0034 \\
 C4 (S5 + cross-encoder features) & 0.2465 & 0.0175 & 0.2188 & +0.0205 \\
 C5 (dense/cross-encoder interpolation) & 0.2748 & -- & 0.2557 & +0.0488 \\
 \bottomrule
 \end{tabular}
-\caption{Selection on corrected train-CV only (no dev). Nested CV = selection-adjusted estimate (configuration chosen inside each outer training fold; seed 42; reduced grids for C2/C4).}
+\caption{Selection on corrected train-CV only (no dev). CV = seed-averaged corrected CV; Nested = selection-adjusted estimate (configuration chosen inside each outer training fold; seed 42; reduced grids for C2/C4); $-$Dense = CV minus Dense-256 (\DenseCV{}).}
 \label{tab:selection}
 \end{table}

@@ -1,12 +1,24 @@
 \section{Related Work}
 \label{sec:related}
-\paragraph{Reasoning-intensive and temporal retrieval.}
-BRIGHT \citep{bright} showed that retrievers tuned for keyword or semantic matching degrade on questions that need reasoning to connect question and evidence. ReasonIR \citep{reasonir} trains retrievers for this setting, and Rank-R1 \citep{rankr1} uses reinforcement learning to make LLM rerankers reason.
-TEMPO \citep{tempo} adds a temporal dimension: queries carry temporal intent and time anchors, across 13 Stack Exchange domains.
-Time-sensitive question answering \citep{timeqa} and conversational retrieval \citep{topiocqa,recor} are related but use different tasks and corpora.
+\paragraph{Reasoning-intensive retrieval.}
+BRIGHT \citep{bright} showed that retrievers built for keyword or semantic matching degrade sharply when the link between a question and its evidence needs reasoning.
+ReasonIR \citep{reasonir} trains retrievers on synthetic reasoning-intensive data for this setting, and Rank-R1 \citep{rankr1} uses reinforcement learning to make LLM rerankers reason before ranking.
+These systems use large models; we ask what a small team can obtain on a CPU with frozen, small pretrained models and \NTrainQueries{} labelled queries.
+
+\paragraph{Temporal and conversational retrieval.}
+TimeQA \citep{timeqa} studies questions whose answer depends on a time anchor, but as reading comprehension over a given passage.
+TEMPO \citep{tempo} adds temporal intent to reasoning-intensive retrieval across 13 Stack Exchange domains and is the source of the RETECO data.
+TopiOCQA \citep{topiocqa} and RECOR \citep{recor} study conversational and multi-turn retrieval, which RETECO covers in other sub-tracks; we address only whole-query retrieval.
 
 \paragraph{Rerankers.}
-Gradient-boosted learning to rank with LambdaMART \citep{burges2010ranknet}, implemented in LightGBM \citep{lightgbm}, is the classical feature-based approach.
-Cross-encoders \citep{nogueira2019passage} score a query and document jointly. Distilled models such as MiniLM \citep{wang2020minilm} make this cheap.
-Dense bi-encoders \citep{reimers2019sbert,bge_models} encode queries and documents independently.
-Combining sparse and dense rankings is commonly done with reciprocal rank fusion \citep{cormack2009rrf} or score interpolation. Our selected system is a query-normalised score interpolation.
+LambdaMART \citep{burges2010ranknet}, here in LightGBM \citep{lightgbm}, is the standard feature-based learning-to-rank method.
+Cross-encoders score query and document jointly \citep{nogueira2019passage}; distilled models such as MiniLM \citep{wang2020minilm}, fine-tuned on MS MARCO \citep{msmarco}, make this cheap enough for a 100-document pool.
+Dense bi-encoders \citep{reimers2019sbert,bge_models} encode both sides independently, and BM25 \citep{bm25} remains the lexical reference.
+Sparse and dense rankings are usually combined by reciprocal rank fusion \citep{cormack2009rrf} or by score interpolation; our selected system is a per-query normalised interpolation.
+
+\paragraph{Evaluation methodology.}
+Pooled judgments are incomplete, and scores of systems that retrieve unjudged documents are biased \citep{zobel1998,buckley2004}.
+For significance we follow the IR practice of paired randomisation tests \citep{smucker2007} with bootstrap intervals \citep{efron1979} and Holm correction \citep{holm1979}.
+
+\paragraph{Gap.}
+To our knowledge, no study has compared supervised feature-based reranking with zero-shot pretrained relevance signals on temporally grounded retrieval under a pre-registered protocol, or measured how a common shortcut in CV scoring changes that comparison.

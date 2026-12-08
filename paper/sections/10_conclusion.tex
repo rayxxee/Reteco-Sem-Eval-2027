@@ -1,6 +1,14 @@
 \section{Conclusion and Future Work}
 \label{sec:conclusion}
-Under a corrected, pre-registered protocol, the earlier claim that a feature-based reranker beats dense retrieval does not hold.
-A training-free interpolation of dense and zero-shot cross-encoder scores, selected by train-CV alone, beats frozen dense retrieval on dev (\PropDev{} vs \DenseDev{}).
-Candidate recall bounds every reranker, and surface temporal features contribute nothing measurable.
-Future work should target first-stage recall and verify the relevance judgments.
+Under a corrected, pre-registered protocol, the claim of our earlier study that a feature-based reranker beats frozen dense retrieval does not hold: it rested on a CV that scored only judged documents inside the pool.
+With \NTrainQueries{} training queries, pretrained relevance signals do better than learned feature combinations: a training-free interpolation of dense and zero-shot cross-encoder scores, chosen by train-CV alone, improves on frozen dense retrieval on the dev split (\PropDev{} vs \DenseDev{}), while surface temporal features contribute nothing measurable and candidate recall bounds every reranker.
+For small teams the practical lesson is to spend effort on recall and on evaluation hygiene before feature engineering.
+
+\paragraph{Future work.}
+\begin{itemize}
+\item \emph{Official test phase.} We will submit the frozen Proposed (final) to the official evaluation window (10--31 January 2027) and report test results in the final system-description paper; the frozen scoring step is a single command (\texttt{src/a3/predict\_final.py}) that reproduces our dev run, and the candidate pool and cross-encoder scores for new domains are produced by the documented BM25, encoder and GPU-notebook steps.
+\item \emph{First-stage recall}, especially for quant, through query rewriting of mathematical notation.
+\item \emph{Temporal reasoning beyond surface years}, such as normalising relative and event-based time expressions.
+\item \emph{Cross-encoder fine-tuning with temporal hard negatives} (documents from the wrong period), with grouped CV to control overfitting.
+\item \emph{More domains} of the 13, which the CPU budget excluded.
+\end{itemize}

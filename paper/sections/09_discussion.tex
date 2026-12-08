@@ -1,29 +1,41 @@
 \section{Discussion and Limitations}
 \label{sec:discussion}
-\paragraph{Main finding.}
-\emph{We observe} that a pretrained cross-encoder interpolated with dense scores improves on frozen dense retrieval. The gain holds on dev (\PropVsDenseDelta{}, $p_\text{Holm}$ = \PropVsDensePHolm{}), in the train CV (\SelCFiveVsDenseDelta{}) and in all three domains.
-A feature-based LambdaRank trained on \NTrainQueries{} queries does not improve on dense retrieval.
-\emph{We hypothesise} that with this little supervision, the trees learn shortcuts such as document length and non-monotone uses of the dense rank, and that these shortcuts do not transfer. A pretrained relevance model needs no supervision of this kind.
+\paragraph{Strongest finding.}
+\emph{We observe} that a pretrained cross-encoder interpolated with dense scores improves on frozen dense retrieval, and that a feature-based LambdaRank trained on \NTrainQueries{} queries does not.
+The evidence comes from two sources that agree: the single dev evaluation (\PropVsDenseDelta{}, $p_\text{Holm}$ = \PropVsDensePHolm{}; \PropVsSFiveDelta{} over S5, $p_\text{Holm}$ = \PropVsSFivePHolm{}) and corrected train-CV (\SelCFiveVsDenseDelta{} over Dense-256, \CandCFiveNested{} nested), with the same sign in all three domains.
+\emph{We hypothesise} that with this little supervision the trees learn shortcuts (non-monotone uses of the dense rank, document length) that do not transfer to new queries, while the cross-encoder brings relevance knowledge learned on MS MARCO that needs no task supervision.
+
+\paragraph{Which design choices mattered.}
+First-stage recall mattered most when it was low (the BM25@50 pool); once the union or dense pool was used, the choice of pool made no measurable difference.
+Among rerankers, the source of the relevance signal mattered more than the learner: adding cross-encoder features to LambdaRank (C4) closed most of the gap to dense retrieval, and the training-free interpolation (C5) went past it.
+The dense anchor and the choice of MiniLM helped only suggestively.
+
+\paragraph{Negative and unexpected results.}
+\begin{itemize}
+\item S5, our A2 proposed system, is below Dense-256 on dev (\SFiveDev{} vs \DenseDev{}) and in CV, contrary to what our A2 report concluded.
+\item Temporal surface features are inactive (\cref{sec:ablation}), so the ``temporal'' part of the task is not addressed by year matching.
+\item The larger BGE-reranker (\ParamsCEBge{}M parameters) is worse than MiniLM, both zero-shot (\EOneBgeDev{} vs \EOneMiniDev{}) and inside the interpolation (\AblPBgeDelta{}).
+\item A3-v0 Dense-512 is better than Dense-256 on dev (\DenseLongDev{}) but not in corrected CV (\DenseLongCV{} vs \DenseCV{}).
+\item Restricting Proposed (final) to the Dense@100 pool scores slightly higher on dev (\AblPDensePoolDelta{}, not significant). This is a post-hoc observation; the frozen system was not changed.
+\end{itemize}
 
 \paragraph{Methodological lesson.}
-Pool-only CV scoring is not a harmless shortcut. It inflated dense retrieval from \DenseCV{} to \DenseCVOld{} and turned the reranker-versus-dense comparison around.
+Pool-only CV scoring inflated dense retrieval from \DenseCV{} to \DenseCVOld{} and turned the reranker-versus-dense comparison around (\cref{fig:grid}).
 It also favours low-recall pools during selection, because queries without in-pool gold drop out of the average.
+The fix costs nothing: score held-out queries against the full judgments.
 
 \paragraph{Threats to validity.}
 \begin{itemize}
-\item \emph{Sample size.} The dev set has only \NDevQueries{} queries. The minimum detectable effect is \PropVsDenseMDE{}, so most secondary comparisons are underpowered.
-\item \emph{Domain coverage.} We use 3 of the 13 TEMPO domains.
-\item \emph{Judgments.} The relevance judgments are sparse and possibly incomplete (\cref{sec:ablation}).
-\item \emph{Dev reuse.} Many systems are compared on the same dev set. We mitigate this with Holm families fixed in advance and a single dev run.
-\item \emph{Prior-team runs.} Some of them may be informed by dev data.
-\item \emph{Untested context length.} H4 (more document context) was not tested here, because re-encoding at 512 tokens needs a GPU.
-\item \emph{Selection-adjusted estimate.} The nested CV gives \CandCFiveNested{} for C5, lower than the non-nested estimate. Our CV figures for selected systems are therefore optimistic.
+\item \emph{Sample size.} Dev has \NDevQueries{} queries; the MDE against Dense-256 is \PropVsDenseMDE{}, so smaller differences, including those to the A3-v0 systems, cannot be resolved.
+\item \emph{Domain coverage and test-set generalisation.} We use 3 of the 13 domains. The test set covers all 13, including domains we have not seen, and dev-to-test gaps are common; our dev numbers are not estimates of test performance.
+\item \emph{Annotation.} Manual error labels come from a single annotation process in two passes, without inter-annotator agreement.
+\item \emph{Incomplete judgments.} Some top false positives appear relevant, and same-thread documents may be unjudged rather than non-relevant; absolute scores are likely underestimated, while paired comparisons are less affected.
+\item \emph{Dev reuse.} Many systems are compared on the same dev set. The single evaluation, the pre-registered Holm families and the agreement with train-CV limit, but do not remove, this risk.
+\item \emph{Compute.} CPU limits fixed the 3-domain scope and the small encoder; the cross-encoders were scored once on a GPU.
+\item \emph{Untested context length.} The 512-token and MaxP ablations (A6/A7) need GPU re-encoding and were not re-run under the corrected protocol, so H4 is untested in this study.
+\item \emph{Selection-adjusted estimates.} Non-nested CV figures of selected candidates are optimistic; the nested values are lower for every candidate (\cref{tab:nested}).
 \end{itemize}
 
 \paragraph{Next steps.}
-First-stage recall is the binding limit: the union pool holds only \RecallDevUnionQuant{} of the gold documents for quant. Next steps:
-\begin{itemize}
-\item better first-stage retrieval, such as reasoning-augmented queries or longer document context;
-\item human verification of the judgment gaps;
-\item a check of the same-thread documents with the organisers.
-\end{itemize}
+The union pool holds only \RecallDevUnionQuant{} of the quant gold documents, so first-stage recall is the binding limit: query rewriting for mathematical notation and longer document context are the next experiments.
+A second annotator for the manual labels, and a check of the same-thread documents with the organisers, would firm up the error analysis.

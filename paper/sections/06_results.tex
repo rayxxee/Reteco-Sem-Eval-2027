@@ -1,23 +1,41 @@
 \section{Results}
 \label{sec:results}
-\input{tables/selection}
 \input{tables/main_results}
 \input{tables/significance_primary}
 
-\paragraph{Selection (train only).}
-C5 had the highest corrected CV (\CandCFiveCVSeedAvg{}), against \CandCFourCVSeedAvg{} for C4 and \DenseCV{} for frozen dense (\cref{tab:selection}).
-It beat every simpler candidate with a CI that excludes 0; against C1, for example, $\Delta$ = \SelCFiveVsCOneDelta{}.
-The C1 configuration in the selection was the corrected best of the A2 grid. The best configuration of the full C1 grid (selected on seed 42) is weaker when averaged over seeds (\AddCOneGridBestCV{}), and the C5 margin over it is larger (\AddCFiveVsCOneGridBestDelta{}, CI [\AddCFiveVsCOneGridBestLo, \AddCFiveVsCOneGridBestHi]). We checked this after the freeze; the selection is unchanged.
-The nested CV, which chooses the configuration inside each training fold, lowers every estimate. C5 drops to \CandCFiveNested{}, and it is the only candidate still above dense retrieval.
+This section reports measurements; their interpretation follows in \cref{sec:discussion}.
 
-\paragraph{Dev.}
-Proposed (final) reaches nDCG@10 \PropDev{}, against \DenseDev{} for Dense-256 and \SFiveDev{}~$\pm$~\SFiveDevSD{} for the A2 LambdaRank S5 (\cref{tab:main}).
-It beats Dense-256 by \PropVsDenseDelta{} (95\% CI [\PropVsDenseLo, \PropVsDenseHi], $p_\text{Holm}$ = \PropVsDensePHolm{}; W/T/L \PropVsDenseW/\PropVsDenseT/\PropVsDenseL{}, of which \PropVsDenseBothZero{} ties are joint failures) and beats S5 by \PropVsSFiveDelta{} (\cref{tab:primary,fig:main}).
-The improvement over Dense-512 is not significant: \PropVsDenseLongDelta{}, $p_\text{Holm}$ = \PropVsDenseLongPHolm{}.
-The minimum detectable effect at 32 queries is \PropVsDenseMDE{}, so this study cannot resolve smaller differences.
+\paragraph{Selection on train.}
+C5 had the highest corrected CV (\CandCFiveCVSeedAvg{}), ahead of C4 (\CandCFourCVSeedAvg{}), C3 (\CandCThreeCVSeedAvg{}), C2 (\CandCTwoCVSeedAvg{}), C1 (\CandCOneCVSeedAvg{}) and frozen Dense-256 (\DenseCV{}) (\cref{tab:selection}).
+Its paired margins over the simpler candidates all have CIs that exclude 0: \SelCFiveVsCOneDelta{} over C1 [\SelCFiveVsCOneLo, \SelCFiveVsCOneHi], \SelCFiveVsCThreeDelta{} over C3 [\SelCFiveVsCThreeLo, \SelCFiveVsCThreeHi] and \SelCFiveVsCTwoDelta{} over C2 [\SelCFiveVsCTwoLo, \SelCFiveVsCTwoHi]; against Dense-256 the margin is \SelCFiveVsDenseDelta{} [\SelCFiveVsDenseLo, \SelCFiveVsDenseHi].
+The rule therefore chose C5, which we call \emph{Proposed (final)}.
+A post-freeze check against the best configuration of the full C1 grid widened the margin (\AddCFiveVsCOneGridBestDelta{}) and left the selection unchanged.
+In nested CV, which charges each candidate for its own configuration search, every estimate drops (\cref{tab:nested}); C5 falls to \CandCFiveNested{} $\pm$ \CandCFiveNestedSE{} (SE) and is the only candidate still above Dense-256.
 
-Proposed (final) improves on dense retrieval in all three domains (\cref{fig:domains}).
-Its advantage has the same sign in \RobPropVsDenseDev{} dev cells and \RobPropVsDenseCv{} train-CV cells (domain $\times$ metric).
-The seeded rerankers vary by several points across seeds (\cref{fig:seeds}); Proposed (final) is deterministic.
-By contrast, S5 is below dense retrieval in \RobSFiveVsDenseDevNeg{} dev and \RobSFiveVsDenseCvNeg{} CV cells.
-Proposed (final) is statistically indistinguishable from the strongest prior-team systems (\PropVsPriorSysDelta{} against their full system, \PropVsPriorFTBgeDelta{} against their fine-tuned BGE), and from zero-shot cross-encoder reranking of the dense top 100 (\PropVsEOneMiniDelta{}).
+\input{tables/selection}
+
+\paragraph{Dev (single evaluation).}
+Proposed (final) reaches nDCG@10 \PropDev{}, against \DenseDev{} for Dense-256 and \SFiveDev{} $\pm$ \SFiveDevSD{} for S5 (\cref{tab:main,fig:main}).
+In the primary family it is above Dense-256 by \PropVsDenseDelta{} (95\% CI [\PropVsDenseLo, \PropVsDenseHi], $p_\text{Holm}$ = \PropVsDensePHolm{}, $d_z$ = \PropVsDenseDz{}; W/T/L \PropVsDenseW/\PropVsDenseT/\PropVsDenseL{}, of which \PropVsDenseBothZero{} ties are joint failures), above S5 by \PropVsSFiveDelta{} ($p_\text{Holm}$ = \PropVsSFivePHolm{}), and above S3 and BM25 ($p_\text{Holm}$ \PropVsSThreePHolm{}); Dense-256 is above BM25 by \DenseVsBMTFDelta{} (\cref{tab:primary}).
+Against A3-v0 Dense-512 the difference, \PropVsDenseLongDelta{}, is not significant ($p_\text{Holm}$ = \PropVsDenseLongPHolm{}).
+The minimum detectable effect against Dense-256 is \PropVsDenseMDE{} at 80\% power.
+In the secondary family (\cref{tab:secondary}), \NSecondarySig{} of \NSecondary{} comparisons are significant after Holm correction.
+Proposed (final) is within \PropVsEOneMiniDelta{} of zero-shot MiniLM reranking of the dense top 100 (E1), \PropVsCFourDelta{} of C4, and \PropVsPriorSysDelta{} of the A3-v0 system; none of these differences is significant.
+
+\paragraph{Per domain and per metric.}
+Proposed (final) is above Dense-256 in all three domains (quant \PropDevQuant{} vs \DenseDevQuant{}, law \PropDevLaw{} vs \DenseDevLaw{}, workplace \PropDevWorkplace{} vs \DenseDevWorkplace{}; \cref{fig:domains}).
+S5 is above Dense-256 only in workplace (\SFiveDevWorkplace{} vs \DenseDevWorkplace{}).
+Recall@10, MAP@10 and MRR order Proposed (final), Dense-256 and S5 in the same way as nDCG@10 (\cref{tab:main}).
+
+\paragraph{Robustness.}
+We count the sign of $\Delta$ over domain $\times$ metric cells (and seeds, for seeded systems) on dev and in corrected train-CV.
+Proposed (final) $-$ Dense-256 is positive in \RobPropVsDenseDev{} dev cells and \RobPropVsDenseCv{} CV cells; Proposed (final) $-$ S5 in \RobPropVsSFiveDev{} and \RobPropVsSFiveCv{}.
+S5 $-$ Dense-256 is \emph{negative} in \RobSFiveVsDenseDevNeg{} dev and \RobSFiveVsDenseCvNeg{} CV cells, and C4 $-$ Dense-256 is positive in \RobCFourVsDenseDev{} dev but only \RobCFourVsDenseCv{} CV cells.
+
+\paragraph{Variance.}
+For every seeded system the spread from query sampling exceeds the spread from seeds (\cref{tab:variance}): for S5 the query-bootstrap SD is \VarSFiveBootSD{} against a seed SD of \VarSFiveSeedSD{}, and the ratio ranges from \VarRatioMin{} to \VarRatioMax{} across systems (\cref{fig:seeds}).
+
+\paragraph{Subgroups.}
+On dev subgroups (\cref{tab:subgroups}), Proposed (final) $-$ Dense-256 is non-negative in every cell, from \SubHasYearTruePropDelta{} on the \SubHasYearTrueN{} queries with a year and \SubNGoldBinOnePropDelta{} on the \SubNGoldBinOneN{} queries with one gold document, to \SubGoldGtTwoFiveSixTruePropDelta{} on the \SubGoldGtTwoFiveSixTrueN{} queries with a gold document longer than 256 subwords.
+S5 $-$ Dense-256 is positive only on long-gold queries (\SubGoldGtTwoFiveSixTrueSFiveDelta{}) and in workplace (\SubDomainWorkplaceSFiveDelta{}).
+Cells with fewer than 10 queries are descriptive only.

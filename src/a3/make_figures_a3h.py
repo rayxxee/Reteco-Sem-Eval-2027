@@ -20,6 +20,12 @@ import pandas as pd  # noqa: E402
 from src.a3 import stats_a3h as S  # noqa: E402
 from src.a3.core import ROOT  # noqa: E402
 from src.a3.results_a3h import LABELS, load_dev  # noqa: E402
+from src.a3.results_a3h import LABELS as _LABELS  # noqa: E402
+
+# Display names: the earlier A3 package is our own team's exploratory iteration "A3-v0" (internal CSV labels unchanged).
+LABELS = dict(_LABELS, PriorTeamA3_system="A3-v0 system", FT_BGE_hardneg="A3-v0 FT-BGE",
+              CE_MiniLM_k20_prior="A3-v0 CE-MiniLM@20", CE_BGE_k20_prior="A3-v0 CE-BGE@20",
+              Dense512="A3-v0 Dense-512", BM25_clean="A3-v0 BM25-Clean")
 
 FIG = ROOT / "outputs" / "a3" / "hybrid" / "figures"
 RES = ROOT / "outputs" / "a3" / "hybrid" / "results"
@@ -44,6 +50,50 @@ def save(fig, name, caption):
     fig.savefig(FIG / f"{name}.png", bbox_inches="tight", dpi=200)
     plt.close(fig)
     CAPTIONS[name] = caption
+
+
+def fig_pipeline():
+    """Pipeline of Proposed (final) and where the non-selected candidates branch off (schematic; no numbers)."""
+    from matplotlib.patches import FancyBboxPatch
+    alpha = json.loads((ROOT / "outputs/a3/selection/selection.json").read_text(encoding="utf-8"))["chosen_config"]["alpha"]
+    pool = pd.read_csv(RES / "efficiency.csv").pool_pairs_per_query.iloc[0]
+    fig, ax = plt.subplots(figsize=(W2, 1.75))
+    ax.set_xlim(-1, 107)
+    ax.set_ylim(0, 30)
+    ax.axis("off")
+
+    def box(x, y, w, h, text, fc="#f4f4f4", ec=INK2, bold=False):
+        ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.4,rounding_size=1.2", fc=fc, ec=ec, lw=0.8))
+        ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=6.4, color=INK,
+                fontweight="bold" if bold else "normal", linespacing=1.25)
+
+    def arrow(x0, y0, x1, y1):
+        ax.annotate("", (x1, y1), (x0, y0), arrowprops=dict(arrowstyle="-|>", lw=0.8, color=INK2,
+                                                             shrinkA=0, shrinkB=0, mutation_scale=7))
+    box(0, 11, 11, 8, "Query\n(whole post)")
+    box(15, 20, 17, 7, "BM25 top-100\n(starter kit)")
+    box(15, 3, 17, 7, "Dense top-100\nbge-small, 256 tok.")
+    box(36, 11, 12, 8, f"Union pool\n(~{pool:.0f} docs)")
+    box(52, 20, 20, 7, "MiniLM cross-encoder\nlogit (zero-shot)")
+    box(52, 3, 20, 7, "Dense cosine\nscore")
+    box(76.5, 11, 12, 8, "per-query\nmin-max", fc="#fde6d8", ec=PAL[1])
+    box(93, 11, 13, 8, f"{alpha:.1f} dense\n+ {1 - alpha:.1f} CE\n→ top-10", fc="#fde6d8", ec=PAL[1], bold=True)
+    arrow(11.6, 16, 14.6, 23.5)
+    arrow(11.6, 14, 14.6, 6.5)
+    arrow(32.6, 23.5, 35.6, 17)
+    arrow(32.6, 6.5, 35.6, 13)
+    arrow(48.6, 17, 51.6, 23.5)
+    arrow(48.6, 13, 51.6, 6.5)
+    arrow(72.6, 23.5, 76.1, 17)
+    arrow(72.6, 6.5, 76.1, 13)
+    arrow(89.1, 15, 92.6, 15)
+    ax.text(53, 0.2, "C1–C4 (not selected): LambdaRank on 27 features of the same pool (+ dense init_score, "
+            "interpolation, or CE features)", ha="center", va="bottom", fontsize=5.8, color=INK2, style="italic")
+    save(fig, "fig_pipeline",
+         "Pipeline of Proposed (final). Candidates come from the union of the BM25 and dense top-100 lists; the "
+         "frozen dense score and the zero-shot MiniLM cross-encoder logit are min-max normalised per query and "
+         "interpolated with α chosen by corrected train-CV. The non-selected candidates C1–C4 rerank the "
+         "same pool with LightGBM LambdaRank.")
 
 
 def boot_ci(q: pd.DataFrame, n=S.N_BOOT, seed=S.RNG_SEED):
@@ -82,7 +132,7 @@ def fig_main(dev, mt):
     save(fig, "fig_main_results",
          "Dev nDCG@10 (macro over quant, law, workplace; 32 queries). Points: mean over seeds 42–46 for seeded "
          "systems, single run for deterministic ones; bars: 95% domain-stratified bootstrap CI over queries "
-         "(10,000 resamples). Orange: Proposed (final); grey squares: prior-team-A3 runs (re-scored; some possibly "
+         "(10,000 resamples). Orange: Proposed (final); grey squares: A3-v0 runs (our earlier iteration; re-scored; selection possibly "
          "dev-informed); dashed: frozen Dense-256.")
 
 
@@ -237,7 +287,7 @@ def fig_seeds(dev):
         v = metrics.macro(dev[dev.system == s])["macro"]["ndcg10"]
         ax.axhline(v, color=PAL[1] if s == "proposed_final" else INK2, ls=ls, lw=0.9)
         ax.text(-0.45, v + 0.002, LABELS[s], ha="left", va="bottom", fontsize=6.3, color=INK2)
-    ax.set_xticks(range(len(syss)), ["S5", "C1", "C2", "C3", "C4", "Prior-team\nA3"])
+    ax.set_xticks(range(len(syss)), ["S5", "C1", "C2", "C3", "C4", "A3-v0\nsystem"])
     ax.set_ylabel("Dev nDCG@10 (macro)")
     ax.grid(axis="x", visible=False)
     save(fig, "fig_seed_stability", "Seed stability: dev macro nDCG@10 per seed (42–46) for seeded systems; "
@@ -300,6 +350,7 @@ def main():
     dev = load_dev()
     mt = pd.read_csv(RES / "main_table.csv")
     sig = pd.read_csv(RES / "significance.csv")
+    fig_pipeline()
     fig_main(dev, mt)
     fig_domains(mt)
     fig_recall()
