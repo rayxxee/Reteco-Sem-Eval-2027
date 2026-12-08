@@ -1,5 +1,7 @@
 # RETECO SemEval-2027 – Sub-track 1a Experiment
 
+> **Assignment 3 (final):** see [README_A3.md](README_A3.md) for the A3 system, execution order, results and deliverables (branch `a3`).
+
 **Assignment 1 — NLP Shared Task Project**  
 SemEval-2027 Task 1: RETECO (Reasoning-Oriented Retrieval)  
 Sub-track: **1a** (Temporal Retrieval, whole-query ranking)  

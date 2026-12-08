@@ -178,7 +178,8 @@ def check_testset():
     for rel, pat in need.items():
         if not re.search(pat, (PAPER / rel).read_text(encoding="utf-8")):
             fail("testset", f"paper/{rel}: test-set note missing (/{pat}/)")
-    for f, pat in ((SLIDES / "main.tex", r"10 Jan(uary)? 2027"), (README, r"10 January 2027")):
+    for f, pat in ((SLIDES / "main.tex", r"10 Jan(uary)? 2027"), (README, r"10(–31)? January 2027"),
+                     (DEMO / "README.md", r"10(–31)? January 2027")):
         if f.exists() and not re.search(pat, f.read_text(encoding="utf-8")):
             fail("testset", f"{f.relative_to(ROOT)}: test-set note missing (/{pat}/)")
 
