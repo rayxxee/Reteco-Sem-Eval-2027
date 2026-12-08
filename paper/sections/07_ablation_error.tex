@@ -49,7 +49,7 @@ Document length (\texttt{len\_doc}) comes \LenDocShapRankSFive{}th, a shortcut t
 
 \subsection{Error analysis}
 We committed the taxonomy before inspecting any example (commit \TaxonomyCommit{}).
-The automatic categories are E-RECALL (no gold in the pool), E-RANK (gold in the pool but below rank 10; \emph{demoted} if Dense-256 had it in the top 10), E-VOCAB (query--gold Jaccard below the train median) and E-TRUNC (gold longer than 256 subwords and scored low by dense). The rest are E-NOTATION (mathematical notation in the query), E-TEMPORAL (year conflict with the top false positive) and E-DUP (near-duplicate of a gold document).
+The automatic categories are E-RECALL (no gold in the pool), E-RANK (gold in the pool but below rank 10; \emph{demoted} if Dense-256 had it in the top 10), E-VOCAB (query--gold Jaccard below the train median) and E-TRUNC (gold longer than 256 subwords and scored low by dense). Three further categories are E-NOTATION (mathematical notation in the query), E-TEMPORAL (year conflict with the top false positive) and E-DUP (near-duplicate of a gold document).
 The manual categories (E-ANNOT, E-MULTIHOP) were labelled against written criteria (\cref{app:manual}) fixed before inspection, in two passes (an initial labelling and a verification pass). They come from a single annotation process without inter-annotator agreement.
 
 \paragraph{Counts.}

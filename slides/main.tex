@@ -27,7 +27,7 @@
 % ---------------------------------------------------------------- Eiman Zahra
 \begin{frame}
 \titlepage
-\note{Eiman Zahra (20 s). We re-tested the main claim of our A2 system under a corrected, pre-registered protocol. The claim reversed, and a much simpler system won.}
+\note{Eiman Zahra (20 s). In A2 we claimed a feature-based reranker beats dense retrieval. We tested that claim again under a corrected protocol that we fixed in advance. It did not hold, and a much simpler system won.}
 \end{frame}
 
 \begin{frame}{Problem and motivation \speaker{Eiman Zahra}}
@@ -37,7 +37,7 @@
 \item RETECO 1a: rank web documents that support the reasoning for a \emph{whole} Stack Exchange question (TEMPO data).
 \item Our A2 claim: a feature-based LambdaRank beats dense retrieval. \textbf{Does it survive a corrected protocol?}
 \end{itemize}
-\note{Eiman Zahra (50 s). Motivate the temporal angle with one example. End on the question that drives the talk.}
+\note{Eiman Zahra (50 s). Start with the fund-halt example: a page can be on topic and still describe the wrong period. Then ask the question the whole talk answers: does our A2 result survive a fair protocol?}
 \end{frame}
 
 \begin{frame}{Task and data \speaker{Eiman Zahra}}
@@ -56,7 +56,7 @@
 \item Candidate pool holds \RecallDevUnionMacro{} of dev gold; quant only \RecallDevUnionQuant{}.
 \end{itemize}
 \end{columns}
-\note{Eiman Zahra (60 s). Three facts to remember: data scarcity (73 queries), temporal sparsity (few years), and the recall ceiling. Say clearly that the test set opens on 10 January 2027, so everything is dev.}
+\note{Eiman Zahra (60 s). If the audience remembers three things, they should be these. We have very little training data, 73 queries. Explicit years are rare. And the candidate pool already caps what any reranker can do. Say clearly that the test set opens on 10 January 2027, so every number in this talk is a dev number.}
 \end{frame}
 
 \begin{frame}{Research questions (pre-registered at \ProtocolCommit{}) \speaker{Eiman Zahra}}
@@ -68,7 +68,7 @@
 \item[RQ5] What are the dominant failure modes per domain?
 \item[H6] Does dense + zero-shot cross-encoder beat dense retrieval?
 \end{description}
-\note{Eiman Zahra (45 s). The hypotheses were committed before any dev evaluation. Hand over to Muhammad Rayyan for the approach.}
+\note{Eiman Zahra (45 s). We wrote these hypotheses down and committed them before running anything on dev. RQ4 needs GPU re-encoding, so we say upfront that we could not test it. Then hand over to Muhammad Rayyan.}
 \end{frame}
 
 % ---------------------------------------------------------------- Muhammad Rayyan
@@ -78,7 +78,7 @@
 \item Score = \PropAlpha{} $\cdot$ minmax$_q$(dense) + \PropOneMinusAlpha{} $\cdot$ minmax$_q$(MiniLM cross-encoder logit).
 \item No training: only $\alpha$ and the cross-encoder are chosen, by corrected train-CV. Deterministic.
 \end{itemize}
-\note{Muhammad Rayyan (50 s). Walk left to right: union pool, two scores, per-query normalisation, interpolation. Stress that the only learned quantity is one weight.}
+\note{Muhammad Rayyan (50 s). Go through the figure from left to right: the union pool, the two scores, the per-query normalisation and the weighted sum. The only thing we learn is one weight, alpha.}
 \end{frame}
 
 \begin{frame}{Five pre-registered candidates \speaker{Muhammad Rayyan}}
@@ -91,7 +91,7 @@
 \end{itemize}
 \smallskip
 {\small All rerank the same pool, so differences are not recall differences.}
-\note{Muhammad Rayyan (45 s). The candidates go from most learned (C1, C4) to least learned (C5). Simplicity order for ties: C1, C3, C2, C5, C4.}
+\note{Muhammad Rayyan (45 s). C1 and C4 learn the most from our data; C5 learns almost nothing. When two candidates tie, the simpler one wins, in the order C1, C3, C2, C5, C4.}
 \end{frame}
 
 \begin{frame}{Why we redid selection: A3-v0 and pool-only CV \speaker{Muhammad Rayyan}}
@@ -105,7 +105,7 @@
 \item A3-v0 systems stay as comparison points (selection possibly informed by dev results).
 \end{itemize}
 \end{columns}
-\note{Muhammad Rayyan (60 s). Pool-only scoring drops queries without in-pool gold: it inflates every score and rewards low-recall pools. That is why we re-ran selection under a pre-registered protocol. Hand over to Sadia Ahmad.}
+\note{Muhammad Rayyan (60 s). This plot is why we started over. Pool-only scoring silently drops queries whose gold is not in the pool, which inflates every score and makes low-recall pools look good. After seeing it we re-ran the whole selection under a protocol fixed in advance. Hand over to Sadia Ahmad.}
 \end{frame}
 
 % ---------------------------------------------------------------- Sadia Ahmad
@@ -117,7 +117,7 @@
 \item Statistics: sign-flip permutation (10k), domain-stratified bootstrap CIs, Holm in a primary (\NPrimary{}) and secondary (\NSecondary{}) family.
 \end{itemize}
 \centering\scalebox{.72}{\tbl{selection_body}}
-\note{Sadia Ahmad (60 s). C5 led on CV and beat every simpler candidate with a CI excluding zero. Nested CV, which charges each candidate for its own search, gives \CandCFiveNested{} for C5, still the only candidate above dense.}
+\note{Sadia Ahmad (60 s). C5 had the best CV, and its lead over every simpler candidate had a CI that excluded zero, so the rule picked it. Nested CV, which charges each candidate for its own search, gives \CandCFiveNested{} for C5. It is still the only candidate above dense.}
 \end{frame}
 
 \begin{frame}{Main result (single dev evaluation) \speaker{Sadia Ahmad}}
@@ -132,13 +132,13 @@
 \item vs A3-v0 system: \PropVsPriorSysDelta{} (n.s.)
 \end{itemize}
 \end{columns}
-\note{Sadia Ahmad (60 s). Read the three numbers. The MDE with \NDevQueries{} queries is \PropVsDenseMDE{}, so differences to A3-v0 systems cannot be resolved. Dev split; official test results are not yet available.}
+\note{Sadia Ahmad (60 s). Read out the three numbers on the right. With \NDevQueries{} queries the smallest effect we could detect is \PropVsDenseMDE{}, so we cannot separate ourselves from the A3-v0 systems. These are dev results; official test results are not yet available.}
 \end{frame}
 
-\begin{frame}{Robustness: domains, metrics, seeds \speaker{Sadia Ahmad}}
+\begin{frame}{Does the gain hold up? Domains, metrics, seeds \speaker{Sadia Ahmad}}
 \centering\includegraphics[width=.8\textwidth]{fig_per_domain.pdf}\\
 {\small Proposed (final) $>$ dense in \RobPropVsDenseDev{} dev and \RobPropVsDenseCv{} CV cells (domain $\times$ metric). S5 $<$ dense in \RobSFiveVsDenseDevNeg{} dev cells. Query sampling, not seeds, dominates the variance.}
-\note{Sadia Ahmad (45 s). The gain holds in all three domains and both evidence sources. Quant is hardest for every system.}
+\note{Sadia Ahmad (45 s). The gain over dense shows up in every domain, on dev and in CV. Quant is the hardest domain for every system we ran.}
 \end{frame}
 
 \begin{frame}{Comparison with relevant work \speaker{Sadia Ahmad}}
@@ -148,7 +148,7 @@
 \item \textbf{Approximate} (TEMPO, all queries, pre-deduplication corpus): BM25 \TempoBMTFMacro{}, BGE \TempoBGEMacro{}, ReasonIR \TempoReasonIRMacro{}, DiVeR \TempoDiVeRMacro{}.
 \item \textbf{Cost}: MiniLM \LatCEMiniUnion{}\,s/query on a T4; the interpolation itself \LatInterp{}\,ms.
 \end{itemize}
-\note{Sadia Ahmad (45 s). We do not rank ourselves against TEMPO numbers: different query sets and corpus. Hand over to Ahsan Haieder Zaidi.}
+\note{Sadia Ahmad (45 s). The TEMPO numbers use all queries and an older corpus, so we show them for context and do not rank ourselves against them. Hand over to Ahsan Haieder Zaidi.}
 \end{frame}
 
 % ---------------------------------------------------------------- Ahsan Haieder Zaidi
@@ -163,12 +163,12 @@
 \item No dense anchor: \AblPCEOnlyDelta{}; BGE instead of MiniLM: \AblPBgeDelta{} (suggestive)
 \end{itemize}
 \end{columns}
-\note{Ahsan Haieder Zaidi (60 s). Verdict rules: CI, domain signs and seed signs. The pool effect is a coverage effect: the BM25@50 pool holds \RecallDevBmTwoFiveFiveZeroMacro{} of gold.}
+\note{Ahsan Haieder Zaidi (60 s). A verdict depends on the CI and on whether the sign holds across domains and seeds. Only the pool ablation clears the bar, and it is about coverage: the BM25@50 pool holds just \RecallDevBmTwoFiveFiveZeroMacro{} of the gold documents.}
 \end{frame}
 
 \begin{frame}{Data scarcity: learning curve \speaker{Ahsan Haieder Zaidi}}
 \centering\includegraphics[width=.88\textwidth]{fig_learning_curve.pdf}
-\note{Ahsan Haieder Zaidi (40 s). S5 stays below dense at every training size (H2). With cross-encoder features, C4 reaches dense at about half the queries.}
+\note{Ahsan Haieder Zaidi (40 s). More training queries help S5, but it never reaches dense retrieval (H2). Once cross-encoder features are added, C4 gets there with about half the queries.}
 \end{frame}
 
 \begin{frame}{Error analysis \speaker{Ahsan Haieder Zaidi}}
@@ -182,7 +182,7 @@
 \item Same-thread documents: none gold; removing them keeps the system order.
 \end{itemize}
 \end{columns}
-\note{Ahsan Haieder Zaidi (60 s). Taxonomy fixed before looking at examples. Manual labels follow written criteria, in two passes, from a single annotation process without inter-annotator agreement.}
+\note{Ahsan Haieder Zaidi (60 s). We fixed the categories before looking at any example. The manual labels follow written criteria and were done in two passes, by a single annotation process without inter-annotator agreement.}
 \end{frame}
 
 \begin{frame}{Findings and limitations \speaker{Ahsan Haieder Zaidi}}
@@ -191,7 +191,7 @@
 \item \textbf{Unexpected:} S5 below dense; larger BGE-reranker worse than MiniLM; temporal features inactive.
 \item \textbf{Limitations:} \NDevQueries{} dev queries (MDE \PropVsDenseMDE{}); 3 of 13 domains; test set not yet released (10 Jan 2027); possibly incomplete judgments; single-pass manual annotation; H4 untested.
 \end{itemize}
-\note{Ahsan Haieder Zaidi (50 s). Keep observations and hypotheses apart: we observe the gain; we hypothesise that small-data trees learn shortcuts.}
+\note{Ahsan Haieder Zaidi (50 s). Keep the two apart when you say this. What we observe is the gain. Why it happens is our hypothesis: with so little data, the trees learn shortcuts.}
 \end{frame}
 
 \begin{frame}{Conclusion: what we learned and why it matters \speaker{Ahsan Haieder Zaidi}}
@@ -202,7 +202,7 @@
 \end{enumerate}
 \medskip
 Next: submit the frozen system to the official test phase (opens 10 Jan 2027); improve first-stage recall.
-\note{Ahsan Haieder Zaidi (45 s). The lesson for small teams: invest in recall and evaluation hygiene before feature engineering.}
+\note{Ahsan Haieder Zaidi (45 s). If we did this again, we would spend our time on recall and on clean evaluation before writing a single new feature.}
 \end{frame}
 
 \begin{frame}{Demo: scripted mode \speaker{Ahsan Haieder Zaidi}}
@@ -212,7 +212,7 @@ Next: submit the frozen system to the official test phase (opens 10 Jan 2027); i
 \item Score decomposition of Proposed (final) and TreeSHAP for S5.
 \item Fallback: screenshots in \texttt{demo/a3h/screenshots/}.
 \end{itemize}
-\note{Ahsan Haieder Zaidi (2--3 min if live). Follow DEMO\_SCRIPT.md: one success, one failure, then the decomposition.}
+\note{Ahsan Haieder Zaidi (2--3 min if live). Follow DEMO\_SCRIPT.md. Show one success and one failure, then open the score decomposition.}
 \end{frame}
 
 \appendix
