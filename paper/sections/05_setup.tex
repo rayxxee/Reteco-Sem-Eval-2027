@@ -1,40 +1,41 @@
 \section{Experimental Setup}
 \label{sec:setup}
 \paragraph{Splits and the role of dev.}
-We use the official splits of the three domains.
-All tuning and selection use the \NTrainQueries{} train queries.
-The dev split was used \emph{exactly once}, after the selection was frozen, so it acts as a held-out test proxy; official test results are not yet available.
+We use the official splits of the three domains and do all tuning and selection on the \NTrainQueries{} train queries.
+The dev split was used \emph{exactly once}, after the selection was frozen, so it acts as a held-out test set; official test results are not yet available.
 
 \paragraph{Corrected cross-validation.}
-The train queries are split into 5 frozen folds (stratified by domain, grouped by query, seed 42), shared by every candidate and reference system.
-Each held-out fold is scored against the \emph{full} official judgments: gold documents outside the pool count as misses, and a query without gold in its pool stays in the average with nDCG@10 = 0.
-Scores are domain-macro averaged within each fold (\cref{eq:macro}) and then averaged over folds.
-No held-out query is used for early stopping, and all fitted statistics come from training folds or from corpus text only.
+We split the train queries into 5 folds (stratified by domain, grouped by query, seed 42) and froze them, so every system sees the same folds.
+Each held-out fold is scored against the \emph{full} official judgments: a gold document outside the pool is a miss, and a query with no gold in its pool stays in the average with nDCG@10 = 0.
+Scores are domain-macro averaged within each fold (\cref{eq:macro}) and then over folds.
+No held-out query is used for early stopping, and every fitted statistic comes from training folds or corpus text.
 Our A2 CV instead scored only the judged documents inside the pool and dropped queries without in-pool gold.
-That protocol rated frozen dense retrieval at \DenseCVOld{} instead of \DenseCV{}, and it rewards low-recall pools, because the hardest queries leave the average.
+That protocol rated frozen dense retrieval at \DenseCVOld{} instead of \DenseCV{}, and it favours low-recall pools, since the hardest queries leave the average.
 
 \paragraph{Selection protocol.}
-The candidate set C1--C5, the search spaces (\cref{tab:grids}) and the selection rule were committed before any cross-encoder score or dev result existed.
-Each configuration is scored by corrected CV with seed 42; the best configuration of each candidate is then averaged over seeds 42--46.
-The leader is the candidate with the highest seed-averaged CV.
-It is compared with every simpler candidate (order of simplicity C1 $<$ C3 $<$ C2 $<$ C5 $<$ C4) by a paired, domain-stratified bootstrap (10k resamples) over the out-of-fold per-query scores; if a 95\% CI includes 0, the simpler candidate wins.
-The selection was frozen at commit \SelectionCommit{} and the dev protocol at \ProtocolCommit{}; the dev results were then computed once and are reported as they came out.
+We committed the candidate set C1--C5, the search spaces (\cref{tab:grids}) and the selection rule before any cross-encoder score or dev result existed.
+Each configuration is scored by corrected CV with seed 42, and the best configuration of each candidate is then averaged over seeds 42--46.
+The candidate with the highest seed-averaged CV leads.
+Our first plan was to prefer any simpler candidate within one fold-level standard error of the leader, but that error was wide enough to tie every candidate, so we replaced it with a paired comparison.
+The leader is compared with each simpler candidate (simplicity order C1 $<$ C3 $<$ C2 $<$ C5 $<$ C4) by a paired, domain-stratified bootstrap (10k resamples) over the out-of-fold per-query scores; if the 95\% CI includes 0, the simpler candidate wins.
+The selection was frozen at commit \SelectionCommit{} and the dev protocol at \ProtocolCommit{}, and we report the dev results exactly as they came out.
 
 \paragraph{Earlier iteration (A3-v0).}
 Our earlier exploratory A3 iteration (A3-v0) selected its systems with the pool-only CV described above and with early stopping on held-out folds.
-We therefore re-ran selection under the pre-registered protocol and report A3-v0 systems only as comparison points, marked ``selection possibly informed by dev results'' (\cref{app:a3v0}).
+That is why we re-ran selection under the new protocol and report A3-v0 systems only as comparison points, marked ``selection possibly informed by dev results'' (\cref{app:a3v0}).
 
 \paragraph{Statistics.}
-Systems are compared on the \NDevQueries{} dev queries with a paired two-sided sign-flip permutation test (10k permutations) on the domain-macro $\Delta$ nDCG@10 \citep{smucker2007}, a 95\% domain-stratified bootstrap CI (10k resamples within each domain; \citealp{efron1979}), the paired effect size $d_z$, win/tie/loss counts (with ties where both systems score 0 counted separately), and the minimum detectable effect at 80\% power (MDE$_{80}$).
-Holm correction \citep{holm1979} is applied within two pre-registered families: a primary family of \NPrimary{} tests (\cref{tab:primary}) and a secondary family of \NSecondary{} tests (candidates, ablations and A3-v0 systems; \cref{tab:secondary}).
+We compare systems on the \NDevQueries{} dev queries with a paired two-sided sign-flip permutation test (10k permutations) on the domain-macro $\Delta$ nDCG@10 \citep{smucker2007}.
+Each comparison also gets a 95\% domain-stratified bootstrap CI (10k resamples within each domain; \citealp{efron1979}), the paired effect size $d_z$, win/tie/loss counts (ties where both systems score 0 listed separately) and the minimum detectable effect at 80\% power (MDE$_{80}$).
+Holm correction \citep{holm1979} is applied within two families fixed in advance: a primary family of \NPrimary{} tests (\cref{tab:primary}) and a secondary family of \NSecondary{} tests covering candidates, ablations and A3-v0 systems (\cref{tab:secondary}).
 For seeded systems the per-query score is the mean over seeds 42--46; deterministic systems run once.
-A conclusion counts as robust only if it holds on dev and in corrected train-CV.
+We only trust a conclusion that holds both on dev and in corrected train-CV.
 
 \paragraph{Implementation and compute.}
-Python \EnvPython{}, LightGBM \EnvLightGBM{} (deterministic CPU training), NumPy \EnvNumpy{}, scikit-learn \EnvSklearn{} and \texttt{pytrec\_eval}; data at Hugging Face revision \texttt{\EnvDataRevision}.
-All training and evaluation ran on one CPU machine (\EnvCPU{}, \EnvCores{} cores, \EnvRAM{}\,GB RAM).
-A Colab \CEGpu{} GPU was used only to score all train and dev pairs with the two cross-encoders once (at most \CEMaxLen{} tokens; \CETotalMini{}\,s for MiniLM and \CETotalBge{}\,s for BGE-reranker); the scores are cached with a content hash (\texttt{\CEScoresHash}).
+We used Python \EnvPython{}, LightGBM \EnvLightGBM{} (deterministic CPU training), NumPy \EnvNumpy{}, scikit-learn \EnvSklearn{} and \texttt{pytrec\_eval}, with data at Hugging Face revision \texttt{\EnvDataRevision}.
+Everything ran on one CPU machine (\EnvCPU{}, \EnvCores{} cores, \EnvRAM{}\,GB RAM) except one pass on a Colab \CEGpu{} GPU, which scored all train and dev pairs with the two cross-encoders (at most \CEMaxLen{} tokens; \CETotalMini{}\,s for MiniLM, \CETotalBge{}\,s for BGE-reranker).
+The scores are cached with a content hash (\texttt{\CEScoresHash}).
 Training S5 on all train queries takes \TrainSFive{}\,s on the CPU; reranking costs are in \cref{tab:efficiency}.
 
 \paragraph{Leakage guards.}
-Unit tests assert that no dev query enters fold construction, training, tuning or any fitted statistic, that a query without gold in its pool scores 0 and is not dropped, and that equal seeds give identical runs.
+Unit tests check that no dev query enters fold construction, training, tuning or any fitted statistic, that a query without gold in its pool scores 0 instead of being dropped, and that equal seeds give identical runs.
