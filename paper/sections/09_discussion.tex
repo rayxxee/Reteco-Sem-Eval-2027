@@ -1,0 +1,29 @@
+\section{Discussion and Limitations}
+\label{sec:discussion}
+\paragraph{Main finding.}
+\emph{We observe} that a pretrained cross-encoder interpolated with dense scores improves on frozen dense retrieval. The gain holds on dev (\PropVsDenseDelta{}, $p_\text{Holm}$ = \PropVsDensePHolm{}), in the train CV (\SelCFiveVsDenseDelta{}) and in all three domains.
+A feature-based LambdaRank trained on \NTrainQueries{} queries does not improve on dense retrieval.
+\emph{We hypothesise} that with this little supervision, the trees learn shortcuts such as document length and non-monotone uses of the dense rank, and that these shortcuts do not transfer. A pretrained relevance model needs no supervision of this kind.
+
+\paragraph{Methodological lesson.}
+Pool-only CV scoring is not a harmless shortcut. It inflated dense retrieval from \DenseCV{} to \DenseCVOld{} and turned the reranker-versus-dense comparison around.
+It also favours low-recall pools during selection, because queries without in-pool gold drop out of the average.
+
+\paragraph{Threats to validity.}
+\begin{itemize}
+\item \emph{Sample size.} The dev set has only \NDevQueries{} queries. The minimum detectable effect is \PropVsDenseMDE{}, so most secondary comparisons are underpowered.
+\item \emph{Domain coverage.} We use 3 of the 13 TEMPO domains.
+\item \emph{Judgments.} The relevance judgments are sparse and possibly incomplete (\cref{sec:ablation}).
+\item \emph{Dev reuse.} Many systems are compared on the same dev set. We mitigate this with Holm families fixed in advance and a single dev run.
+\item \emph{Prior-team runs.} Some of them may be informed by dev data.
+\item \emph{Untested context length.} H4 (more document context) was not tested here, because re-encoding at 512 tokens needs a GPU.
+\item \emph{Selection-adjusted estimate.} The nested CV gives \CandCFiveNested{} for C5, lower than the non-nested estimate. Our CV figures for selected systems are therefore optimistic.
+\end{itemize}
+
+\paragraph{Next steps.}
+First-stage recall is the binding limit: the union pool holds only \RecallDevUnionQuant{} of the gold documents for quant. Next steps:
+\begin{itemize}
+\item better first-stage retrieval, such as reasoning-augmented queries or longer document context;
+\item human verification of the judgment gaps;
+\item a check of the same-thread documents with the organisers.
+\end{itemize}

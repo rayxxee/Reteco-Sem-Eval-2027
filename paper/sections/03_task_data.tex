@@ -1,0 +1,8 @@
+\section{Task and Dataset}
+\label{sec:data}
+RETECO sub-track~1a asks for a ranked list of documents per whole query. The evaluation metric is nDCG@10, macro-averaged over domains (official \texttt{pytrec\_eval} scorer).
+We use three of the 13 TEMPO domains, \emph{quant}, \emph{law} and \emph{workplace}, on data v1.1 (deduplicated corpora). There are \NTrainQueries{} training queries and \NDevQueries{} dev queries (quant 10, law 11, workplace 11). The hidden test set is not used.
+
+Relevance judgments are binary and sparse: TEMPO reports 2.4--3.0 gold documents per query on average for these domains \citep{tempo}.
+Explicit temporal anchors are rare: only \YearQueriesDevPct{} of dev queries contain a year, and a query--document year match occurs on \YearOverlapDevPct{} of dev candidate pairs.
+The official BM25 baseline reaches a macro nDCG@10 of \OfficialBMDevMacro{} on dev for these three domains.

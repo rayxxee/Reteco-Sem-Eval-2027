@@ -113,6 +113,11 @@ def selection():
     put("SelCFiveVsDenseLo", v["ci_lo"], "+")
     put("SelCFiveVsDenseHi", v["ci_hi"], "+")
     put("DenseCVSE", sel["dense256_cv"]["se"], ".4f")
+    ad = json.loads((ROOT / "outputs/a3/selection/addendum_c1_gridbest.json").read_text(encoding="utf-8"))
+    put("AddCOneGridBestCV", ad["c1_gridbest_cv_seedavg"], ".4f")
+    put("AddCFiveVsCOneGridBestDelta", ad["c5_vs_c1_gridbest"]["delta_macro"], "+")
+    put("AddCFiveVsCOneGridBestLo", ad["c5_vs_c1_gridbest"]["ci_lo"], "+")
+    put("AddCFiveVsCOneGridBestHi", ad["c5_vs_c1_gridbest"]["ci_hi"], "+")
     st = pd.read_csv(ROOT / "outputs/a3/selection/selection_table.csv")
     nested = pd.read_csv(ROOT / "outputs/a3/selection/nested_cv.csv").set_index("candidate")
     rows = []

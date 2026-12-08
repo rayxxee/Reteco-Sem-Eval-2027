@@ -1,0 +1,14 @@
+\section{Comparison with Relevant Work}
+\label{sec:comparison}
+\paragraph{Direct comparisons.}
+Only the official RETECO BM25 baseline is directly comparable: same data version, domains, split and metric. It scores \OfficialBMDevMacro{} on dev, against \PropDev{} for Proposed (final).
+All prior-team systems were re-scored in our harness. Their strongest, a fine-tuned BGE and a full system, are within \PropVsPriorFTBgeDelta{} and \PropVsPriorSysDelta{} of ours, and neither difference is significant.
+
+\paragraph{Approximate comparisons.}
+TEMPO \citep{tempo} reports results on all queries of these three domains, on the corpus before deduplication.
+Averaged over our three domains, those results put BM25 at \TempoBMTFMacro{}, BGE at \TempoBGEMacro{}, E5 at \TempoEFiveMacro{}, ReasonIR at \TempoReasonIRMacro{} and DiVeR at \TempoDiVeRMacro{}.
+Proposed (final) falls between the dense and the reasoning-oriented retrievers, but the query sets and corpora differ, so we do not claim a ranking.
+
+\paragraph{Efficiency.}
+Interpolation costs \LatInterp{}\,ms per query on CPU, but it needs MiniLM scores (\ParamsCEMini{}M parameters). On a T4 these take \LatCEMiniUnion{}\,s per query for the union pool, or \LatCEMiniDense{}\,s for the dense top 100 (\cref{fig:tradeoff}).
+The LightGBM rerankers take about \LatSFive{}\,ms per query.

@@ -1,0 +1,22 @@
+\section{Results}
+\label{sec:results}
+\input{tables/selection}
+\input{tables/main_results}
+\input{tables/significance_primary}
+
+\paragraph{Selection (train only).}
+C5 had the highest corrected CV (\CandCFiveCVSeedAvg{}), against \CandCFourCVSeedAvg{} for C4 and \DenseCV{} for frozen dense (\cref{tab:selection}).
+It beat every simpler candidate with a CI that excludes 0; against C1, for example, $\Delta$ = \SelCFiveVsCOneDelta{}.
+The C1 configuration in the selection was the corrected best of the A2 grid. The best configuration of the full C1 grid (selected on seed 42) is weaker when averaged over seeds (\AddCOneGridBestCV{}), and the C5 margin over it is larger (\AddCFiveVsCOneGridBestDelta{}, CI [\AddCFiveVsCOneGridBestLo, \AddCFiveVsCOneGridBestHi]). We checked this after the freeze; the selection is unchanged.
+The nested CV, which chooses the configuration inside each training fold, lowers every estimate. C5 drops to \CandCFiveNested{}, and it is the only candidate still above dense retrieval.
+
+\paragraph{Dev.}
+Proposed (final) reaches nDCG@10 \PropDev{}, against \DenseDev{} for Dense-256 and \SFiveDev{}~$\pm$~\SFiveDevSD{} for the A2 LambdaRank S5 (\cref{tab:main}).
+It beats Dense-256 by \PropVsDenseDelta{} (95\% CI [\PropVsDenseLo, \PropVsDenseHi], $p_\text{Holm}$ = \PropVsDensePHolm{}; W/T/L \PropVsDenseW/\PropVsDenseT/\PropVsDenseL{}, of which \PropVsDenseBothZero{} ties are joint failures) and beats S5 by \PropVsSFiveDelta{} (\cref{tab:primary,fig:main}).
+The improvement over Dense-512 is not significant: \PropVsDenseLongDelta{}, $p_\text{Holm}$ = \PropVsDenseLongPHolm{}.
+The minimum detectable effect at 32 queries is \PropVsDenseMDE{}, so this study cannot resolve smaller differences.
+
+Proposed (final) improves on dense retrieval in all three domains (\cref{fig:domains}).
+Its advantage has the same sign in \RobPropVsDenseDev{} dev cells and \RobPropVsDenseCv{} train-CV cells (domain $\times$ metric).
+By contrast, S5 is below dense retrieval in \RobSFiveVsDenseDevNeg{} dev and \RobSFiveVsDenseCvNeg{} CV cells.
+Proposed (final) is statistically indistinguishable from the strongest prior-team systems (\PropVsPriorSysDelta{} against their full system, \PropVsPriorFTBgeDelta{} against their fine-tuned BGE), and from zero-shot cross-encoder reranking of the dense top 100 (\PropVsEOneMiniDelta{}).

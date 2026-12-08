@@ -1,0 +1,35 @@
+\section{Proposed Method}
+\label{sec:method}
+\paragraph{Candidate generation.}
+For each query, the candidate pool is the union of the BM25 top-100 and the dense top-100. The dense retriever is frozen \texttt{bge-small-en-v1.5} with 256-token documents \citep{bge_models}.
+The pool holds \PoolPairsPerQuery{} documents per dev query on average.
+
+\paragraph{Query-level normalisation.}
+For a score $s$ over the candidate set $D_q$ of query $q$,
+\begin{equation}
+\tilde s(d) = \frac{s(d) - \min_{d' \in D_q} s(d')}{\max_{d' \in D_q} s(d') - \min_{d' \in D_q} s(d')}.
+\end{equation}
+
+\paragraph{Proposed (final).}
+The selected system (candidate C5) ranks the pool by
+\begin{equation}
+f(q,d) = \alpha\,\tilde s_\text{dense}(q,d) + (1-\alpha)\,\tilde s_\text{CE}(q,d),
+\end{equation}
+where $s_\text{CE}$ is the raw logit of the zero-shot MiniLM cross-encoder \texttt{ms-marco-MiniLM-L-6-v2}. The weight $\alpha = \PropAlpha$ is chosen by corrected train-CV.
+The system has no trained parameters apart from $\alpha$, and it is deterministic.
+
+\paragraph{Candidates not selected.}
+\begin{itemize}
+\item C1: the A2 LambdaRank on 27 hand-crafted features (dense, lexical, temporal and length), re-tuned.
+\item C2: LambdaRank initialised with $\lambda\,\tilde s_\text{dense}$ as \texttt{init\_score}, so the trees learn a residual over dense.
+\item C3: an interpolation of dense and C1-type LambdaRank scores.
+\item C4: LambdaRank with added cross-encoder features (raw, min-max, z-score and rank, per query).
+\end{itemize}
+LambdaRank \citep{burges2010ranknet} optimises nDCG through pairwise $\lambda$-gradients scaled by the change in nDCG from swapping documents $i$ and $j$:
+\begin{equation}
+\lambda_{ij} = \frac{-\sigma}{1 + e^{\sigma(s_i - s_j)}}\,\lvert\Delta \mathrm{nDCG}_{ij}\rvert.
+\end{equation}
+
+\paragraph{Metric.}
+With binary gains $g_i$, $\mathrm{nDCG@10} = \mathrm{DCG@10}/\mathrm{IDCG@10}$, where $\mathrm{DCG@10} = \sum_{i=1}^{10} g_i/\log_2(i+1)$.
+The official score averages nDCG@10 within each domain and then takes the unweighted mean over domains.

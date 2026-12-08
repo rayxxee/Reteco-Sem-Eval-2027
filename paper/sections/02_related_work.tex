@@ -1,0 +1,12 @@
+\section{Related Work}
+\label{sec:related}
+\paragraph{Reasoning-intensive and temporal retrieval.}
+BRIGHT \citep{bright} showed that retrievers tuned for keyword or semantic matching degrade on questions that need reasoning to connect question and evidence. ReasonIR \citep{reasonir} trains retrievers for this setting, and Rank-R1 \citep{rankr1} uses reinforcement learning to make LLM rerankers reason.
+TEMPO \citep{tempo} adds a temporal dimension: queries carry temporal intent and time anchors, across 13 Stack Exchange domains.
+Time-sensitive question answering \citep{timeqa} and conversational retrieval \citep{topiocqa,recor} are related but use different tasks and corpora.
+
+\paragraph{Rerankers.}
+Gradient-boosted learning to rank with LambdaMART \citep{burges2010ranknet}, implemented in LightGBM \citep{lightgbm}, is the classical feature-based approach.
+Cross-encoders \citep{nogueira2019passage} score a query and document jointly. Distilled models such as MiniLM \citep{wang2020minilm} make this cheap.
+Dense bi-encoders \citep{reimers2019sbert,bge_models} encode queries and documents independently.
+Combining sparse and dense rankings is commonly done with reciprocal rank fusion \citep{cormack2009rrf} or score interpolation. Our selected system is a query-normalised score interpolation.

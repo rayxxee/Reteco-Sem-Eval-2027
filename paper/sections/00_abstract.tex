@@ -1,0 +1,9 @@
+\begin{abstract}
+We study whole-query retrieval for SemEval-2027 RETECO sub-track~1a (temporally grounded, reasoning-intensive questions from the TEMPO benchmark) on three domains with only \NTrainQueries{} training queries.
+We compare five candidate rerankers: feature-based LambdaRank, dense-anchored variants, and dense/cross-encoder interpolations.
+The final system is selected by corrected train cross-validation alone, frozen, and evaluated once on dev.
+First, we find that scoring CV against pool-only judgments, as in our earlier work, inflated scores and reversed the conclusion: \GridOldBeatDense{} of \GridN{} reranker configurations beat frozen dense retrieval under pool-only scoring, but \GridCorrBeatDense{} do under the full judgments.
+Second, the selected system, a query-normalised interpolation of dense and zero-shot MiniLM cross-encoder scores, reaches nDCG@10 \PropDev{} on dev versus \DenseDev{} for frozen dense retrieval ($\Delta$ \PropVsDenseDelta{}, $p_\text{Holm}$ = \PropVsDensePHolm{}).
+The feature-based LambdaRank does not beat dense retrieval, and temporal surface features are almost never active.
+Candidate-pool recall bounds every reranker.
+\end{abstract}

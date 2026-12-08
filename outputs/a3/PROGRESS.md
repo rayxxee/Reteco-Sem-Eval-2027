@@ -262,3 +262,21 @@ Train only (no dev data read). Report: `outputs/a3/cv/CV_REPORT.md`. Tables: `ou
   - Its 2 regressions vs Dense: one is caused by the CE term (106440_824); in the other, a multi-gold query loses its second gold.
 - **Correction to the Phase 4 entry above:** `len_doc` is among the top-3 SHAP features pushing gold down in **6/10** S5 < Dense regressions, not 5/10. The dense features appear in 8/10.
 - **New DEVIATIONS entries:** CP5-1 (CE on the union pool), CP5-2 (E1 extension), CP5-3 (the overwrite incident), CP5-4 (same-thread documents).
+
+## Selection addendum (2026-12-08, after the freeze; requested by the user)
+- **What was checked:** C5 vs the full C1 grid's seed-42 best (50×7, all negatives), seed-averaged. C5 − C1 = +0.0681 [+0.0238, +0.1153], CI excludes 0.
+  - That configuration's seed-averaged CV is 0.2049, below 0.2126 for the 50×15×50 used in the selection.
+  - The recheck reproduces the frozen step exactly.
+- **Outcome:** the selection is unchanged. The frozen artefacts were not modified; the addendum is appended to `selection_report.md`, and the change is logged as DEVIATIONS CP4-3.
+
+## Phase 8: paper draft (2026-12-08)
+- **Numbers:** `src/a3/make_tables_a3h.py` → `paper/results_macros.tex` (777 macros) and `paper/tables/{main_results,significance_primary,selection,ablations}.tex`.
+- **Draft:** `paper/main.tex` plus `paper/sections/*.tex`, following the brief's 12-section structure. Every number comes from a macro. Figures are copied to `paper/figures/`. `paper/refs.bib` is copied from the A2 `report/refs.bib`; only the TEMPO entry was re-verified (TODO(human): verify the rest).
+- **Static check** (no LaTeX installed): 0 undefined macros, 0 undefined `\cref`s, 0 missing BibTeX keys, no hand-typed result numbers.
+- **Not done (TODO(human)):**
+  - compile on Overleaf (`acl.sty` from the ACL template; check the page limit and overfull boxes);
+  - `paper/overleaf_upload.zip`;
+  - author names;
+  - appendix environment / grid tables;
+  - consistency_check.py (Phase 10);
+  - slides and demo (Phase 9).

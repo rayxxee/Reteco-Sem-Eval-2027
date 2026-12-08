@@ -1,0 +1,30 @@
+\section{Ablation and Error Analysis}
+\label{sec:ablation}
+\input{tables/ablations}
+
+\paragraph{Ablations (\cref{tab:ablations,fig:forest}).}
+Each ablation is a variant minus its reference: S5 retrained in our harness, or Proposed (final).
+
+\emph{Candidate generation dominates (H1 supported).}
+Restricting the pool to the BM25 top 50 costs \AblPoolBMFiftyDelta{} on dev (CI [\AblPoolBMFiftyLo, \AblPoolBMFiftyHi]) and \AblPoolBMFiftyCV{} in CV. The sign is the same in \AblPoolBMFiftyDoms{} domains and \AblPoolBMFiftySeeds{} seeds.
+This follows from pool recall: on dev, the BM25@50 pool contains \RecallDevBmTwoFiveFiveZeroMacro{} of the gold documents, against \RecallDevUnionMacro{} for the union pool (\cref{fig:recall}).
+The union pool and the dense top-100 pool are almost identical (\AblPoolDenseHundredDelta{}).
+
+\emph{Dense features carry S5.} Removing them changes the score by \AblNoDenseDelta{} on dev and \AblNoDenseCV{} in CV. The CI includes 0, so this counts as weak evidence. TreeSHAP also ranks the dense features first (\cref{fig:shap}).
+
+\emph{Temporal features are inactive (H3 supported).} Removing them changes the score by \AblNoTemporalDelta{}.
+On the \AThirteenDevN{} dev queries that contain a year, S5 scores \AThirteenDevSFive{} with the temporal features and \AThirteenDevNoTemporal{} without them.
+
+\emph{The components of Proposed (final) are each suggestive.} Dropping the dense anchor gives \AblPCEOnlyDelta{}, and replacing MiniLM with BGE-reranker gives \AblPBgeDelta{}. Neither change is significant after Holm correction.
+
+\emph{Data scarcity (H2).} With a quarter of the training queries, S5 reaches \AEightSFiveQuarterCV{} in CV, rising to \AEightSFiveFullCV{} with all of them (\cref{fig:learning}). It stays below dense retrieval throughout. C4, which adds cross-encoder features, reaches dense retrieval in CV at about half the training queries and ends above it (\AEightCFourFullCV{}).
+
+\paragraph{Error analysis.}
+We use an error taxonomy fixed before inspecting any examples.
+\begin{itemize}
+\item \emph{Failures.} A query fails if its nDCG@10 is 0. Dense-256 fails \FailsDense{} of \NDevQueries{} dev queries, S5 \FailsSFive{} and Proposed (final) \FailsProp{} (\cref{fig:errors}).
+\item \emph{Ranking errors.} S5's extra failures are all ranking errors: \ErrSFiveRANK{} queries against \ErrDenseRANK{} for Dense-256. In \ErrSFiveRANKDemoted{} of them, S5 pushed gold out of the dense top 10.
+\item \emph{SHAP on S5's regressions.} Per-query SHAP attributes these regressions mostly to the dense features, used non-monotonically, and to document length. \texttt{len\_doc} is the \LenDocShapRankSFive{}th most important feature overall.
+\item \emph{Annotation gaps.} We rated the top three false positives of the \ManualQueries{} failing queries of Proposed (final). These ratings are by an LLM and await human verification. \ManualFPRelevant{} of \ManualFPN{} were judged relevant and \ManualFPPartially{} partially relevant, which suggests missing judgments in \ManualAnnotQueries{} queries.
+\item \emph{Same-thread documents.} Every dev query has documents from its own Stack Exchange thread in the corpus, \ThreadDevDocs{} in total. None of them is gold, yet they take \ThreadTopTenProp{} of the 320 top-10 slots of Proposed (final). We did not exploit this artefact.
+\end{itemize}

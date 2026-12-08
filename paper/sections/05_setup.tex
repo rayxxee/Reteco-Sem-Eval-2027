@@ -1,0 +1,27 @@
+\section{Experimental Setup}
+\label{sec:setup}
+\paragraph{Corrected cross-validation.}
+The \NTrainQueries{} training queries are split into 5 frozen folds, grouped by query and stratified by domain.
+Each held-out fold is scored against the \emph{full} official judgments, so a query without gold in the pool scores 0. Scores are domain-macro averaged within the fold, then averaged over folds.
+No held-out data is used for early stopping or normalisation.
+Our earlier A2 CV scored only judged documents inside the pool and dropped queries without in-pool gold.
+That protocol rated frozen dense retrieval at \DenseCVOld{} instead of \DenseCV{}, and \GridOldBeatDense{} of \GridN{} reranker configurations appeared to beat dense retrieval. Under corrected scoring, \GridCorrBeatDense{} do (\cref{fig:grid}).
+
+\paragraph{Selection protocol.}
+Candidates C1--C5 and the selection rule were fixed before any cross-encoder score or dev result existed.
+\begin{itemize}
+\item The leader is the candidate with the highest seed-averaged corrected CV.
+\item The leader is compared with each simpler candidate in order of simplicity, using a paired, domain-stratified bootstrap (10k resamples) over the out-of-fold scores of the \NTrainQueries{} queries.
+\item The simplest candidate whose CI includes 0 is chosen.
+\end{itemize}
+The selection was frozen at commit \SelectionCommit{}, and the dev protocol was pre-registered at commit \ProtocolCommit{}. The dev evaluation was run once, and its results are reported as they came out.
+
+\paragraph{Statistics.}
+Systems are compared with a paired two-sided sign-flip permutation test (10k permutations) on the domain-macro $\Delta$ nDCG@10, with a 95\% domain-stratified bootstrap CI.
+Holm correction \citep{holm1979} is applied within a pre-registered primary family (\NPrimary{} tests) and a secondary family (\NSecondary{} tests).
+For seeded systems (seeds 42--46), the per-query score is the mean over seeds. We also report win/tie/loss counts, the paired effect size $d_z$ and the minimum detectable effect at 80\% power.
+
+\paragraph{Implementation.}
+LightGBM 4.6 \citep{lightgbm} with deterministic CPU training; \texttt{pytrec\_eval}.
+Cross-encoder scores were computed once on a Colab T4 GPU (raw logits, 512 tokens, text cleaned and cut to 4{,}000 characters) and cached with a content hash.
+Training S5 on all queries takes \TrainSFive{}\,s on CPU.

@@ -1,0 +1,25 @@
+\section{Figures}
+\label{app:figures}
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{figures/fig_main_results.pdf}
+\caption{Dev nDCG@10 with 95\% domain-stratified bootstrap CIs (32 queries; seeded systems averaged over 5 seeds).}\label{fig:main}\end{figure}
+\begin{figure*}[t]\centering\includegraphics[width=\textwidth]{figures/fig_per_domain.pdf}
+\caption{Per-domain dev nDCG@10 (quant $n$=10, law $n$=11, workplace $n$=11).}\label{fig:domains}\end{figure*}
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{figures/fig_pool_recall.pdf}
+\caption{Gold recall of each candidate pool on dev.}\label{fig:recall}\end{figure}
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{figures/fig_ablation_forest.pdf}
+\caption{Paired ablation $\Delta$ on dev with 95\% CIs; * marks $p_\text{Holm}<0.05$.}\label{fig:forest}\end{figure}
+\begin{figure*}[t]\centering\includegraphics[width=\textwidth]{figures/fig_learning_curve.pdf}
+\caption{A8 learning curve; error bars are the SD over 3 subsamples $\times$ 5 seeds.}\label{fig:learning}\end{figure*}
+\begin{figure*}[t]\centering\includegraphics[width=\textwidth]{figures/fig_shap.pdf}
+\caption{Mean $|$TreeSHAP$|$ on the dev pool (mean over 5 seeds; whiskers: SD).}\label{fig:shap}\end{figure*}
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{figures/fig_error_categories.pdf}
+\caption{Automatic error categories over failing dev queries.}\label{fig:errors}\end{figure}
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{figures/fig_tradeoff.pdf}
+\caption{Quality vs reranking latency per query (first-stage retrieval excluded).}\label{fig:tradeoff}\end{figure}
+\begin{figure*}[t]\centering\includegraphics[width=\textwidth]{figures/fig_cv_grid_old_vs_corrected.pdf}
+\caption{The A2 hyperparameter grid under pool-only (left) and corrected (right) CV scoring.}\label{fig:grid}\end{figure*}
+
+\section{Reproducibility and Deviations}
+The pre-registration (\texttt{outputs/a3/PROTOCOL\_A3.md}), the selection report, the deviation log and the commands to reproduce every table and figure are in the repository.
+The selection was frozen at commit \SelectionCommit{} and the protocol at commit \ProtocolCommit{}.
+TODO(human): environment table, full hyperparameter grids and additional error examples.
