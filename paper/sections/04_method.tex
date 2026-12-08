@@ -25,6 +25,11 @@ The system has no trained parameters apart from $\alpha$, and it is deterministi
 \item C3: an interpolation of dense and C1-type LambdaRank scores.
 \item C4: LambdaRank with added cross-encoder features (raw, min-max, z-score and rank, per query).
 \end{itemize}
+The anchored (residual) variant C2 starts boosting from the dense score instead of from 0. With $T$ trees $h_t$ fitted to the feature vector $\mathbf{x}_{qd}$, it scores
+\begin{equation}
+f_\text{C2}(q,d) = \lambda\,\tilde s_\text{dense}(q,d) + \sum_{t=1}^{T} h_t(\mathbf{x}_{qd}),
+\end{equation}
+so with $T = 0$ it returns the dense ranking, and the trees only learn a correction to it.
 LambdaRank \citep{burges2010ranknet} optimises nDCG through pairwise $\lambda$-gradients scaled by the change in nDCG from swapping documents $i$ and $j$:
 \begin{equation}
 \lambda_{ij} = \frac{-\sigma}{1 + e^{\sigma(s_i - s_j)}}\,\lvert\Delta \mathrm{nDCG}_{ij}\rvert.

@@ -18,5 +18,6 @@ The minimum detectable effect at 32 queries is \PropVsDenseMDE{}, so this study 
 
 Proposed (final) improves on dense retrieval in all three domains (\cref{fig:domains}).
 Its advantage has the same sign in \RobPropVsDenseDev{} dev cells and \RobPropVsDenseCv{} train-CV cells (domain $\times$ metric).
+The seeded rerankers vary by several points across seeds (\cref{fig:seeds}); Proposed (final) is deterministic.
 By contrast, S5 is below dense retrieval in \RobSFiveVsDenseDevNeg{} dev and \RobSFiveVsDenseCvNeg{} CV cells.
 Proposed (final) is statistically indistinguishable from the strongest prior-team systems (\PropVsPriorSysDelta{} against their full system, \PropVsPriorFTBgeDelta{} against their fine-tuned BGE), and from zero-shot cross-encoder reranking of the dense top 100 (\PropVsEOneMiniDelta{}).

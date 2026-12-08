@@ -18,8 +18,28 @@
 \caption{Quality vs reranking latency per query (first-stage retrieval excluded).}\label{fig:tradeoff}\end{figure}
 \begin{figure*}[t]\centering\includegraphics[width=\textwidth]{figures/fig_cv_grid_old_vs_corrected.pdf}
 \caption{The A2 hyperparameter grid under pool-only (left) and corrected (right) CV scoring.}\label{fig:grid}\end{figure*}
+\begin{figure*}[t]\centering\includegraphics[width=\textwidth]{figures/fig_per_query_scatter.pdf}
+\caption{Per-query dev nDCG@10 of S5 (mean over 5 seeds) and Proposed (final) against Dense-256; the hollow circle marks queries where both score 0.}\label{fig:scatter}\end{figure*}
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{figures/fig_seed_stability.pdf}
+\caption{Dev macro nDCG@10 per seed (42--46) for the seeded systems; the tick marks the mean.}\label{fig:seeds}\end{figure}
+
+\section{Search Spaces}
+\label{app:grids}
+\input{tables/grids}
 
 \section{Reproducibility and Deviations}
-The pre-registration (\texttt{outputs/a3/PROTOCOL\_A3.md}), the selection report, the deviation log and the commands to reproduce every table and figure are in the repository.
-The selection was frozen at commit \SelectionCommit{} and the protocol at commit \ProtocolCommit{}.
-TODO(human): environment table, full hyperparameter grids and additional error examples.
+\label{app:repro}
+\begin{itemize}
+\item \emph{Freezes.} The selection was frozen at commit \SelectionCommit{} and the dev protocol at commit \ProtocolCommit{}. Both precede the single dev evaluation.
+\item \emph{Deviation log.} The repository keeps a dated log of every deviation from the original plan (\texttt{outputs/a3/phase0/DEVIATIONS.md}). The main entries:
+  \begin{itemize}
+  \item the corrected CV scoring;
+  \item the selection rule, refined before any cross-encoder score existed;
+  \item cross-encoder scores computed on a GPU outside the main environment;
+  \item reduced grids for the nested CV;
+  \item the post-freeze C1 check;
+  \item the 512-token and query-prefix ablations (not run);
+  \item the same-thread documents.
+  \end{itemize}
+\item \emph{Reproducing results.} \texttt{README.md} gives the commands that regenerate every table, figure and macro from the cached scores.
+\end{itemize}

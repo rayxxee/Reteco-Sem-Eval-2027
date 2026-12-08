@@ -370,3 +370,16 @@ Train only (no dev data read). Report: `outputs/a3/cv/CV_REPORT.md`. Tables: `ou
 
 - **Effect:** every system loses some score to these documents. The ranking is the same either way, and the Proposed (final) − Dense-256 gap is +0.061 as reported and +0.075 without them.
 - **Manual ratings:** 5 of the 36 rated false positives are same-thread documents (1 relevant, 2 partially, 2 not). One is a copy of the question itself (181803_1211), and one is the article quoted in the thread (70097_1088, rated relevant). So "never gold" partly reflects missing judgments, not just irrelevance.
+
+## Phase 8: paper (completed locally, 2026-12-08)
+- **Additions** to the draft:
+  - the formal anchored/residual C2 equation;
+  - hardware, software versions and compute cost (all as macros: `\Env*`, `\CE*`);
+  - a leakage-protocol paragraph;
+  - the search-space table (`paper/tables/grids.tex`, generated);
+  - the nested-CV and same-thread sensitivity results in the text;
+  - all 11 figures referenced with `\cref`;
+  - an appendix with figures, grids and the reproducibility/deviation summary.
+- **Overleaf:** `src/a3/make_overleaf_zip.py` → `paper/overleaf_upload.zip` (32 files; it regenerates the macros first). Upload instructions are in `paper/README_OVERLEAF.md`.
+- **Checks:** static check passes (0 undefined macros, 0 undefined refs, 0 missing bib keys; the only literal decimal is the 0.05 threshold). The abstract is 142 words (limit 200).
+- **Still TODO(human):** compile on Overleaf with `acl.sty`; author names; page-limit and overfull-box check; verify the inherited bib entries.

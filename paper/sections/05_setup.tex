@@ -21,7 +21,18 @@ Systems are compared with a paired two-sided sign-flip permutation test (10k per
 Holm correction \citep{holm1979} is applied within a pre-registered primary family (\NPrimary{} tests) and a secondary family (\NSecondary{} tests).
 For seeded systems (seeds 42--46), the per-query score is the mean over seeds. We also report win/tie/loss counts, the paired effect size $d_z$ and the minimum detectable effect at 80\% power.
 
-\paragraph{Implementation.}
-LightGBM 4.6 \citep{lightgbm} with deterministic CPU training; \texttt{pytrec\_eval}.
-Cross-encoder scores were computed once on a Colab T4 GPU (raw logits, 512 tokens, text cleaned and cut to 4{,}000 characters) and cached with a content hash.
-Training S5 on all queries takes \TrainSFive{}\,s on CPU.
+\paragraph{Implementation and compute.}
+\begin{itemize}
+\item \emph{Software.} Python \EnvPython{}, LightGBM \EnvLightGBM{} \citep{lightgbm} with deterministic CPU training, NumPy \EnvNumpy{}, scikit-learn \EnvSklearn{} and \texttt{pytrec\_eval}. The data are at Hugging Face revision \texttt{\EnvDataRevision}.
+\item \emph{Hardware.} All training and evaluation ran on one CPU machine (\EnvCPU{}, \EnvCores{} cores, \EnvRAM{}\,GB RAM).
+\item \emph{Cross-encoder scores.} These were computed once on a Colab \CEGpu{} GPU: raw logits, at most \CEMaxLen{} tokens, with text cleaned and cut to 4{,}000 characters. Scoring took \CETotalMini{}\,s for MiniLM and \CETotalBge{}\,s for BGE-reranker over all training and dev pairs. The scores are cached with a content hash (\texttt{\CEScoresHash}).
+\item \emph{Training cost.} Training S5 on all queries takes \TrainSFive{}\,s.
+\item \emph{Search spaces.} The grids are listed in \cref{tab:grids}.
+\end{itemize}
+
+\paragraph{Leakage protocol.}
+\begin{itemize}
+\item Dev queries never enter fold construction, training, tuning or normalisation; tests assert this.
+\item All normalisations are computed per query.
+\item The TF-IDF statistics come from the corpus text only.
+\end{itemize}
