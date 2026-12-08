@@ -1,31 +1,34 @@
 \section{Introduction and Research Questions}
 \label{sec:intro}
-Many questions on community forums are about how something stands \emph{at a particular time}: a tax rule after a reform, an employment right during the COVID-19 period, the fate of options on a fund that was halted in 2022.
-A retriever that matches topics returns documents that look right but describe the wrong period, the wrong jurisdiction, or a general definition instead of the answer.
-The TEMPO benchmark \citep{tempo} collects such questions from Stack Exchange and pairs them with web documents that support the reasoning, and SemEval-2027 RETECO sub-track~1a asks systems to rank these documents for the whole question.
+Suppose someone asks what happened to their options on a fund that was halted in 2022.
+A retriever that matches topics returns pages about option exercise and fund halts, many of them on topic but about an older rule or another market.
+Questions about tax rules after a reform or employment rights during COVID-19 have the same problem.
+The TEMPO benchmark \citep{tempo} collects such questions from Stack Exchange and pairs them with web documents that support the reasoning.
+SemEval-2027 RETECO sub-track~1a asks systems to rank these documents for the whole question.
 
-Our earlier system for this task (A2) reranked a BM25/dense candidate pool with a LightGBM LambdaRank model on 27 hand-crafted features, including temporal ones, and reported that it matched or beat frozen dense retrieval in cross-validation.
-An audit showed that this cross-validation (CV) scored each held-out query only against the judged documents inside its candidate pool.
-In this paper we repeat the comparison under a corrected and pre-registered protocol: candidates are tuned and selected on train only, the selection is frozen in version control, and the development (dev) split is evaluated once.
+Our earlier system for this task (A2) reranked a BM25/dense candidate pool with a LightGBM LambdaRank model on 27 hand-crafted features, some of them temporal, and reported that it matched or beat frozen dense retrieval in cross-validation (CV).
+An audit later showed that this CV had scored each held-out query only against the judged documents inside its candidate pool.
+So we ran the comparison again under a corrected protocol that we registered in advance.
+Every candidate is tuned and selected on train only, the selection is frozen in version control, and the development (dev) split is evaluated once.
 
 \paragraph{Research questions and hypotheses.}
-All hypotheses were committed before any dev evaluation (commit \ProtocolCommit{}).
+We committed all hypotheses before any dev evaluation (commit \ProtocolCommit{}).
 \begin{description}
 \item[RQ1 (candidate generation).] How much of end-to-end quality is set by first-stage recall? \emph{H1: pool recall dominates; a BM25@50 pool cripples any reranker, and the union pool is about equal to the dense-only pool.}
 \item[RQ2 (supervised reranking under data scarcity).] Can a feature-based LambdaRank reranker trained on \NTrainQueries{} queries beat frozen dense retrieval? \emph{H2: no reliable gain; the gap shrinks with more training queries, and anchoring to the dense score removes most of the loss.}
 \item[RQ3 (temporal features).] Do explicit surface-year features help? \emph{H3: no measurable effect, because the features are almost never active; an effect may exist only on queries that contain a year.}
 \item[RQ4 (context length).] Does encoding more of long documents help? \emph{H4: only where gold documents are long (workplace).} We could not re-run this test under the corrected protocol (\cref{sec:discussion}).
-\item[RQ5 (failure modes).] What are the dominant, quantifiable causes of failure, and how do they differ by domain? (Exploratory; the taxonomy was fixed before inspection.)
+\item[RQ5 (failure modes).] What are the main causes of failure that we can count, and how do they differ by domain? (Exploratory; the taxonomy was fixed before inspection.)
 \item[H6 (pretrained signals).] An interpolation of dense and zero-shot cross-encoder scores improves on frozen dense retrieval.
 \end{description}
 
 \paragraph{Contributions.}
-All results are on the official dev split, used once after the selection; a submission of the frozen system to the official test phase is planned.
+All results are on the official dev split, used once after the selection; we plan to submit the frozen system to the official test phase.
 \begin{enumerate}
 \item[(a)] A controlled comparison of feature-based learning to rank, frozen dense retrieval and zero-shot cross-encoder signals with \NTrainQueries{} training queries, on identical pools, folds and metrics (\cref{sec:results}).
-\item[(b)] A pre-registered selection on corrected train-CV, frozen at commit \SelectionCommit{} before the single dev evaluation (\cref{sec:setup}).
+\item[(b)] A selection on corrected train-CV, registered in advance and frozen at commit \SelectionCommit{} before the single dev evaluation (\cref{sec:setup}).
 \item[(c)] Evidence that pool-only CV scoring reverses the reranker-versus-dense conclusion (\GridOldBeatDense{}/\GridN{} vs \GridCorrBeatDense{}/\GridN{} configurations above dense; \cref{fig:grid}).
 \item[(d)] A coverage analysis showing that surface-year temporal features are inactive on this data (\cref{sec:ablation}).
-\item[(e)] An error taxonomy fixed before inspection and quantified by category, domain and system, including a dataset artefact (same-thread documents).
+\item[(e)] An error taxonomy fixed before inspection and counted by category, domain and system, which also exposed a dataset artefact (same-thread documents).
 \item[(f)] A reproducibility package in which every reported number is generated from committed outputs (\cref{app:repro}).
 \end{enumerate}
