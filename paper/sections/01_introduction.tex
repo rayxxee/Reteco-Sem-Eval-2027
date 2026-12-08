@@ -2,13 +2,12 @@
 \label{sec:intro}
 Suppose someone asks what happened to their options on a fund that was halted in 2022.
 A retriever that matches topics returns pages about option exercise and fund halts, many of them on topic but about an older rule or another market.
-Questions about tax rules after a reform or employment rights during COVID-19 have the same problem.
 The TEMPO benchmark \citep{tempo} collects such questions from Stack Exchange and pairs them with web documents that support the reasoning.
 SemEval-2027 RETECO sub-track~1a asks systems to rank these documents for the whole question.
 
 Our earlier system for this task (A2) reranked a BM25/dense candidate pool with a LightGBM LambdaRank model on 27 hand-crafted features, some of them temporal, and reported that it matched or beat frozen dense retrieval in cross-validation (CV).
 An audit later showed that this CV had scored each held-out query only against the judged documents inside its candidate pool.
-So we ran the comparison again under a corrected protocol that we registered in advance.
+We therefore repeated the comparison under a corrected protocol registered in advance.
 Every candidate is tuned and selected on train only, the selection is frozen in version control, and the development (dev) split is evaluated once.
 
 \paragraph{Research questions and hypotheses.}

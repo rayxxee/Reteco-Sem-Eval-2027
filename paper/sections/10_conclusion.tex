@@ -1,14 +1,12 @@
 \section{Conclusion and Future Work}
 \label{sec:conclusion}
 Our earlier claim that a feature-based reranker beats frozen dense retrieval does not hold under a corrected protocol registered in advance; it rested on a CV that scored only judged documents inside the pool.
-With \NTrainQueries{} training queries, pretrained relevance signals did better than learned feature combinations.
-A training-free interpolation of dense and zero-shot cross-encoder scores, chosen by train-CV alone, improves on frozen dense retrieval on the dev split (\PropDev{} vs \DenseDev{}).
+With \NTrainQueries{} training queries, pretrained relevance signals did better than learned feature combinations: a training-free interpolation of dense and zero-shot cross-encoder scores, chosen by train-CV alone, improves on frozen dense retrieval on the dev split (\PropDev{} vs \DenseDev{}).
 Surface temporal features contributed nothing measurable, and candidate recall bounds every reranker.
-The lesson we take from this as a small team is to spend effort on recall and on evaluation hygiene before feature engineering.
+Our lesson as a small team is to spend effort on recall and evaluation hygiene before feature engineering.
 
 \paragraph{Future work.}
 We will submit the frozen Proposed (final) to the official evaluation window (10--31 January 2027) and report test results in the final system-description paper.
-The frozen scoring step is a single command (\texttt{src/a3/predict\_final.py}) that reproduces our dev run; the candidate pool and cross-encoder scores for new domains come from the documented BM25, encoder and GPU-notebook steps.
-Beyond the test submission, we want to improve first-stage recall, especially for quant, by rewriting mathematical notation in queries, and to go beyond surface years by normalising relative and event-based time expressions.
-Fine-tuning the cross-encoder with temporal hard negatives (documents from the wrong period) is another option, with grouped CV to control overfitting.
-Finally, we would like to cover more of the 13 domains, which our CPU budget excluded.
+Its scoring step is a single command (\texttt{src/a3/predict\_final.py}) that reproduces our dev run; pools and cross-encoder scores for new domains come from the documented BM25, encoder and GPU-notebook steps.
+After that, we plan to improve first-stage recall, especially for quant, by rewriting mathematical notation in queries, and to normalise relative and event-based time expressions instead of relying on surface years.
+Fine-tuning the cross-encoder with temporal hard negatives (documents from the wrong period), with grouped CV against overfitting, and covering more of the 13 domains, which our CPU budget excluded, are further steps.

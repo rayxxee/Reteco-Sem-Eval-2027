@@ -20,7 +20,7 @@ In the primary family (\cref{tab:primary}) it is above Dense-256 by \PropVsDense
 The win/tie/loss count is \PropVsDenseW/\PropVsDenseT/\PropVsDenseL{}, and \PropVsDenseBothZero{} of the ties are queries where both systems score 0.
 It is also above S5 by \PropVsSFiveDelta{} ($p_\text{Holm}$ = \PropVsSFivePHolm{}) and above S3 and BM25 ($p_\text{Holm}$ \PropVsSThreePHolm{}), and Dense-256 is above BM25 by \DenseVsBMTFDelta{}.
 The difference to A3-v0 Dense-512, \PropVsDenseLongDelta{}, is not significant ($p_\text{Holm}$ = \PropVsDenseLongPHolm{}).
-Against Dense-256 the minimum detectable effect at 80\% power is \PropVsDenseMDE{}.
+The MDE$_{80}$ against Dense-256 is \PropVsDenseMDE{}.
 In the secondary family (\cref{tab:secondary}), \NSecondarySig{} of \NSecondary{} comparisons are significant after Holm correction.
 Proposed (final) is within \PropVsEOneMiniDelta{} of zero-shot MiniLM reranking of the dense top 100 (E1), \PropVsCFourDelta{} of C4 and \PropVsPriorSysDelta{} of the A3-v0 system, and none of these differences is significant.
 We leave interpretation to \cref{sec:discussion}.

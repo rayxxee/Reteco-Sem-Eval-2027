@@ -1,7 +1,7 @@
 \section{Experimental Setup}
 \label{sec:setup}
 \paragraph{Splits and the role of dev.}
-We use the official splits of the three domains and do all tuning and selection on the \NTrainQueries{} train queries.
+All tuning and selection use the \NTrainQueries{} train queries of the official splits.
 The dev split was used \emph{exactly once}, after the selection was frozen, so it acts as a held-out test set; official test results are not yet available.
 
 \paragraph{Corrected cross-validation.}
@@ -14,9 +14,8 @@ That protocol rated frozen dense retrieval at \DenseCVOld{} instead of \DenseCV{
 
 \paragraph{Selection protocol.}
 We committed the candidate set C1--C5, the search spaces (\cref{tab:grids}) and the selection rule before any cross-encoder score or dev result existed.
-Each configuration is scored by corrected CV with seed 42, and the best configuration of each candidate is then averaged over seeds 42--46.
-The candidate with the highest seed-averaged CV leads.
-Our first plan was to prefer any simpler candidate within one fold-level standard error of the leader, but that error was wide enough to tie every candidate, so we replaced it with a paired comparison.
+We score each configuration by corrected CV with seed 42, average the best configuration of each candidate over seeds 42--46, and take the highest as the leader.
+Our first plan, to prefer any simpler candidate within one fold-level standard error, tied every candidate because that error was wide, so we switched to a paired comparison.
 The leader is compared with each simpler candidate (simplicity order C1 $<$ C3 $<$ C2 $<$ C5 $<$ C4) by a paired, domain-stratified bootstrap (10k resamples) over the out-of-fold per-query scores; if the 95\% CI includes 0, the simpler candidate wins.
 The selection was frozen at commit \SelectionCommit{} and the dev protocol at \ProtocolCommit{}, and we report the dev results exactly as they came out.
 

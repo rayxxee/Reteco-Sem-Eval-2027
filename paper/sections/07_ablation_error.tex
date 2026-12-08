@@ -10,7 +10,6 @@ It is a \emph{negative contributor} if removing it consistently improves the sco
 The leakage tests passed for every variant.
 
 \paragraph{RQ1: recall, not reranking.}
-We expected the pool to matter more than anything the reranker does.
 Replacing the union pool with the BM25 top 50 (A5a) costs \AblPoolBMFiftyDelta{} on dev (CI [\AblPoolBMFiftyLo, \AblPoolBMFiftyHi], $p_\text{Holm}$ = \PoolBMFiftyVsSFiveRefPHolm{}) and \AblPoolBMFiftyCV{} in CV, with the same sign in \AblPoolBMFiftyDoms{} domains and \AblPoolBMFiftySeeds{} seeds.
 It is the only consistent contributor, and the cause is coverage rather than reranking.
 The BM25@50 pool holds \RecallDevBmTwoFiveFiveZeroMacro{} of the dev gold documents, against \RecallDevUnionMacro{} for the union (\cref{fig:recall}).
@@ -22,15 +21,14 @@ Without the dense features (A2), S5 changes by \AblNoDenseDelta{} on dev and \Ab
 The CI reaches \AblNoDenseHi{}, so this is weak evidence that the dense signal carries S5.
 A tree on the dense features alone (A10a) does not recover the dense ranking (\AblDenseOnlyDelta{} vs S5, and below Dense-256); the trees lose information that the raw dense order contains.
 Removing the lexical features (A3) helps on dev (\AblNoLexicalDelta{}) but hurts in CV (\AblNoLexicalCV{}), so we draw no conclusion.
-The negative-sampling ratio (A11) and the listwise objective (A4) move the score by less than their MDE.
-In the learning curve (\cref{fig:learning}), S5 rises from \AEightSFiveQuarterCV{} with a quarter of the training queries to \AEightSFiveFullCV{} with all of them and stays below Dense-256 throughout.
-C4 reaches Dense-256 at about half the queries and ends at \AEightCFourFullCV{}.
+The negative-sampling ratio (A11) and the listwise objective (A4) move the score by less than their MDE, and their seed SDs are smaller than the query-sampling SD.
+In the learning curve (\cref{fig:learning}), S5 rises from \AEightSFiveQuarterCV{} (a quarter of the training queries) to \AEightSFiveFullCV{} (all of them), always below Dense-256, while C4 reaches Dense-256 at about half the queries and ends at \AEightCFourFullCV{}.
 H2 is supported for the feature-based reranker.
 
 \paragraph{RQ3: temporal features are inactive.}
 Removing the 11 temporal features (A1) changes S5 by \AblNoTemporalDelta{} (CI [\AblNoTemporalLo, \AblNoTemporalHi]).
 Even on the \AThirteenDevN{} dev queries that contain a year, S5 scores \AThirteenDevSFive{} with them and \AThirteenDevNoTemporal{} without (\AThirteenCvN{} CV queries: \AThirteenCvSFive{} vs \AThirteenCvNoTemporal{}).
-The features rarely fire: year overlap is non-zero on \YearOverlapDevPct{} of dev pairs, and the range features never fire.
+Year overlap is non-zero on \YearOverlapDevPct{} of dev pairs, and the range features never fire.
 H3 is supported, but as an inactivity result, not as evidence that temporal information is useless.
 
 \paragraph{Components of Proposed (final).}
@@ -42,7 +40,7 @@ Dense features $\times$ context length is untested, since the 512-token variants
 Restricted to queries with a year (A13), where temporal features can fire, the difference stays within noise on \AThirteenDevN{} queries.
 
 \paragraph{Effect, variance or coverage?}
-A5a is a \emph{coverage} effect (pool recall changes), A1 and A10b are \emph{inactive} (their features rarely fire), and A4 and A11 are within \emph{variance}, with $|\Delta|$ below the MDE and seed SDs smaller than the query-sampling SD (\cref{tab:variance}).
+A5a is a \emph{coverage} effect (pool recall changes), A1 and A10b are \emph{inactive} (their features rarely fire), and A4 and A11 are within \emph{variance} (\cref{tab:variance}).
 Apart from the pool ablation, the only effects that survive Holm correction are those of Proposed (final) over Dense-256, S5, C1 and the lexical baselines.
 
 \paragraph{Feature importance.}
@@ -66,8 +64,7 @@ E-TEMPORAL occurs \ErrPropTEMPORAL{} time and E-DUP never.
 S5 scores below Dense-256 on \RegSFiveN{} dev queries.
 Per-query TreeSHAP on the gold document versus the documents ranked above it puts a dense feature among the top three negative contributions in \RegSFiveDenseTopThree{} of them and \texttt{len\_doc} in \RegSFiveLenDocTopThree{} (first in \RegSFiveLenDocTopOne{}), so the trees use the dense signal non-monotonically and penalise some gold documents for their length.
 Proposed (final) is below Dense-256 on \RegPropN{} queries.
-Its score is $\alpha\,\tilde s_\text{dense} + (1-\alpha)\,\tilde s_\text{CE}$, so the gap between a gold document and a false positive splits exactly into two terms.
-In the larger regression the cross-encoder term favours the false positive by \RegPropCETerm{}, against \RegPropDenseTerm{} for the dense term (Example 4).
+Because its score is a weighted sum, the gap between a gold document and a false positive splits exactly into a dense and a cross-encoder term; in the larger regression the cross-encoder term favours the false positive by \RegPropCETerm{}, against \RegPropDenseTerm{} for the dense term (Example 4).
 In the per-query plot (\cref{fig:scatter}), S5 loses mostly where dense retrieval was already good, while Proposed (final) lies on or above the diagonal for all but these \RegPropN{} queries.
 
 \paragraph{Representative examples.}
@@ -75,7 +72,7 @@ Titles are quoted from Stack Exchange (CC BY-SA 4.0); documents are paraphrased.
 \begin{enumerate}
 \item \emph{Success (workplace, 194500\_1197): ``How can I stay relevant in the Network Engineering space if I took a 2 year gap?''} The gold pages cover skills network engineers must keep up. Dense-256 has none in its top 10; Proposed (final) brings one in. The cross-encoder matches the skill-maintenance intent that the embedding of this long personal post dilutes.
 \item \emph{Failure, possible missing judgment (quant, 79564\_1066): ``Subpar Results of Historical Portfolio Optimization with Few Assets.''} The gold is a generic definition of portfolio optimisation. The top prediction compares optimised and equal-weighted portfolios and attributes poor results to small estimation samples. We rated it relevant in both passes (E-RANK + E-ANNOT).
-\item \emph{Failure, vocabulary gap (quant, 77873\_1071): ``How to get returns when investment capital is changing?''} The gold documents explain time-weighted and money-weighted returns; the prediction is about arithmetic versus geometric mean returns. The asker never names the method they need (E-VOCAB), a typical gap in reasoning-intensive retrieval.
+\item \emph{Failure, vocabulary gap (quant, 77873\_1071): ``How to get returns when investment capital is changing?''} The gold explains time-weighted and money-weighted returns; the prediction covers arithmetic versus geometric mean returns. The asker never names the method they need (E-VOCAB), a typical gap in reasoning-intensive retrieval.
 \item \emph{Regression (law, 106440\_824): ``Could a husband force a paternity test and divorce in 1940s New York?''} The gold is a historical account of blood-test evidence in divorce cases; the top prediction restates the question. The cross-encoder term moves the best gold from rank \RegPropGoldRankDense{} down to \RegPropGoldRankProp{}.
 \end{enumerate}
 
@@ -84,5 +81,5 @@ Some judgments may be missing.
 Of the \ManualFPN{} top-3 false positives of the \ManualQueries{} failing queries of Proposed (final), we rated \ManualFPRelevant{} relevant and \ManualFPPartially{} partially relevant, in \ManualAnnotQueries{} of the \ManualQueries{} queries (E-ANNOT); \ManualMultihop{} of the \ManualQueries{} need multi-hop reasoning to reach the gold.
 Same-thread documents fill \ThreadTopTenDense{} (Dense-256) and \ThreadTopTenProp{} (Proposed (final)) of the \NDevQueries{}~$\times$~10 top-10 slots on dev.
 \ManualSameThreadFP{} of the \ManualFPN{} rated false positives are same-thread (\ManualSameThreadRelevant{} relevant, \ManualSameThreadPartially{} partially, \ManualSameThreadNot{} not), and one of them is a copy of the question.
-Removing these documents from the saved runs post hoc raises every system (Proposed (final) \ThreadSensPropReported{}~$\to$~\ThreadSensPropNoThread{}, Dense-256 \ThreadSensDenseReported{}~$\to$~\ThreadSensDenseNoThread{}) and leaves the order of systems unchanged.
+Removing them from the saved runs post hoc raises every system (Proposed (final) \ThreadSensPropReported{}~$\to$~\ThreadSensPropNoThread{}, Dense-256 \ThreadSensDenseReported{}~$\to$~\ThreadSensDenseNoThread{}) and leaves the order of systems unchanged.
 Explicit years are also too rare for surface features to answer the temporal side of these questions.

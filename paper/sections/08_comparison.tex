@@ -2,7 +2,7 @@
 \label{sec:comparison}
 \input{tables/external}
 
-\Cref{tab:external} classifies every external number by how comparable it is.
+\Cref{tab:external} classifies every external number by comparability.
 
 \paragraph{Direct.}
 The official RETECO BM25 baseline is directly comparable: it uses our data version, domains, split, judgments and metric. On dev, over our three domains, it scores \OfficialBMDevMacro{}, against \PropDev{} for Proposed (final).
@@ -21,6 +21,6 @@ BRIGHT, ReasonIR on BRIGHT, TimeQA and RECOR use different tasks, domains or cor
 
 \paragraph{Efficiency and interpretability.}
 The interpolation itself costs \LatInterp{}\,ms per query on a CPU and has no trainable parameters besides $\alpha$.
-The real cost is the cross-encoder: MiniLM (\ParamsCEMini{}M parameters) needs \LatCEMiniUnion{}\,s per query on a T4 GPU for the union pool, or \LatCEMiniDense{}\,s for the dense top 100 (\cref{tab:efficiency,fig:tradeoff}).
+Scoring with MiniLM (\ParamsCEMini{}M parameters) is the main cost, at \LatCEMiniUnion{}\,s per query on a T4 GPU for the union pool or \LatCEMiniDense{}\,s for the dense top 100 (\cref{tab:efficiency,fig:tradeoff}).
 The LightGBM rerankers take about \LatSFive{}\,ms per query and can be explained feature by feature through gain and SHAP.
 Proposed (final) gives an exact two-term decomposition but no insight into the cross-encoder itself.
