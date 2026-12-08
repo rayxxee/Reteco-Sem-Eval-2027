@@ -59,7 +59,7 @@ def main():
     b = load_bundle()
     qs = b["queries"]
     st.title("RETECO 1a: dense vs LambdaRank vs Proposed (final)")
-    st.info("**Scripted mode**: precomputed dev runs and cached cross-encoder scores; no model is loaded. "
+    st.info("**Scripted mode** (saved runs and cached cross-encoder scores): no model is loaded; all results are from the single dev evaluation. "
             "Proposed (final) = %.1f · dense + %.1f · MiniLM cross-encoder (query-normalised)." % (b["alpha"], 1 - b["alpha"]))
 
     with st.sidebar:

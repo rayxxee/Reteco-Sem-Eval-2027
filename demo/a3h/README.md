@@ -1,6 +1,10 @@
 # A3 (hybrid) demo: Dense-256 vs S5 vs Proposed (final)
 
-A Streamlit app over the RETECO 1a dev queries (quant, law, workplace). It is separate from the prior team's FastAPI demo in `demo/`, which is unchanged.
+A Streamlit app over the RETECO 1a dev queries (quant, law, workplace). It is separate from the FastAPI demo of our earlier exploratory A3 iteration (A3-v0) in `demo/`, which is unchanged.
+
+**Authors:** Eiman Zahra, Muhammad Rayyan, Sadia Ahmad, Ahsan Haieder Zaidi (SEECS, NUST, Islamabad).
+
+**Test set:** the official RETECO test set (13 domains) is released in the evaluation phase, 10–31 January 2027. The demo shows dev queries only.
 
 ```bash
 pip install -r demo/a3h/requirements.txt          # streamlit (and altair) only
@@ -8,7 +12,7 @@ streamlit run demo/a3h/app.py                      # opens http://localhost:8501
 ```
 
 ## Modes
-- **Scripted (always available):** the app reads only `demo/a3h/data/bundle.json`, which holds:
+- **Scripted mode (saved runs and cached cross-encoder scores), always available:** the app reads only `demo/a3h/data/bundle.json`, which holds:
   - the precomputed dev runs;
   - the cached cross-encoder scores (as the Proposed (final) decomposition);
   - the S5 features and exact TreeSHAP values.

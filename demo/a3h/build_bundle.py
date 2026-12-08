@@ -35,7 +35,7 @@ CURATED = {  # chosen from outputs/a3/hybrid/error_analysis_a3h.md
     "83939_1059": "success: Proposed (final) fixes a Dense-256 ranking failure (quant)",
     "194500_1197": "success: Proposed (final) fixes a Dense-256 ranking failure (workplace)",
     "102997_839": "mixed: best gold moves to rank 1 but a second gold drops (law)",
-    "79564_1066": "failure: top false positive looks relevant (possible missing judgment; Claude-rated, unverified)",
+    "79564_1066": "failure: top false positive looks relevant (possible missing judgment; rated relevant in the manual error analysis)",
     "78710_1068": "failure: same-thread documents fill the top ranks (quant)",
     "77873_1071": "failure: vocabulary gap (gold uses 'time-weighted return'; the question does not)",
 }
