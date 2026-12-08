@@ -2,22 +2,25 @@
 \label{sec:comparison}
 \input{tables/external}
 
-\Cref{tab:external} classifies every external number by comparability.
+\Cref{tab:external} classifies every external number by how comparable it is.
 
 \paragraph{Direct.}
-The official RETECO BM25 baseline (starter kit) uses the same data version, domains, split, judgments and metric. It scores \OfficialBMDevMacro{} on dev over our three domains, against \PropDev{} for Proposed (final).
-This number is the published Lucene result of the organisers (not re-run here); the starter kit's pure-Python BM25, which we run as our in-house BM25 baseline, scores \BMTFDev{}.
-The A3-v0 systems are direct on the split and metric, but their selection was possibly informed by dev results, so we treat them as comparison points rather than competitors.
-The strongest, the A3-v0 system and A3-v0 FT-BGE (a dense retriever fine-tuned with hard negatives), are within \PropVsPriorSysDelta{} and \PropVsPriorFTBgeDelta{} of Proposed (final), and neither difference is significant (\cref{tab:secondary}).
+The official RETECO BM25 baseline is directly comparable: it uses our data version, domains, split, judgments and metric. On dev, over our three domains, it scores \OfficialBMDevMacro{}, against \PropDev{} for Proposed (final).
+That number is the organisers' published Lucene result, which we did not re-run; the starter kit's pure-Python BM25, our in-house BM25 baseline, scores \BMTFDev{}.
+The A3-v0 systems share our split and metric, but their selection was possibly informed by dev results, so we treat them as comparison points rather than competitors.
+The two strongest are the A3-v0 system and A3-v0 FT-BGE, a dense retriever fine-tuned with hard negatives.
+They are within \PropVsPriorSysDelta{} and \PropVsPriorFTBgeDelta{} of Proposed (final), and neither difference is significant (\cref{tab:secondary}).
 
 \paragraph{Approximate.}
-TEMPO \citep{tempo} reports nDCG@10 on all queries of each domain, on the corpus before the v1.1 deduplication.
-Averaged over our three domains, BM25 reaches \TempoBMTFMacro{}, BGE \TempoBGEMacro{}, ReasonIR \TempoReasonIRMacro{} and DiVeR, the highest on these three domains, \TempoDiVeRMacro{}.
-Proposed (final) lies between the dense and the reasoning-oriented retrievers, but query sets and corpora differ, so we do not rank it against them.
+TEMPO \citep{tempo} reports nDCG@10 on all queries of each domain and on the corpus before the v1.1 deduplication, so both its query set and its corpus differ from ours.
+Averaged over our three domains, BM25 reaches \TempoBMTFMacro{}, BGE \TempoBGEMacro{}, ReasonIR \TempoReasonIRMacro{} and DiVeR, the best of them, \TempoDiVeRMacro{}.
+Proposed (final) falls between the dense and the reasoning-oriented retrievers, but given these differences we do not rank it against them.
 
 \paragraph{Non-comparable.}
 BRIGHT, ReasonIR on BRIGHT, TimeQA and RECOR use different tasks, domains or corpora.
 
 \paragraph{Efficiency and interpretability.}
-The interpolation itself costs \LatInterp{}\,ms per query on a CPU and has no trainable parameters besides $\alpha$, but it needs cross-encoder scores: MiniLM (\ParamsCEMini{}M parameters) takes \LatCEMiniUnion{}\,s per query on a T4 GPU for the union pool, or \LatCEMiniDense{}\,s for the dense top 100 (\cref{tab:efficiency,fig:tradeoff}).
-The LightGBM rerankers take about \LatSFive{}\,ms per query and offer feature-level explanations through gain and SHAP; Proposed (final) offers an exact two-term decomposition but no insight into the cross-encoder itself.
+The interpolation itself costs \LatInterp{}\,ms per query on a CPU and has no trainable parameters besides $\alpha$.
+The real cost is the cross-encoder: MiniLM (\ParamsCEMini{}M parameters) needs \LatCEMiniUnion{}\,s per query on a T4 GPU for the union pool, or \LatCEMiniDense{}\,s for the dense top 100 (\cref{tab:efficiency,fig:tradeoff}).
+The LightGBM rerankers take about \LatSFive{}\,ms per query and can be explained feature by feature through gain and SHAP.
+Proposed (final) gives an exact two-term decomposition but no insight into the cross-encoder itself.
