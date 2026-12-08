@@ -1,13 +1,14 @@
 # A3 Progress Log
 
-## Morning summary (updated 2026-12-08)
+## Morning summary (updated 2026-12-08, final round: A3_FINAL_PROMPT Parts 1–7)
 
 ### Status
 - **Branch `a3`:** all work committed; nothing pushed; `main` untouched.
-- **Done:** Phases 0–7 and a Phase 8 draft. Phases 9–11 follow in this session (see their entries below).
+- **Done:** Phases 0–11. The final round (Parts 1–7) was committed part by part, e72706c → 9085e0f.
 - **Selected system:** **Proposed (final)** = 0.3 · minmax(Dense-256) + 0.7 · minmax(MiniLM cross-encoder logit), over the BM25@100 ∪ Dense@100 pool.
-  - Frozen at b7e9f0c; protocol at 494e26d.
-  - The post-freeze C1 addendum (CP4-3) leaves the selection unchanged.
+  - Frozen at b7e9f0c; protocol at 494e26d; single dev evaluation at 5c9c0b1.
+  - Unchanged in this round: no new experiments, no re-selection, no frozen artefact touched.
+- **Test set:** released 10–31 January 2027 (13 domains). Every number is a dev or CV number.
 
 ### Key numbers (dev: 32 queries, macro nDCG@10; CV: corrected, 73 train queries)
 
@@ -17,43 +18,54 @@
 | C4 | 0.2925 ± 0.0158 | 0.2465 | 0.2188 ± 0.0242 |
 | Dense-256 | 0.2431 | 0.2261 | 0.2261 (nothing to select) |
 | S5 (A2) | 0.1875 ± 0.0215 | 0.2029 | — |
-| Prior-team-A3 system | 0.3105 ± 0.0076 | — | — |
+| A3-v0 system (earlier exploratory iteration) | 0.3105 ± 0.0076 | — | — |
 
-- **Proposed (final) vs Dense-256:** +0.061, 95% CI [+0.019, +0.111], p_Holm 0.013.
-- **Proposed (final) vs Dense-512:** +0.033, n.s.
-- **Proposed (final) vs the prior team's best:** within ±0.006, n.s.
-- **A2-grid reversal:** 3/12 reranker configurations beat dense under pool-only CV scoring; 0/12 under the corrected scoring.
+- **Proposed (final) vs Dense-256:** +0.061, 95% CI [+0.019, +0.111], p_Holm 0.013. Proposed (final) vs the A3-v0 system: −0.006, n.s.
+- **A2-grid reversal:** 3/12 reranker configurations beat dense under pool-only CV scoring, and 0/12 under the corrected scoring.
 
-### Every open item for a human
+### What changed in the final round
+1. **Part 1, global decisions:**
+   - Authors: Eiman Zahra, Muhammad Rayyan, Sadia Ahmad, Ahsan Haieder Zaidi, SEECS, NUST. The §1.1 spellings are used everywhere; §3 of the prompt spells two names "Sadia Ahmed" and "Ahsan Haider Zaidi", so the team should confirm.
+   - A3-v0 naming.
+   - Test-set note.
+   - Manual-label verification pass: **5 of 48 labels changed** (DEVIATIONS F1-1). Only the manual-label macros changed in the paper (FP not 9→8, partially 16→17, E-MULTIHOP 5→3). No retrieval metric changed.
+2. **Part 2, paper:**
+   - All 12 sections and the appendix rewritten.
+   - References verified (`paper/BIB_VERIFICATION.md`).
+   - ACL style files included.
+   - 9 new generated tables and the pipeline figure.
+   - `predict_final.py`, a frozen scoring step that reproduces the dev run.
+   - A self-contained Overleaf zip.
+3. **Part 3, slides:** 18 main slides plus 4 backup, a four-speaker split, notes on every main slide (about 13 min), and a self-contained zip.
+4. **Part 4, demo:** naming, scripted-mode banner and neutral wording. The bundle was rebuilt, AppTest passes 3/3, and the screenshots were refreshed.
+5. **Part 5:** `README_A3.md`, `run_all_a3h.ps1`/`.sh`, `MANIFEST.sha256` (`make_manifest --check`) and `HYGIENE_PROPOSAL.md` (no removals).
+6. **Part 6:**
+   - `consistency_check.py` passes all checks.
+   - pytest: 66 passed, 1 skipped.
+   - `FINAL_CHECKLIST.md` written.
+   - `SELF_REVIEW.md` written; two of its points were fixed in the paper.
 
-**Needs human verification (annotated by Claude):**
+### Only a human can do these
+1. Compile `paper/overleaf_upload.zip` and `slides/overleaf_upload.zip` on Overleaf (pdfLaTeX). No TeX was available locally.
+2. Check the paper's page count (8 pages of main text) and overfull boxes. If it is over, move `tab:external` and then `tab:selection` to the appendix.
+3. Rehearse the talk with the speaker split.
+4. Optional: record the demo (`demo/a3h/DEMO_SCRIPT.md`).
+5. Push the `a3` branch.
+6. Confirm the author-name spellings (see item 1 above).
+7. Decide on the items in `outputs/a3/HYGIENE_PROPOSAL.md`. These include the tracked corpus copy `test_hf_download/` (50 MB, CC BY-SA) and `bin/tectonic.exe` (48 MB).
 
-| # | Item | File |
-|---|---|---|
-| V1 | False-positive relevance ratings (36), E-ANNOT (7/12 queries) and E-MULTIHOP (5/12) for the 12 failing dev queries | `outputs/a3/hybrid/errors/manual_labels.csv`; packet with texts: `outputs/a3/hybrid/errors/manual_packet.md` |
-| V2 | The write-up statements that depend on V1 | `outputs/a3/hybrid/error_analysis_a3h.md` §3–4; `paper/sections/07_ablation_error.tex` (Error analysis paragraph) |
-| V3 | The manual-category definitions applied to V1 | `outputs/a3/hybrid/error_taxonomy.md` ("Manual categories") |
-| V4 | BibTeX entries inherited from A2 (only TEMPO was re-verified) | `paper/refs.bib` |
-
-**TODO(human):**
-
-| # | Item | File |
-|---|---|---|
-| T1 | Dense-256 encoding latency (needs torch) | `outputs/a3/hybrid/results/efficiency.csv` (row "Dense-256"); `src/a3/efficiency_a3h.py` |
-| T2 | A6 / A7 (512-token / MaxP, dense without query prefix) on Colab; H4 untested until then | `outputs/a3/PROTOCOL_A3.md` §RQ4 and "Not run locally"; `outputs/a3/phase0/DEVIATIONS.md` CP4-2; notebook `colab/a6_encode_512.ipynb` |
-| T3 | Origin of the same-thread documents: ask the organisers or check the TEMPO repo | `outputs/a3/phase0/DEVIATIONS.md` CP5-4; `outputs/a3/hybrid/error_analysis_a3h.md` §5.3 |
-| T4 | Paper: add `acl.sty` and compile on Overleaf; check the page limit and overfull boxes | `paper/main.tex` (line 2) |
-| T5 | Paper author names and affiliations | `paper/main.tex` (`\author`) |
-| T6 | Paper appendix: environment table, hyperparameter grids, extra examples | `paper/sections/appendix.tex` |
-| T7 | Page limit, deadline, slide speaker split (open questions in the plan) | `A3_HYBRID_PLAN.md` §8 |
-| T8 | Phase 10 repo-hygiene removals need your confirmation | — |
+### Still open from earlier (unchanged)
+- Dense-256 encoding latency (needs torch).
+- A6/A7 on Colab (H4 untested).
+- Origin of the same-thread documents: ask the organisers.
 
 ### Problems found (all recorded)
-1. **Prior-team file overwritten and restored** (DEVIATIONS CP5-3; e042a7f → ad7f856). New outputs now live in `outputs/a3/hybrid/`.
+1. **A file from the A3-v0 iteration was overwritten and then restored** (DEVIATIONS CP5-3; e042a7f → ad7f856). New outputs now live in `outputs/a3/hybrid/`.
 2. **The first dev_eval crashed** on FT-BGE filenames. Fixed and re-run with identical results.
 3. **Wrong count in the Phase 4 entry:** 5/10 should be 6/10. Corrected in the Phase 5 entry.
-4. **Same-thread documents** (CP5-4). Explained in the entry below; they do not change any conclusion.
+4. **Same-thread documents** (CP5-4). They do not change any conclusion.
 5. **C1 configuration mismatch.** Resolved by the addendum, CP4-3.
+6. **Score ties in the rebuilt dev run.** `predict_final --check-dev` found two queries where exact score ties (duplicate documents) are ordered differently in the file. pytrec_eval breaks ties by document id, so the evaluated top 10 is identical. The check compares in evaluator order.
 
 ---
 
