@@ -383,3 +383,19 @@ Train only (no dev data read). Report: `outputs/a3/cv/CV_REPORT.md`. Tables: `ou
 - **Overleaf:** `src/a3/make_overleaf_zip.py` → `paper/overleaf_upload.zip` (32 files; it regenerates the macros first). Upload instructions are in `paper/README_OVERLEAF.md`.
 - **Checks:** static check passes (0 undefined macros, 0 undefined refs, 0 missing bib keys; the only literal decimal is the 0.05 threshold). The abstract is 142 words (limit 200).
 - **Still TODO(human):** compile on Overleaf with `acl.sty`; author names; page-limit and overfull-box check; verify the inherited bib entries.
+
+## Phase 9: slides and demo (2026-12-08)
+- **Slides** (`slides/main.tex`, Beamer 16:9): 16 main frames (incl. title) and 4 backup frames (full tables, latency), with speaker notes on 14 frames.
+  - Numbers come only from `paper/results_macros.tex`; figures are re-used from `paper/figures/`; tables come from the generated `paper/tables/*_body.tex`.
+  - Static check: 0 undefined macros, 0 missing figures or inputs, 0 hand-typed numbers.
+  - **TODO(human):** compile (no LaTeX locally), set author names and the speaker split (`\speaker{Speaker A..D}` placeholders).
+- **Demo** (`demo/a3h/`, Streamlit; the prior team's FastAPI demo in `demo/` is untouched):
+  - `build_bundle.py` → `data/bundle.json` (1.3 MB; no document text). It asserts that retrained S5 = published seed-42 run (max |Δ nDCG| 0) and that the Proposed (final) scores match the committed run.
+  - `app.py` offers curated cases (3 success/mixed, 3 failures from the error analysis), dev queries by domain, and custom queries.
+    - Custom queries are honestly redirected to the nearest dev query, because live mode needs torch.
+    - The page shows a scripted-mode banner, E-RECALL warnings, metrics, side-by-side top 10 with gold and same-thread markers, and the Proposed (final) score decomposition with S5 features and TreeSHAP.
+  - Tests: `streamlit.testing` AppTest passes for all three modes with no exceptions.
+  - Screenshots: 4 in `demo/a3h/screenshots/`, captured with system Edge via the DevTools protocol (`screenshot.py`; no Playwright download) and with corpus snippets hidden.
+  - Docs: `README.md`, `DEMO_SCRIPT.md` (3.5 min; its claims are checked against the bundle) and `requirements.txt`.
+- **Install:** `streamlit` 1.68.0 (+ altair) was installed into `.venv` for the demo. It was explicitly requested, and the download is small (no torch).
+- **TODO(human):** optional screen recording (steps in `DEMO_SCRIPT.md`).

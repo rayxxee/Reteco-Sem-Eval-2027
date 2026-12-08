@@ -251,6 +251,10 @@ def tex_table(path, header, rows, colspec, caption, label, note=None):
         out.append(f"\\par\\smallskip\\footnotesize {note}")
     out += [f"\\caption{{{caption}}}", f"\\label{{{label}}}", "\\end{table}"]
     (TAB / path).write_text("\n".join(out) + "\n", encoding="utf-8")
+    # bare tabular (no float) for the Beamer slides
+    body = [out[0], f"\\begin{{tabular}}{{{colspec}}}", "\\toprule", " & ".join(header) + " \\\\", "\\midrule"]
+    body += [" & ".join(r) + " \\\\" for r in rows] + ["\\bottomrule", "\\end{tabular}"]
+    (TAB / path.replace(".tex", "_body.tex")).write_text("\n".join(body) + "\n", encoding="utf-8")
 
 
 def f3(v, sd=None):
