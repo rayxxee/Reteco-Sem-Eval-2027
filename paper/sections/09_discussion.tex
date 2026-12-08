@@ -9,6 +9,8 @@ The evidence comes from two sources that agree: the single dev evaluation (\Prop
 First-stage recall mattered most when it was low (the BM25@50 pool); once the union or dense pool was used, the choice of pool made no measurable difference.
 Among rerankers, the source of the relevance signal mattered more than the learner: adding cross-encoder features to LambdaRank (C4) closed most of the gap to dense retrieval, and the training-free interpolation (C5) went past it.
 The dense anchor and the choice of MiniLM helped only suggestively.
+Most of the gain therefore comes from the off-the-shelf cross-encoder itself: plain zero-shot MiniLM reranking of the dense top 100 (E1) is within \PropVsEOneMiniDelta{} of Proposed (final) on dev ($p_\text{Holm}$ = \PropVsEOneMiniPHolm{}) and reaches \EOneMiniCV{} in CV.
+We do not claim the interpolation as a new method; the contribution is the controlled comparison and the corrected protocol that exposes the reversal.
 
 \paragraph{Negative and unexpected results.}
 \begin{itemize}
@@ -38,4 +40,5 @@ The fix costs nothing: score held-out queries against the full judgments.
 
 \paragraph{Next steps.}
 The union pool holds only \RecallDevUnionQuant{} of the quant gold documents, so first-stage recall is the binding limit: query rewriting for mathematical notation and longer document context are the next experiments.
+Because explicit years are rare, temporal grounding needs signals beyond surface years, such as resolving relative expressions (``after the reform'') to dates or matching the period a document describes; these replace, rather than extend, our year-matching features.
 A second annotator for the manual labels, and a check of the same-thread documents with the organisers, would firm up the error analysis.
