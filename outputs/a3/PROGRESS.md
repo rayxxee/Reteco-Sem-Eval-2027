@@ -1,5 +1,47 @@
 # A3 Progress Log
 
+## Morning summary (2026-12-08, written at the end of the unattended run)
+
+### Done (branch `a3`, all committed, nothing pushed, `main` untouched)
+- **Selection and protocol:**
+  - C5 was frozen as **Proposed (final)** at b7e9f0c. The protocol was pre-registered at 494e26d, before any dev run.
+  - The nested CV and the **post-freeze C1 addendum** (your request) are done; the selection is unchanged.
+- **The dev evaluation** was run once and is reported as-is (22 systems).
+- **Ablations:** A1–A5b, A10a/b, A11, A8 (learning curve), A12 (regularisation grid) and A13 (year subset), plus the P_* ablations of Proposed (final).
+- **Phases 3–8:** statistics (Holm families, robustness); ablation interpretation (verdicts, TreeSHAP, coverage); error analysis write-up; external comparison (verified) and efficiency; 11 figures; macros and tables; and a full paper draft that takes numbers from macros only.
+
+### Key numbers (dev, 32 queries, macro nDCG@10)
+
+| System | Dev | Corrected train-CV |
+|---|---|---|
+| **Proposed (final)** = 0.3·dense + 0.7·MiniLM-CE | **0.3041** | 0.2748 (nested 0.2557) |
+| Dense-256 | 0.2431 | 0.2261 |
+| S5 (A2) | 0.1875 ± 0.0215 | 0.2029 |
+| Prior-team-A3 system | 0.3105 ± 0.0076 | — |
+| Official BM25 (starter kit, v1.1) | 0.0347 | — |
+
+- **Proposed (final) vs Dense-256:** +0.061, CI [+0.019, +0.111], p_Holm 0.013. The sign is positive in 16/16 dev cells and 14/16 CV cells.
+- **Proposed (final) vs Dense-512:** +0.033, n.s.
+- **Proposed (final) vs the prior team's best:** within ±0.006, n.s.
+- **A2-grid reversal:** under pool-only CV scoring, 3/12 reranker configurations beat dense; under corrected scoring, 0/12.
+- **Pool recall is the ceiling** (union pool, dev macro 0.674; quant 0.45). Temporal features fire on 3.3% of dev pairs.
+
+### Problems found (all recorded and fixed or flagged)
+1. **I overwrote a prior-team file** (`outputs/a3/error_taxonomy.md`, commit e042a7f). It was restored byte-for-byte in ad7f856, without rewriting history. All new outputs now go under `outputs/a3/hybrid/` (DEVIATIONS CP5-3).
+2. **The first dev_eval crashed** on wrong FT-BGE filenames. It was fixed and re-run; systems already scored were identical.
+3. **I wrote a wrong count** in the Phase 4 entry: `len_doc` is in the top 3 for 6/10 S5 regressions, not 5/10. A correction is logged in the Phase 5 entry.
+4. **A dataset artefact:** every dev query has documents from its own Stack Exchange thread in the corpus (24,591 in dev), none of them gold, and they take about 13% of the top-10 slots. It was not exploited; the origin is unknown (CP5-4).
+5. **C1 config mismatch** (your note): resolved by the addendum, CP4-3.
+
+### Decisions / actions needed from you
+1. **Manual labels:** verify the E-ANNOT / E-MULTIHOP labels (`outputs/a3/hybrid/errors/manual_labels.csv`, annotated by Claude). The paper currently says the ratings are by an LLM and await human verification.
+2. **Same-thread documents:** ask the organisers, or check the TEMPO repo, whether these are intended hard negatives.
+3. **Colab (TODO(human)):** run A6/A7 (512-token / MaxP, no query prefix) with `colab/a6_encode_512.ipynb`, and measure dense-encoding latency.
+4. **Paper:** compile on Overleaf (add `acl.sty`; no LaTeX locally), then add the page limit, author names and the speaker split for the slides. Also verify the bib entries inherited from A2; only TEMPO was re-verified.
+5. **Phases 9–11 not started:** slides, demo, the reproducibility package / consistency_check, and final QA. Phase 10 repo-hygiene removals need your confirmation first.
+
+---
+
 ## Phase 0: Audit and exact reproduction (completed 2026-12-08, branch `a3`)
 
 **Done**
