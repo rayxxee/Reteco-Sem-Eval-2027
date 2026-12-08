@@ -11,30 +11,24 @@ Scores are domain-macro averaged within each fold (\cref{eq:macro}) and then ove
 No held-out query is used for early stopping, and every fitted statistic comes from training folds or corpus text.
 Our A2 CV instead scored only the judged documents inside the pool and dropped queries without in-pool gold.
 That protocol rated frozen dense retrieval at \DenseCVOld{} instead of \DenseCV{}, and it favours low-recall pools, since the hardest queries leave the average.
+\Cref{fig:grid} shows what this does to the A2 hyperparameter grid.
+
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{figures/fig_cv_grid_old_vs_corrected.pdf}
+\caption{The A2 hyperparameter grid (\GridN{} configurations) minus frozen dense retrieval under pool-only (left) and corrected (right) CV scoring (\NTrainQueries{} train queries, 5 folds, seed 42).}\label{fig:grid}\end{figure}
 
 \paragraph{Selection protocol.}
 We committed the candidate set C1--C5, the search spaces (\cref{tab:grids}) and the selection rule before any cross-encoder score or dev result existed.
 We score each configuration by corrected CV with seed 42, average the best configuration of each candidate over seeds 42--46, and take the highest as the leader.
-Our first plan, to prefer any simpler candidate within one fold-level standard error, tied every candidate because that error was wide, so we switched to a paired comparison.
 The leader is compared with each simpler candidate (simplicity order C1 $<$ C3 $<$ C2 $<$ C5 $<$ C4) by a paired, domain-stratified bootstrap (10k resamples) over the out-of-fold per-query scores; if the 95\% CI includes 0, the simpler candidate wins.
 The selection was frozen at commit \SelectionCommit{} and the dev protocol at \ProtocolCommit{}, and we report the dev results exactly as they came out.
 
 \paragraph{Earlier iteration (A3-v0).}
-Our earlier exploratory A3 iteration (A3-v0) selected its systems with the pool-only CV described above and with early stopping on held-out folds.
-That is why we re-ran selection under the new protocol and report A3-v0 systems only as comparison points, marked ``selection possibly informed by dev results'' (\cref{app:a3v0}).
+Our earlier exploratory iteration (A3-v0) selected its systems with the pool-only CV and early stopping on held-out folds, so we report them only as comparison points, marked ``selection possibly informed by dev results'' (\cref{app:a3v0}).
 
 \paragraph{Statistics.}
 We compare systems on the \NDevQueries{} dev queries with a paired two-sided sign-flip permutation test (10k permutations) on the domain-macro $\Delta$ nDCG@10 \citep{smucker2007}.
-Each comparison also gets a 95\% domain-stratified bootstrap CI (10k resamples within each domain; \citealp{efron1979}), the paired effect size $d_z$, win/tie/loss counts (ties where both systems score 0 listed separately) and the minimum detectable effect at 80\% power (MDE$_{80}$).
+Each comparison also gets a 95\% domain-stratified bootstrap CI \citep{efron1979} and the statistics listed in \cref{app:full}.
 Holm correction \citep{holm1979} is applied within two families fixed in advance: a primary family of \NPrimary{} tests (\cref{tab:primary}) and a secondary family of \NSecondary{} tests covering candidates, ablations and A3-v0 systems (\cref{tab:secondary}).
-For seeded systems the per-query score is the mean over seeds 42--46; deterministic systems run once.
 We only trust a conclusion that holds both on dev and in corrected train-CV.
+Software, hardware, compute and the unit tests that guard against leakage are listed in \cref{app:env}.
 
-\paragraph{Implementation and compute.}
-We used Python \EnvPython{}, LightGBM \EnvLightGBM{} (deterministic CPU training), NumPy \EnvNumpy{}, scikit-learn \EnvSklearn{} and \texttt{pytrec\_eval}, with data at Hugging Face revision \texttt{\EnvDataRevision}.
-Everything ran on one CPU machine (\EnvCPU{}, \EnvCores{} cores, \EnvRAM{}\,GB RAM) except one pass on a Colab \CEGpu{} GPU, which scored all train and dev pairs with the two cross-encoders (at most \CEMaxLen{} tokens; \CETotalMini{}\,s for MiniLM, \CETotalBge{}\,s for BGE-reranker).
-The scores are cached with a content hash (\texttt{\CEScoresHash}).
-Training S5 on all train queries takes \TrainSFive{}\,s on the CPU; reranking costs are in \cref{tab:efficiency}.
-
-\paragraph{Leakage guards.}
-Unit tests check that no dev query enters fold construction, training, tuning or any fitted statistic, that a query without gold in its pool scores 0 instead of being dropped, and that equal seeds give identical runs.

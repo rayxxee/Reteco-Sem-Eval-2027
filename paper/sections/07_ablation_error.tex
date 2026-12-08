@@ -33,24 +33,12 @@ H3 is supported, but as an inactivity result, not as evidence that temporal info
 
 \paragraph{Components of Proposed (final).}
 Dropping the dense anchor ($\alpha = 0$) changes the score by \AblPCEOnlyDelta{}, and replacing MiniLM by BGE-reranker by \AblPBgeDelta{}. Both effects are suggestive, and neither is significant after Holm correction.
-
-\paragraph{Interactions.}
-With the BM25@50 pool, lexical features mostly describe non-relevant candidates, which fits their unstable sign in A3.
-Dense features $\times$ context length is untested, since the 512-token variants were not re-run (\cref{sec:discussion}).
-Restricted to queries with a year (A13), where temporal features can fire, the difference stays within noise on \AThirteenDevN{} queries.
-
-\paragraph{Effect, variance or coverage?}
-A5a is a \emph{coverage} effect (pool recall changes), A1 and A10b are \emph{inactive} (their features rarely fire), and A4 and A11 are within \emph{variance} (\cref{tab:variance}).
-Apart from the pool ablation, the only effects that survive Holm correction are those of Proposed (final) over Dense-256, S5, C1 and the lexical baselines.
-
-\paragraph{Feature importance.}
-TreeSHAP \citep{lundberg2017shap}, averaged over seeds, ranks \texttt{\ShapTopSFive} and \texttt{\ShapSecondSFive} first for S5 (\cref{fig:shap}).
-Document length (\texttt{len\_doc}) comes \LenDocShapRankSFive{}th, a shortcut that we follow up in the regressions below.
+Interactions, the effect-versus-coverage reading of each ablation and the feature importances are discussed with the full ablation table (\cref{app:figures}).
 
 \subsection{Error analysis}
 We committed the taxonomy before inspecting any example (commit \TaxonomyCommit{}).
-The automatic categories are E-RECALL (no gold in the pool), E-RANK (gold in the pool but below rank 10; \emph{demoted} if Dense-256 had it in the top 10), E-VOCAB (query--gold Jaccard below the train median) and E-TRUNC (gold longer than 256 subwords and scored low by dense). Three further categories are E-NOTATION (mathematical notation in the query), E-TEMPORAL (year conflict with the top false positive) and E-DUP (near-duplicate of a gold document).
-The manual categories (E-ANNOT, E-MULTIHOP) were labelled against written criteria (\cref{app:manual}) fixed before inspection, in two passes (an initial labelling and a verification pass). They come from a single annotation process without inter-annotator agreement.
+The automatic categories (E-RECALL, E-RANK, E-VOCAB, E-TRUNC, E-NOTATION, E-TEMPORAL, E-DUP) are defined in \cref{app:figures}.
+The manual categories (E-ANNOT, E-MULTIHOP) were labelled in two passes against written criteria fixed before inspection (\cref{app:manual}).
 
 \paragraph{Counts.}
 A query fails if its nDCG@10 is 0.
@@ -60,26 +48,24 @@ Of the failures of Proposed (final), \ErrPropRECALL{} are E-RECALL, which no rer
 S5's extra failures are all ranking errors (\ErrSFiveRANK{} E-RANK against \ErrDenseRANK{} for Dense-256); in \ErrSFiveRANKDemoted{} of them S5 pushed gold out of the dense top 10.
 E-TEMPORAL occurs \ErrPropTEMPORAL{} time and E-DUP never.
 
+\begin{figure}[t]\centering\includegraphics[width=0.85\columnwidth]{figures/fig_error_categories.pdf}
+\caption{Automatic error categories over failing dev queries (nDCG@10 = 0; \NDevQueries{} queries; S5: label in $\geq$3 of 5 seeds).}\label{fig:errors}\end{figure}
+
 \paragraph{Regressions.}
 S5 scores below Dense-256 on \RegSFiveN{} dev queries.
 Per-query TreeSHAP on the gold document versus the documents ranked above it puts a dense feature among the top three negative contributions in \RegSFiveDenseTopThree{} of them and \texttt{len\_doc} in \RegSFiveLenDocTopThree{} (first in \RegSFiveLenDocTopOne{}). The trees thus use the dense signal non-monotonically and penalise some gold documents for their length.
 Proposed (final) is below Dense-256 on \RegPropN{} queries.
-Because its score is a weighted sum, the gap between a gold document and a false positive splits exactly into a dense and a cross-encoder term. In the larger regression the cross-encoder term favours the false positive by \RegPropCETerm{}, against \RegPropDenseTerm{} for the dense term (Example 4).
+Because its score is a weighted sum, the gap between a gold document and a false positive splits exactly into a dense and a cross-encoder term. In the larger regression the cross-encoder term favours the false positive by \RegPropCETerm{}, against \RegPropDenseTerm{} for the dense term (Example 3).
 In the per-query plot (\cref{fig:scatter}), S5 loses mostly where dense retrieval was already good, while Proposed (final) lies on or above the diagonal for all but these \RegPropN{} queries.
 
 \paragraph{Representative examples.}
-Titles are quoted from Stack Exchange (CC BY-SA 4.0); documents are paraphrased.
-\begin{enumerate}
+Titles are quoted from Stack Exchange (CC BY-SA 4.0); documents are paraphrased. More examples are in \cref{app:examples}.
+\begin{enumerate}[leftmargin=*,itemsep=1pt,topsep=2pt]
 \item \emph{Success (workplace, 194500\_1197): ``How can I stay relevant in the Network Engineering space if I took a 2 year gap?''} The gold pages cover skills network engineers must keep up. Dense-256 has none in its top 10; Proposed (final) brings one in. The cross-encoder matches the skill-maintenance intent that the embedding of this long personal post dilutes.
-\item \emph{Failure, possible missing judgment (quant, 79564\_1066): ``Subpar Results of Historical Portfolio Optimization with Few Assets.''} The gold is a generic definition of portfolio optimisation. The top prediction compares optimised and equal-weighted portfolios and attributes poor results to small estimation samples. We rated it relevant in both passes (E-RANK + E-ANNOT).
-\item \emph{Failure, vocabulary gap (quant, 77873\_1071): ``How to get returns when investment capital is changing?''} The gold explains time-weighted and money-weighted returns; the prediction covers arithmetic versus geometric mean returns. The asker never names the method they need (E-VOCAB), a typical gap in reasoning-intensive retrieval.
+\item \emph{Failure, possible missing judgment (quant, 79564\_1066): ``Subpar Results of Historical Portfolio Optimization with Few Assets.''} The gold is a generic definition of portfolio optimisation. The top prediction, which attributes poor results of optimised portfolios to small estimation samples, was rated relevant in both passes (E-RANK + E-ANNOT).
 \item \emph{Regression (law, 106440\_824): ``Could a husband force a paternity test and divorce in 1940s New York?''} The gold is a historical account of blood-test evidence in divorce cases; the top prediction restates the question. The cross-encoder term moves the best gold from rank \RegPropGoldRankDense{} down to \RegPropGoldRankProp{}.
 \end{enumerate}
 
 \paragraph{Dataset artefacts.}
-Some judgments may be missing.
-Of the \ManualFPN{} top-3 false positives of the \ManualQueries{} failing queries of Proposed (final), we rated \ManualFPRelevant{} relevant and \ManualFPPartially{} partially relevant, in \ManualAnnotQueries{} of the \ManualQueries{} queries (E-ANNOT); \ManualMultihop{} of the \ManualQueries{} need multi-hop reasoning to reach the gold.
-Same-thread documents fill \ThreadTopTenDense{} (Dense-256) and \ThreadTopTenProp{} (Proposed (final)) of the \NDevQueries{}~$\times$~10 top-10 slots on dev.
-\ManualSameThreadFP{} of the \ManualFPN{} rated false positives are same-thread (\ManualSameThreadRelevant{} relevant, \ManualSameThreadPartially{} partially, \ManualSameThreadNot{} not), and one of them is a copy of the question.
-Removing them from the saved runs post hoc raises every system (Proposed (final) \ThreadSensPropReported{}~$\to$~\ThreadSensPropNoThread{}, Dense-256 \ThreadSensDenseReported{}~$\to$~\ThreadSensDenseNoThread{}) and leaves the order of systems unchanged.
-Explicit years are also too rare for surface features to answer the temporal side of these questions.
+Some judgments may be missing: \ManualFPRelevant{} of the \ManualFPN{} top-3 false positives of Proposed (final) look relevant (E-ANNOT), and same-thread documents fill \ThreadTopTenProp{} of its top-10 slots on dev.
+Removing them post hoc raises every system and leaves the order of systems unchanged (\cref{app:manual}).

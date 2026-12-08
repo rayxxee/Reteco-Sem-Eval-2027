@@ -6,7 +6,5 @@ Surface temporal features contributed nothing measurable, and candidate recall b
 Our lesson as a small team is to spend effort on recall and evaluation hygiene before feature engineering.
 
 \paragraph{Future work.}
-We will submit the frozen Proposed (final) to the official evaluation window (10--31 January 2027) and report test results in the final system-description paper.
-Its scoring step is a single command (\texttt{src/a3/predict\_final.py}) that reproduces our dev run; pools and cross-encoder scores for new domains come from the documented BM25, encoder and GPU-notebook steps.
-After that, we plan to improve first-stage recall, especially for quant, by rewriting mathematical notation in queries, and to normalise relative and event-based time expressions instead of relying on surface years.
-Fine-tuning the cross-encoder with temporal hard negatives (documents from the wrong period), with grouped CV against overfitting, and covering more of the 13 domains, which our CPU budget excluded, are further steps.
+We will submit the frozen Proposed (final) to the official evaluation window (10--31 January 2027) and report test results in the final system-description paper (scoring steps: \cref{app:repro}).
+After that, we plan the next steps of \cref{sec:discussion}: better first-stage recall, especially for quant, and normalised time expressions instead of surface years.

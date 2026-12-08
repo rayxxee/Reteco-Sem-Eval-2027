@@ -12,7 +12,7 @@ Every candidate is tuned and selected on train only, the selection is frozen in 
 
 \paragraph{Research questions and hypotheses.}
 We committed all hypotheses before any dev evaluation (commit \ProtocolCommit{}).
-\begin{description}
+\begin{description}[style=unboxed,leftmargin=1em,itemsep=1pt,topsep=2pt]
 \item[RQ1 (candidate generation).] How much of end-to-end quality is set by first-stage recall? \emph{H1: pool recall dominates; a BM25@50 pool cripples any reranker, and the union pool is about equal to the dense-only pool.}
 \item[RQ2 (supervised reranking under data scarcity).] Can a feature-based LambdaRank reranker trained on \NTrainQueries{} queries beat frozen dense retrieval? \emph{H2: no reliable gain; the gap shrinks with more training queries, and anchoring to the dense score removes most of the loss.}
 \item[RQ3 (temporal features).] Do explicit surface-year features help? \emph{H3: no measurable effect, because the features are almost never active; an effect may exist only on queries that contain a year.}
@@ -23,7 +23,7 @@ We committed all hypotheses before any dev evaluation (commit \ProtocolCommit{})
 
 \paragraph{Contributions.}
 All results are on the official dev split, used once after the selection; we plan to submit the frozen system to the official test phase.
-\begin{enumerate}
+\begin{enumerate}[leftmargin=2em,itemsep=0pt,topsep=2pt]
 \item[(a)] A controlled comparison of feature-based learning to rank, frozen dense retrieval and zero-shot cross-encoder signals with \NTrainQueries{} training queries, on identical pools, folds and metrics (\cref{sec:results}).
 \item[(b)] A selection on corrected train-CV, registered in advance and frozen at commit \SelectionCommit{} before the single dev evaluation (\cref{sec:setup}).
 \item[(c)] Evidence that pool-only CV scoring reverses the reranker-versus-dense conclusion (\GridOldBeatDense{}/\GridN{} vs \GridCorrBeatDense{}/\GridN{} configurations above dense; \cref{fig:grid}).

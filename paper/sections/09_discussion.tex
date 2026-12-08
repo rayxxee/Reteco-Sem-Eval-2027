@@ -2,28 +2,27 @@
 \label{sec:discussion}
 \paragraph{Strongest finding.}
 \emph{We observe} that a pretrained cross-encoder interpolated with dense scores improves on frozen dense retrieval, while a feature-based LambdaRank trained on \NTrainQueries{} queries does not.
-Two sources of evidence agree: the single dev evaluation gives \PropVsDenseDelta{} over Dense-256 ($p_\text{Holm}$ = \PropVsDensePHolm{}) and \PropVsSFiveDelta{} over S5 ($p_\text{Holm}$ = \PropVsSFivePHolm{}); corrected train-CV gives \SelCFiveVsDenseDelta{} over Dense-256 (\CandCFiveNested{} nested), with the same sign in all three domains.
+Two sources of evidence agree: the single dev evaluation (\cref{tab:primary}) and corrected train-CV, where C5 leads Dense-256 by \SelCFiveVsDenseDelta{} (\CandCFiveNested{} nested), with the same sign in all three domains.
 \emph{We think} that with so little supervision the trees learn shortcuts that do not transfer to new queries, such as non-monotone uses of the dense rank and document length.
 The cross-encoder, in contrast, brings relevance knowledge learned on MS MARCO and needs no task supervision.
 
 \paragraph{Which design choices mattered.}
-First-stage recall mattered most when it was low (the BM25@50 pool); between the union and the dense pool the choice made no measurable difference.
+First-stage recall mattered most when it was low (the BM25@50 pool; \cref{sec:ablation}).
 Among rerankers, the source of the relevance signal mattered more than the learner.
 Adding cross-encoder features to LambdaRank (C4) closed most of the gap to dense retrieval, and the training-free interpolation (C5) went past it.
 The dense anchor and the choice of MiniLM helped only suggestively.
-Most of the gain comes from the off-the-shelf cross-encoder itself. Plain zero-shot MiniLM reranking of the dense top 100 (E1) is within \PropVsEOneMiniDelta{} of Proposed (final) on dev ($p_\text{Holm}$ = \PropVsEOneMiniPHolm{}) and reaches \EOneMiniCV{} in CV.
+Most of the gain comes from the off-the-shelf cross-encoder itself. Plain zero-shot MiniLM reranking of the dense top 100 (E1) is not significantly different from Proposed (final) on dev ($p_\text{Holm}$ = \PropVsEOneMiniPHolm{}) and reaches \EOneMiniCV{} in CV.
 We do not claim the interpolation as a new method; the contribution is the controlled comparison and the corrected protocol that exposes the reversal.
 
 \paragraph{Negative and unexpected results.}
-Most surprising to us, S5, our own A2 proposed system, is below Dense-256 on dev (\SFiveDev{} vs \DenseDev{}) and in CV, contrary to what our A2 report concluded.
+Most surprising to us, S5, our own A2 proposed system, is below Dense-256 on dev and in CV, contrary to what our A2 report concluded.
 The temporal features are inactive (\cref{sec:ablation}), so year matching does not address the ``temporal'' part of the task.
 The larger BGE-reranker (\ParamsCEBge{}M parameters) is worse than MiniLM, both zero-shot (\EOneBgeDev{} vs \EOneMiniDev{}) and inside the interpolation (\AblPBgeDelta{}).
 A3-v0 Dense-512 beats Dense-256 on dev (\DenseLongDev{}) but not in corrected CV (\DenseLongCV{} vs \DenseCV{}).
 Finally, restricting Proposed (final) to the Dense@100 pool scores slightly higher on dev (\AblPDensePoolDelta{}, not significant). We saw this only after the freeze and left the frozen system unchanged.
 
 \paragraph{Methodological lesson.}
-Pool-only CV scoring inflated dense retrieval from \DenseCV{} to \DenseCVOld{} and turned the reranker-versus-dense comparison around (\cref{fig:grid}).
-Because queries without in-pool gold drop out, it also favours low-recall pools during selection. Scoring held-out queries against the full judgments fixes this at no cost.
+Pool-only CV scoring inflated dense retrieval, turned the reranker-versus-dense comparison around (\cref{fig:grid}) and favours low-recall pools; scoring held-out queries against the full judgments fixes this at no cost.
 
 \paragraph{Threats to validity.}
 The dev set is small. With \NDevQueries{} queries the MDE against Dense-256 is \PropVsDenseMDE{}, so we cannot resolve smaller differences, including those to the A3-v0 systems.
@@ -39,4 +38,5 @@ Finally, non-nested CV figures of selected candidates are optimistic; the nested
 The union pool holds only \RecallDevUnionQuant{} of the quant gold documents, so first-stage recall is the binding limit.
 Query rewriting for mathematical notation and longer document context are the next experiments.
 Because explicit years are rare, temporal grounding needs signals beyond surface years, such as resolving relative expressions (``after the reform'') to dates or matching the period a document describes. These would replace our year-matching features rather than extend them.
+Fine-tuning the cross-encoder with temporal hard negatives (documents from the wrong period), with grouped CV against overfitting, and covering more of the 13 domains, which our CPU budget excluded, are further steps.
 A second annotator and a check of the same-thread documents with the organisers would make the error analysis firmer.

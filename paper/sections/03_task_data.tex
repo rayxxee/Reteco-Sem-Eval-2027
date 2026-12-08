@@ -12,11 +12,7 @@ We also report Recall@10, MAP@10 and MRR.
 RETECO provides official train and dev splits. The hidden test set covers 13 domains and is released with the evaluation phase (10--31 January 2027).
 CPU limits kept us to 3 of the 13 domains (quant, law and workplace), on data v1.1 with deduplicated corpora (\DataDocsTotal{} documents), with \NTrainQueries{} train and \NDevQueries{} dev queries (\cref{tab:data}).
 
-Judgments are sparse.
-The median query has \DataQuantGoldMedian{} (quant), \DataLawGoldMedian{} (law) or \DataWorkplaceGoldMedian{} (workplace) gold documents, and no query has more than \DataWorkplaceGoldMax{}.
-Document lengths are strongly right-skewed, with medians of \DataQuantDocMedian{}, \DataLawDocMedian{} and \DataWorkplaceDocMedian{} tokens in the three domains and means roughly twice as large (\DataQuantDocMean{}, \DataLawDocMean{}, \DataWorkplaceDocMean{}).
-The longest documents exceed \DataDocMaxK{}k tokens.
-Long gold documents sit mostly in workplace, where \DataWorkplaceDevGoldLong{} of \DataWorkplaceDevGold{} dev gold documents exceed 256 subwords; in quant the count is \DataQuantDevGoldLong{} and in law \DataLawDevGoldLong{}.
+Judgments are sparse (at most \DataWorkplaceGoldMax{} gold documents per query) and document lengths are strongly right-skewed; long gold documents sit mostly in workplace (\cref{tab:data}; details in \cref{app:env}).
 
 \paragraph{Temporal anchors.}
 Explicit years are rare.
