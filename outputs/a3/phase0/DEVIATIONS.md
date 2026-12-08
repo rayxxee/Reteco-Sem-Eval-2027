@@ -183,6 +183,13 @@ Each entry gives: **finding → evidence → resolution (the canonical value fro
 - Colab notebooks already exist: `colab/a6_encode_512.ipynb` (prior team). Running them is TODO(human).
 - **The A12 regularisation grid,** A8 and A13 are descriptive, as pre-registered.
 
+## CP4-3: C1 configuration in the selection vs the full C1 grid best (post-freeze note, 2026-12-08)
+- **The mismatch:** the frozen selection (b7e9f0c) used C1 = 50×15×50, the corrected best of the A2 grid (the user's instruction, CP2-1 item 4). The full C1 grid's best seed-42 configuration is 50×7 with all negatives (CV 0.2252 vs 0.2209).
+- **Recomputation:** after the freeze, C5 − C1 was recomputed with 50×7×all, seed-averaged over 42–46, with the same OOF code and bootstrap.
+  - Result: +0.0681, 95% CI [+0.0238, +0.1153], vs +0.0610 [+0.0194, +0.1050] with 50×15×50.
+  - The seed-averaged CV of 50×7×all is 0.2049, lower than 0.2126 for 50×15×50.
+- **Effect:** the selection is unchanged. The frozen artefacts were not modified; an addendum was appended to `selection_report.md`. Files: `src/a3/selection_addendum.py`, `outputs/a3/selection/addendum_c1_gridbest.{json,_oof.csv}`.
+
 ## CP5-1: Cross-encoder scored on the union pool for C4/C5 (decided before the scores existed, commit 367a094)
 - **What changed:** the master prompt had a k ∈ {20, 50, 100} reranking-depth grid.
 - **What we did:** C4/C5 use CE scores on the whole union pool (≤ 200 pairs/query), so the CE signal is available for every candidate.

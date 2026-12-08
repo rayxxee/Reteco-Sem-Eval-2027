@@ -1,0 +1,52 @@
+{
+  "c1_gridbest_config": {
+    "n_estimators": 50,
+    "num_leaves": 7,
+    "max_negatives": null
+  },
+  "c1_gridbest_seed42_cv": 0.2251878333333333,
+  "c1_gridbest_cv_seedavg": 0.20494122666666667,
+  "c1_gridbest_cv_sd": 0.01406822410348148,
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "c5_vs_c1_gridbest": {
+    "delta_macro": 0.06810925888888889,
+    "ci_lo": 0.023837499472222218,
+    "ci_hi": 0.11529281430555552,
+    "delta_query_mean": 0.06788668493150683,
+    "p_le_0": 0.0011,
+    "includes_0": false,
+    "n_boot": 10000,
+    "boot_seed": 20261208
+  },
+  "c5_vs_c1_frozen_recheck": {
+    "delta_macro": 0.06097270888888889,
+    "ci_lo": 0.019364929638888882,
+    "ci_hi": 0.10498355488888884,
+    "delta_query_mean": 0.061099589041095886,
+    "p_le_0": 0.0016,
+    "includes_0": false,
+    "n_boot": 10000,
+    "boot_seed": 20261208
+  },
+  "frozen_step_c5_vs_c1": {
+    "leader": "C5",
+    "simpler": "C1",
+    "delta_macro": 0.06097270888888889,
+    "ci_lo": 0.019364929638888882,
+    "ci_hi": 0.10498355488888884,
+    "delta_query_mean": 0.061099589041095886,
+    "p_le_0": 0.0016,
+    "includes_0": false,
+    "n_boot": 10000,
+    "boot_seed": 20261208
+  },
+  "selection_unchanged": true,
+  "utc": "2026-12-08T05:16:12+00:00",
+  "frozen_commit": "b7e9f0c"
+}
