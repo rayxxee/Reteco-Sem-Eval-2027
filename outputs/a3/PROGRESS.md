@@ -242,3 +242,13 @@ Train only (no dev data read). Report: `outputs/a3/cv/CV_REPORT.md`. Tables: `ou
   - Proposed (final): the interpolation costs about 3 ms/query, but it needs MiniLM scores (22.7M parameters, frozen). On a T4 they take 6.5 ms/pair: about 1.26 s/query for the union pool (192 pairs) or 0.65 s for the dense top-100.
   - BGE-reranker (278M parameters): about 5.9 s/query.
   - Dense encoding cost is TODO(human), because it can't be measured without torch.
+
+## Phase 7: figures (2026-12-08)
+- **Code:** `src/a3/make_figures_a3h.py`. It reads only the committed output files.
+- **Output:** 11 figures in `outputs/a3/hybrid/figures/` as vector PDF plus PNG previews, with captions in `captions.md` / `captions.json`.
+- **The figures:** main results with bootstrap CIs, per-domain bars, pool recall ceilings, ablation forest plot, A8 learning curve, per-query Dense-vs-S5/Proposed scatter, error categories, TreeSHAP, seed stability, quality vs latency, and the old-vs-corrected CV-grid heatmap.
+- **Palette:** a categorical palette checked with the dataviz validator (CVD and normal-vision checks pass for every adjacent pair used). The contrast WARN is relieved by legends and direct labels.
+- **Colour follows the system** in every figure: Dense-256 blue, Proposed (final) orange, S5 aqua, C4 yellow, E1-MiniLM magenta, prior team green.
+- **Layout:** every figure was rendered and inspected for label collisions; fixed where found.
+- **Captions** state n, seeds and what the error bars show.
+- **Not drawn:** the dense-encoding latency (TODO(human), needs torch), so the trade-off figure shows reranking latency only.
