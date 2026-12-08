@@ -252,3 +252,13 @@ Train only (no dev data read). Report: `outputs/a3/cv/CV_REPORT.md`. Tables: `ou
 - **Layout:** every figure was rendered and inspected for label collisions; fixed where found.
 - **Captions** state n, seeds and what the error bars show.
 - **Not drawn:** the dense-encoding latency (TODO(human), needs torch), so the trade-off figure shows reranking latency only.
+
+## Phase 5: error analysis write-up (2026-12-08)
+- **Write-up:** `outputs/a3/hybrid/error_analysis_a3h.md`. It covers counts by category × domain × system, regressions with SHAP and the score decomposition, examples with CC BY-SA attribution, the manual labels (**annotated by Claude, needs human verification**) and dataset artefacts.
+- **Key points:**
+  - 6–7 of 32 dev queries are unrecoverable by any reranker (no gold in the pool).
+  - S5's extra failures are all ranking failures (3 demoted from Dense's top 10).
+  - Proposed (final) fixes 2 of Dense's E-RANK failures and introduces none.
+  - Its 2 regressions vs Dense: one is caused by the CE term (106440_824); in the other, a multi-gold query loses its second gold.
+- **Correction to the Phase 4 entry above:** `len_doc` is among the top-3 SHAP features pushing gold down in **6/10** S5 < Dense regressions, not 5/10. The dense features appear in 8/10.
+- **New DEVIATIONS entries:** CP5-1 (CE on the union pool), CP5-2 (E1 extension), CP5-3 (the overwrite incident), CP5-4 (same-thread documents).

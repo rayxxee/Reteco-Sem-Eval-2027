@@ -183,6 +183,26 @@ Each entry gives: **finding → evidence → resolution (the canonical value fro
 - Colab notebooks already exist: `colab/a6_encode_512.ipynb` (prior team). Running them is TODO(human).
 - **The A12 regularisation grid,** A8 and A13 are descriptive, as pre-registered.
 
+## CP5-1: Cross-encoder scored on the union pool for C4/C5 (decided before the scores existed, commit 367a094)
+- **What changed:** the master prompt had a k ∈ {20, 50, 100} reranking-depth grid.
+- **What we did:** C4/C5 use CE scores on the whole union pool (≤ 200 pairs/query), so the CE signal is available for every candidate.
+- **Effect:** k is not a tuned parameter. The prior team's CE@20 runs remain as comparison systems.
+
+## CP5-2: E1 (zero-shot CE reranking of Dense@100) added as a protocol extension
+- **Systems:** E1-MiniLM and E1-BGE rerank the frozen Dense-256 top-100 by CE score alone. Nothing is trained or tuned.
+- **When added:** pre-registered in `PROTOCOL_A3.md` (494e26d) before the dev evaluation.
+- **Purpose:** they separate "the cross-encoder alone" from the selected interpolation.
+
+## CP5-3: Prior-team file overwritten and restored (incident)
+- **What happened:** commit e042a7f wrote our error taxonomy to `outputs/a3/error_taxonomy.md`, overwriting the prior team's file from 4dc6a66.
+- **Fix:** commit ad7f856 restored the file byte-for-byte as a forward commit; no history was rewritten. Our taxonomy is now `outputs/a3/hybrid/error_taxonomy.md`.
+- **Rule from then on:** all new outputs go under `outputs/a3/hybrid/` (and the `outputs/a3/{cv,selection,ablations,dev,ce}/` folders created by this work).
+
+## CP5-4: Same-thread documents (post-hoc observation, not acted on)
+- **Observation:** every dev query and 69/73 train queries have corpus documents whose id starts with the query's thread id. There are 24,591 in dev and 52,901 in train, and none is gold.
+- **Decision:** not exploited in any system (it would be a dataset artefact). Reported in the error analysis.
+- **Origin:** unknown, because TEMPO §3.2 does not describe them. TODO(human): check with the organisers or the TEMPO repo.
+
 ## Cross-reference: existing A3 deviations (`outputs/a3/deviations.md`)
 | ID | Summary | Phase 0 status |
 |---|---|---|
