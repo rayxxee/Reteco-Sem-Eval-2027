@@ -1,9 +1,11 @@
 \begin{abstract}
-We study whole-query document retrieval for SemEval-2027 RETECO sub-track~1a, which asks for documents that support temporally grounded, reasoning-intensive questions, on three domains with only \NTrainQueries{} training queries.
-We pre-register a selection between feature-based LambdaRank rerankers and interpolations of frozen dense and zero-shot cross-encoder scores, choose by corrected train cross-validation alone, and use the development split exactly once.
-The selected system, a query-normalised interpolation of dense and MiniLM cross-encoder scores, reaches nDCG@10 \PropDev{} against \DenseDev{} for frozen dense retrieval ($\Delta$ \PropVsDenseDelta{}, permutation test, $p_\text{Holm}$ = \PropVsDensePHolm{}); the feature-based reranker stays below dense retrieval.
-We also find that scoring cross-validation against pool-only judgments reverses the conclusion of our earlier study: \GridOldBeatDense{} of \GridN{} reranker configurations beat dense retrieval under that protocol and \GridCorrBeatDense{} under the full judgments.
-Temporal surface features are almost never active, and candidate recall bounds every reranker.
-All results are on the official development split (the test set will be released in January 2027).
-Code, runs, configurations and the generators of every number are released for reproduction.
+SemEval-2027 RETECO sub-track~1a asks for documents that support temporally grounded, reasoning-intensive questions.
+We work on three of its domains, with only \NTrainQueries{} training queries.
+We pre-registered a choice between feature-based LambdaRank rerankers and interpolations of frozen dense and zero-shot cross-encoder scores, made it by corrected train cross-validation alone, and evaluated on the development split exactly once.
+The selected system interpolates query-normalised dense and MiniLM cross-encoder scores and reaches nDCG@10 \PropDev{}, against \DenseDev{} for frozen dense retrieval ($\Delta$ \PropVsDenseDelta{}, permutation test, $p_\text{Holm}$ = \PropVsDensePHolm{}).
+The feature-based reranker stays below dense retrieval.
+We also found that scoring cross-validation against pool-only judgments reverses the conclusion of our earlier study: \GridOldBeatDense{} of \GridN{} reranker configurations beat dense retrieval under that protocol, and \GridCorrBeatDense{} under the full judgments.
+Temporal surface features almost never fire, and candidate recall bounds every reranker.
+All results are on the official development split; the test set will be released in January 2027.
+We release code, runs and the scripts that generate every number.
 \end{abstract}
