@@ -5,7 +5,7 @@
 \subsection{Ablations}
 Each ablation is a variant minus its reference, on dev and in corrected train-CV (\cref{tab:ablations,fig:forest}).
 A* variants test the A2 design against S5 retrained in our harness (seeds 42--46), and P: variants test the components of Proposed (final).
-Under the verdict rules of the protocol, a component is a \emph{consistent contributor} if the CI excludes 0 and the sign holds in $\geq$2/3 domains and $\geq$4/5 seeds, and \emph{weak / suggestive} if the sign holds in most domains and seeds but the CI includes 0.
+Under the verdict rules of the protocol, a component is a \emph{consistent contributor} if the CI excludes 0 and the sign holds in $\geq$2/3 domains and $\geq$4/5 seeds. It is \emph{weak / suggestive} if the sign holds in most domains and seeds but the CI includes 0.
 It is a \emph{negative contributor} if removing it consistently improves the score, and \emph{inconclusive / inactive} if the effect is indistinguishable from 0 and a coverage explanation exists.
 The leakage tests passed for every variant.
 
@@ -49,7 +49,7 @@ Document length (\texttt{len\_doc}) comes \LenDocShapRankSFive{}th, a shortcut t
 
 \subsection{Error analysis}
 We committed the taxonomy before inspecting any example (commit \TaxonomyCommit{}).
-The automatic categories are E-RECALL (no gold in the pool), E-RANK (gold in the pool but below rank 10; \emph{demoted} if Dense-256 had it in the top 10), E-VOCAB (query--gold Jaccard below the train median), E-TRUNC (gold longer than 256 subwords and scored low by dense), E-NOTATION (mathematical notation in the query), E-TEMPORAL (year conflict with the top false positive) and E-DUP (near-duplicate of a gold document).
+The automatic categories are E-RECALL (no gold in the pool), E-RANK (gold in the pool but below rank 10; \emph{demoted} if Dense-256 had it in the top 10), E-VOCAB (query--gold Jaccard below the train median) and E-TRUNC (gold longer than 256 subwords and scored low by dense). The rest are E-NOTATION (mathematical notation in the query), E-TEMPORAL (year conflict with the top false positive) and E-DUP (near-duplicate of a gold document).
 The manual categories (E-ANNOT, E-MULTIHOP) were labelled against written criteria (\cref{app:manual}) fixed before inspection, in two passes (an initial labelling and a verification pass). They come from a single annotation process without inter-annotator agreement.
 
 \paragraph{Counts.}
@@ -62,9 +62,9 @@ E-TEMPORAL occurs \ErrPropTEMPORAL{} time and E-DUP never.
 
 \paragraph{Regressions.}
 S5 scores below Dense-256 on \RegSFiveN{} dev queries.
-Per-query TreeSHAP on the gold document versus the documents ranked above it puts a dense feature among the top three negative contributions in \RegSFiveDenseTopThree{} of them and \texttt{len\_doc} in \RegSFiveLenDocTopThree{} (first in \RegSFiveLenDocTopOne{}), so the trees use the dense signal non-monotonically and penalise some gold documents for their length.
+Per-query TreeSHAP on the gold document versus the documents ranked above it puts a dense feature among the top three negative contributions in \RegSFiveDenseTopThree{} of them and \texttt{len\_doc} in \RegSFiveLenDocTopThree{} (first in \RegSFiveLenDocTopOne{}). The trees thus use the dense signal non-monotonically and penalise some gold documents for their length.
 Proposed (final) is below Dense-256 on \RegPropN{} queries.
-Because its score is a weighted sum, the gap between a gold document and a false positive splits exactly into a dense and a cross-encoder term; in the larger regression the cross-encoder term favours the false positive by \RegPropCETerm{}, against \RegPropDenseTerm{} for the dense term (Example 4).
+Because its score is a weighted sum, the gap between a gold document and a false positive splits exactly into a dense and a cross-encoder term. In the larger regression the cross-encoder term favours the false positive by \RegPropCETerm{}, against \RegPropDenseTerm{} for the dense term (Example 4).
 In the per-query plot (\cref{fig:scatter}), S5 loses mostly where dense retrieval was already good, while Proposed (final) lies on or above the diagonal for all but these \RegPropN{} queries.
 
 \paragraph{Representative examples.}
