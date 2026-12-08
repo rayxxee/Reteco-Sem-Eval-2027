@@ -2,6 +2,7 @@
 \begin{table*}[t]
 \centering
 \footnotesize
+\setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{lccccccc}
 \toprule
 Comparison & $\Delta$ macro & 95\% CI & $p_\text{Holm}$ & W/T/L & 0/0 & $d_z$ & MDE$_{80}$ \\
@@ -9,29 +10,29 @@ Comparison & $\Delta$ macro & 95\% CI & $p_\text{Holm}$ & W/T/L & 0/0 & $d_z$ & 
 Proposed (final) vs C1 (S5 re-tuned) & +0.1059 & [+0.0490, +0.1648] & 0.029 & 15/13/4 & 12 & 0.59 & 0.083 \\
 Proposed (final) vs C2 (dense \texttt{init\_score}) & +0.0611 & [+0.0182, +0.1070] & 0.295 & 12/14/6 & 12 & 0.46 & 0.064 \\
 Proposed (final) vs C3 (dense/S5 interp.) & +0.0887 & [+0.0380, +0.1419] & 0.055 & 15/13/4 & 12 & 0.57 & 0.074 \\
-Proposed (final) vs C4 (S5 + CE features) & +0.0116 & [-0.0400, +0.0606] & 1.000 & 13/12/7 & 11 & 0.07 & 0.072 \\
-Proposed (final) vs E1 MiniLM (zero-shot) & +0.0179 & [-0.0166, +0.0534] & 1.000 & 9/17/6 & 10 & 0.18 & 0.050 \\
-Proposed (final) vs E1 BGE-reranker (zero-shot) & +0.0798 & [-0.0142, +0.1795] & 1.000 & 13/13/6 & 9 & 0.28 & 0.138 \\
+Proposed (final) vs C4 (S5 + CE features) & +0.0116 & [\ensuremath{-}0.0400, +0.0606] & 1.000 & 13/12/7 & 11 & 0.07 & 0.072 \\
+Proposed (final) vs E1 MiniLM (zero-shot) & +0.0179 & [\ensuremath{-}0.0166, +0.0534] & 1.000 & 9/17/6 & 10 & 0.18 & 0.050 \\
+Proposed (final) vs E1 BGE-reranker (zero-shot) & +0.0798 & [\ensuremath{-}0.0142, +0.1795] & 1.000 & 13/13/6 & 9 & 0.28 & 0.138 \\
 Proposed (final) vs A3-v0 BM25-Clean & +0.1665 & [+0.0984, +0.2395] & 0.003 & 17/13/2 & 12 & 0.70 & 0.101 \\
-Proposed (final) vs A3-v0 CE-MiniLM@20 & +0.0008 & [-0.0339, +0.0349] & 1.000 & 6/19/7 & 12 & 0.00 & 0.049 \\
+Proposed (final) vs A3-v0 CE-MiniLM@20 & +0.0008 & [\ensuremath{-}0.0339, +0.0349] & 1.000 & 6/19/7 & 12 & 0.00 & 0.049 \\
 Proposed (final) vs A3-v0 CE-BGE@20 & +0.0839 & [+0.0088, +0.1716] & 1.000 & 12/14/6 & 12 & 0.35 & 0.117 \\
-Proposed (final) vs A3-v0 FT-BGE & -0.0018 & [-0.0520, +0.0449] & 1.000 & 8/15/9 & 12 & -0.02 & 0.069 \\
-Proposed (final) vs A3-v0 system & -0.0064 & [-0.0568, +0.0419] & 1.000 & 9/14/9 & 11 & -0.05 & 0.070 \\
-P: CE only ($\alpha$=0) vs Proposed (final) & -0.0205 & [-0.0562, +0.0140] & 1.000 & 6/16/10 & 10 & -0.20 & 0.050 \\
-P: BGE-reranker vs Proposed (final) & -0.0281 & [-0.1103, +0.0416] & 1.000 & 9/13/10 & 10 & -0.13 & 0.108 \\
-P: Dense@100 pool vs Proposed (final) & +0.0139 & [-0.0010, +0.0332] & 1.000 & 5/24/3 & 11 & 0.27 & 0.025 \\
-A1 no temporal vs S5 (retrained) & -0.0039 & [-0.0231, +0.0142] & 1.000 & 6/14/12 & 14 & -0.07 & 0.027 \\
-A2 no dense vs S5 (retrained) & -0.0557 & [-0.1172, +0.0016] & 1.000 & 7/13/12 & 13 & -0.31 & 0.085 \\
-A3 no lexical vs S5 (retrained) & +0.0161 & [-0.0161, +0.0495] & 1.000 & 11/12/9 & 12 & 0.17 & 0.047 \\
-A4 pointwise vs S5 (retrained) & -0.0121 & [-0.0373, +0.0110] & 1.000 & 8/13/11 & 13 & -0.16 & 0.035 \\
-A5a BM25@50 pool vs S5 (retrained) & -0.1352 & [-0.2046, -0.0728] & 0.005 & 3/13/16 & 13 & -0.66 & 0.095 \\
-A5b Dense@100 pool vs S5 (retrained) & +0.0006 & [-0.0161, +0.0181] & 1.000 & 7/16/9 & 14 & 0.02 & 0.024 \\
-A10a dense only vs S5 (retrained) & -0.0169 & [-0.0696, +0.0336] & 1.000 & 6/14/12 & 14 & -0.10 & 0.074 \\
-A10b dense+temporal vs S5 (retrained) & -0.0012 & [-0.0556, +0.0556] & 1.000 & 9/13/10 & 13 & -0.01 & 0.080 \\
-A11 10 neg. vs S5 (retrained) & +0.0099 & [-0.0118, +0.0315] & 1.000 & 10/14/8 & 14 & 0.14 & 0.031 \\
-A11 25 neg. vs S5 (retrained) & +0.0036 & [-0.0124, +0.0195] & 1.000 & 9/14/9 & 14 & 0.07 & 0.023 \\
-A11 100 neg. vs S5 (retrained) & +0.0032 & [-0.0154, +0.0305] & 1.000 & 6/14/12 & 14 & 0.05 & 0.034 \\
-A11 all neg. vs S5 (retrained) & +0.0011 & [-0.0232, +0.0255] & 1.000 & 8/14/10 & 14 & 0.01 & 0.035 \\
+Proposed (final) vs A3-v0 FT-BGE & \ensuremath{-}0.0018 & [\ensuremath{-}0.0520, +0.0449] & 1.000 & 8/15/9 & 12 & \ensuremath{-}0.02 & 0.069 \\
+Proposed (final) vs A3-v0 system & \ensuremath{-}0.0064 & [\ensuremath{-}0.0568, +0.0419] & 1.000 & 9/14/9 & 11 & \ensuremath{-}0.05 & 0.070 \\
+P: CE only ($\alpha$=0) vs Proposed (final) & \ensuremath{-}0.0205 & [\ensuremath{-}0.0562, +0.0140] & 1.000 & 6/16/10 & 10 & \ensuremath{-}0.20 & 0.050 \\
+P: BGE-reranker vs Proposed (final) & \ensuremath{-}0.0281 & [\ensuremath{-}0.1103, +0.0416] & 1.000 & 9/13/10 & 10 & \ensuremath{-}0.13 & 0.108 \\
+P: Dense@100 pool vs Proposed (final) & +0.0139 & [\ensuremath{-}0.0010, +0.0332] & 1.000 & 5/24/3 & 11 & 0.27 & 0.025 \\
+A1 no temporal vs S5 (retrained) & \ensuremath{-}0.0039 & [\ensuremath{-}0.0231, +0.0142] & 1.000 & 6/14/12 & 14 & \ensuremath{-}0.07 & 0.027 \\
+A2 no dense vs S5 (retrained) & \ensuremath{-}0.0557 & [\ensuremath{-}0.1172, +0.0016] & 1.000 & 7/13/12 & 13 & \ensuremath{-}0.31 & 0.085 \\
+A3 no lexical vs S5 (retrained) & +0.0161 & [\ensuremath{-}0.0161, +0.0495] & 1.000 & 11/12/9 & 12 & 0.17 & 0.047 \\
+A4 pointwise vs S5 (retrained) & \ensuremath{-}0.0121 & [\ensuremath{-}0.0373, +0.0110] & 1.000 & 8/13/11 & 13 & \ensuremath{-}0.16 & 0.035 \\
+A5a BM25@50 pool vs S5 (retrained) & \ensuremath{-}0.1352 & [\ensuremath{-}0.2046, \ensuremath{-}0.0728] & 0.005 & 3/13/16 & 13 & \ensuremath{-}0.66 & 0.095 \\
+A5b Dense@100 pool vs S5 (retrained) & +0.0006 & [\ensuremath{-}0.0161, +0.0181] & 1.000 & 7/16/9 & 14 & 0.02 & 0.024 \\
+A10a dense only vs S5 (retrained) & \ensuremath{-}0.0169 & [\ensuremath{-}0.0696, +0.0336] & 1.000 & 6/14/12 & 14 & \ensuremath{-}0.10 & 0.074 \\
+A10b dense+temporal vs S5 (retrained) & \ensuremath{-}0.0012 & [\ensuremath{-}0.0556, +0.0556] & 1.000 & 9/13/10 & 13 & \ensuremath{-}0.01 & 0.080 \\
+A11 10 neg. vs S5 (retrained) & +0.0099 & [\ensuremath{-}0.0118, +0.0315] & 1.000 & 10/14/8 & 14 & 0.14 & 0.031 \\
+A11 25 neg. vs S5 (retrained) & +0.0036 & [\ensuremath{-}0.0124, +0.0195] & 1.000 & 9/14/9 & 14 & 0.07 & 0.023 \\
+A11 100 neg. vs S5 (retrained) & +0.0032 & [\ensuremath{-}0.0154, +0.0305] & 1.000 & 6/14/12 & 14 & 0.05 & 0.034 \\
+A11 all neg. vs S5 (retrained) & +0.0011 & [\ensuremath{-}0.0232, +0.0255] & 1.000 & 8/14/10 & 14 & 0.01 & 0.035 \\
 \bottomrule
 \end{tabular}
 \caption{Secondary family (Holm-corrected separately; same tests as \cref{tab:primary}). Includes the non-selected candidates, zero-shot cross-encoders, A3-v0 systems and all ablations.}

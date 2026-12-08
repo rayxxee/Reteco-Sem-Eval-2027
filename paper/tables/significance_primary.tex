@@ -2,6 +2,7 @@
 \begin{table*}[t]
 \centering
 \small
+\setlength{\tabcolsep}{5pt}
 \begin{tabular}{lccccccc}
 \toprule
 Comparison & $\Delta$ macro & 95\% CI & $p_\text{Holm}$ & W/T/L & 0/0 & $d_z$ & MDE$_{80}$ \\
@@ -11,7 +12,7 @@ Proposed (final) vs S5 (A2 LambdaRank) & +0.1166 & [+0.0590, +0.1758] & 0.001 & 
 Proposed (final) vs S3 (A2 pointwise) & +0.2500 & [+0.1673, +0.3359] & $<$0.001 & 20/11/1 & 11 & 0.94 & 0.121 \\
 Proposed (final) vs BM25 & +0.2882 & [+0.1981, +0.3799] & $<$0.001 & 20/12/0 & 12 & 1.00 & 0.130 \\
 Dense-256 vs BM25 & +0.2272 & [+0.1468, +0.3121] & $<$0.001 & 18/14/0 & 14 & 0.86 & 0.118 \\
-Proposed (final) vs A3-v0 Dense-512 & +0.0330 & [-0.0145, +0.0875] & 0.239 & 9/17/6 & 12 & 0.21 & 0.073 \\
+Proposed (final) vs A3-v0 Dense-512 & +0.0330 & [\ensuremath{-}0.0145, +0.0875] & 0.239 & 9/17/6 & 12 & 0.21 & 0.073 \\
 \bottomrule
 \end{tabular}
 \caption{Primary family (pre-registered at commit \ProtocolCommit{}, Holm-corrected): paired two-sided sign-flip permutation test (10k) on the domain-macro $\Delta$ nDCG@10, domain-stratified bootstrap 95\% CI (10k). W/T/L over the 32 dev queries; 0/0 = ties where both systems score 0; MDE$_{80}$ = minimum detectable effect at 80\% power. Dev split; official test results are not yet available.}

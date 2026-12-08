@@ -34,7 +34,7 @@ BANNED = [r"prior[- ]team", r"rayxxee", r"\bClaude\b", r"needs human verificatio
 TODO_ALLOW: list[str] = []
 # LaTeX / package commands starting with a capital letter that are not result macros
 LATEX_CAPS = {"IfFileExists", "Cref", "Delta", "Large", "LARGE", "Huge", "Huge", "S", "Sigma", "Rightarrow", "Leftarrow",
-              "AtBeginSection", "AtBeginSubsection", "LaTeX", "TeX", "Pr", "Lambda", "Omega", "Phi", "Psi"}
+              "AtBeginSection", "AtBeginSubsection", "FloatBarrier", "LaTeX", "TeX", "Pr", "Lambda", "Omega", "Phi", "Psi"}
 FAIL: list[str] = []
 
 
@@ -114,7 +114,7 @@ NUM_ALLOW = [r"BY-SA 4\.0", r"<0\.05", r"95\\%", r"80\\%", r"k_1 = 0\.9", r"b = 
 
 def check_numbers():
     for f, s in {**tex_sources(), **slide_sources()}.items():
-        body = re.sub(r"\\(?:texttt|url|href|includegraphics|label|input|cref|Cref|citep?|citealp)(?:\[[^\]]*\])?\{[^}]*\}",
+        body = re.sub(r"\\(?:texttt|url|path|href|includegraphics|label|input|cref|Cref|citep?|citealp)(?:\[[^\]]*\])?\{[^}]*\}",
                       "", s)
         for a in NUM_ALLOW:
             body = re.sub(a, "", body)
@@ -127,7 +127,7 @@ def check_readme():
     if not README.exists():
         fail("readme", "README_A3.md missing")
         return
-    values = set(parse_macros(PAPER / "results_macros.tex").values())
+    values = {v.replace("\\ensuremath{-}", "-") for v in parse_macros(PAPER / "results_macros.tex").values()}
     mt = pd.read_csv(ROOT / "outputs/a3/hybrid/results/main_table.csv")
     for c in mt.select_dtypes("number").columns:
         values |= {f"{v:.4f}" for v in mt[c].dropna()} | {f"{v:.3f}" for v in mt[c].dropna()}

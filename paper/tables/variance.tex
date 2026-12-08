@@ -2,9 +2,10 @@
 \begin{table}[t]
 \centering
 \footnotesize
+\setlength{\tabcolsep}{2pt}
 \begin{tabular}{lcccc}
 \toprule
-System & Seeds & Seed SD & Query bootstrap SD & Ratio \\
+System & Seeds & Seed SD & Boot.\ SD & Ratio \\
 \midrule
 Proposed (final) & 1 & -- & 0.0502 & -- \\
 Dense-256 & 1 & -- & 0.0437 & -- \\
@@ -17,6 +18,6 @@ A3-v0 system & 5 & 0.0076 & 0.0554 & 7.3 \\
 A3-v0 FT-BGE & 3 & 0.0039 & 0.0494 & 12.6 \\
 \bottomrule
 \end{tabular}
-\caption{Variance decomposition of dev macro nDCG@10: sample SD over seeds vs SD of the domain-stratified query bootstrap (10k). Query sampling dominates for every seeded system.}
+\caption{Variance decomposition of dev macro nDCG@10: sample SD over seeds vs SD of the domain-stratified query bootstrap (Boot.\ SD, 10k); Ratio = Boot.\ SD / Seed SD. Query sampling dominates for every seeded system.}
 \label{tab:variance}
 \end{table}
