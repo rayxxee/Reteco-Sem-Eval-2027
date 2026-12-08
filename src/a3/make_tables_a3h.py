@@ -203,10 +203,16 @@ def errors():
     fp = m[m.item.str.startswith("FP")]
     put("ManualFPN", len(fp), "int")
     for k in ("relevant", "partially", "not"):
-        put(f"ManualFP{cs(k)}", int((fp.rating == k).sum()), "int")
-    put("ManualAnnotQueries", int(fp[fp.rating == "relevant"].query_id.nunique()), "int")
-    put("ManualMultihop", int((m[m.item == "MULTIHOP"].rating == "yes").sum()), "int")
+        put(f"ManualFP{cs(k)}", int((fp.final_label == k).sum()), "int")  # final = after the verification pass
+    put("ManualAnnotQueries", int(fp[fp.final_label == "relevant"].query_id.nunique()), "int")
+    put("ManualMultihop", int((m[m.item == "MULTIHOP"].final_label == "yes").sum()), "int")
     put("ManualQueries", m.query_id.nunique(), "int")
+    put("ManualLabelsChanged", int((m.changed == "y").sum()), "int")
+    put("ManualLabelsTotal", len(m), "int")
+    ms = pd.read_csv(ROOT / "outputs/a3/hybrid/errors/manual_summary.csv").set_index("statistic")["final"]
+    put("ManualSameThreadFP", int(ms["same_thread_fp"]), "int")
+    for k in ("relevant", "partially", "not"):
+        put(f"ManualSameThread{cs(k)}", int(ms[f"same_thread_{k}"]), "int")
     t = pd.read_csv(ROOT / "outputs/a3/hybrid/errors/thread_docs.csv")
     for sp in ("dev", "train"):
         g = t[t.split == sp]

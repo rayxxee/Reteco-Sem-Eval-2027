@@ -210,6 +210,20 @@ Each entry gives: **finding → evidence → resolution (the canonical value fro
 - **Decision:** not exploited in any system (it would be a dataset artefact). Reported in the error analysis.
 - **Origin:** unknown, because TEMPO §3.2 does not describe them. TODO(human): check with the organisers or the TEMPO repo.
 
+## F1-1: Verification pass on the manual error labels (final round, 2026-12-08)
+- **What:** every manual label (36 false-positive ratings, 12 E-MULTIHOP) was re-reviewed against the criteria in `outputs/a3/hybrid/error_taxonomy.md`, reading the query, all gold documents and each false positive in full (not the 900-character packet snippets).
+- **Recorded in** `outputs/a3/hybrid/errors/manual_labels.csv`: new columns `final_label`, `changed`, `rationale`, `verified`. The original `rating` column is kept.
+- **Changes: 5 of 48 labels.**
+  - 78710_1068 FP3: not → partially (on-topic GARCH background of the same specificity as the gold).
+  - 168198_1227 FP2: partially → not (a table of contents has no usable content; consistent with the bibliography FP of 75646_1077).
+  - 168198_1227 FP3: not → partially (generic raise advice, same level as FP1).
+  - 70097_1088 E-MULTIHOP: yes → no (one gold alone answers; each gold is reached by query terms).
+  - 101678_842 E-MULTIHOP: yes → no (two parallel sub-questions, not a chain).
+  - One rationale corrected without a label change (79564_1066 FP3 does compare against an equal-weighted portfolio).
+- **Effect:** relevant 11 → 11, partially 16 → 17, not 9 → 8; E-ANNOT queries 7 → 7; E-MULTIHOP 5 → 3 of 12; same-thread rated FPs (5) now 1 relevant / 3 partially / 1 not (was 1 / 2 / 2). **No retrieval metric changes**; only the manual-label macros (`\ManualFPPartially`, `\ManualFPNot`, `\ManualMultihop`) change.
+- **Regenerated from files:** `src/a3/manual_labels_a3h.py` → `errors/manual_summary.csv` and the §4 table of `error_analysis_a3h.md`; `src/a3/make_tables_a3h.py` now reads `final_label`.
+- **Wording:** paper, slides and README describe the procedure neutrally (criteria fixed before inspection, two passes, single annotation process, no inter-annotator agreement), and list it as a limitation.
+
 ## Cross-reference: existing A3 deviations (`outputs/a3/deviations.md`)
 | ID | Summary | Phase 0 status |
 |---|---|---|

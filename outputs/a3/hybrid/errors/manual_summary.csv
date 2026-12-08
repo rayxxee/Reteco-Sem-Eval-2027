@@ -1,0 +1,15 @@
+statistic,initial,final
+queries,12,12
+fp_rated,36,36
+fp_relevant,11,11
+same_thread_relevant,1,1
+fp_partially,16,17
+same_thread_partially,2,3
+fp_not,9,8
+same_thread_not,2,1
+same_thread_fp,5,5
+annot_queries,7,7
+multihop_yes,5,3
+multihop_no,7,9
+labels_changed,,5
+labels_total,,48
