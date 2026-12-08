@@ -3,27 +3,30 @@
 \input{tables/dataset}
 
 \paragraph{Task.}
-Given a query (the title and body of a Stack Exchange question) and a domain corpus of web documents, a system returns a ranked list of documents in TREC format.
+The input is a query (the title and body of a Stack Exchange question) and a domain corpus of web documents; the output is a ranked list of documents in TREC format.
 Relevance is binary.
-The official metric is nDCG@10 computed with \texttt{pytrec\_eval} \citep{pytreceval}, averaged over queries within each domain and then as an unweighted mean over domains; we also report Recall@10, MAP@10 and MRR.
+The official metric is nDCG@10 from \texttt{pytrec\_eval} \citep{pytreceval}, averaged over the queries of each domain and then, unweighted, over domains.
+We also report Recall@10, MAP@10 and MRR.
 
 \paragraph{Splits.}
-RETECO provides official train and dev splits; the hidden test set covers 13 domains and is released with the evaluation phase (10--31 January 2027).
-Because of CPU limits we use 3 of the 13 domains, quant, law and workplace, on data v1.1 (deduplicated corpora, \DataDocsTotal{} documents): \NTrainQueries{} train and \NDevQueries{} dev queries (\cref{tab:data}).
+RETECO provides official train and dev splits. The hidden test set covers 13 domains and is released with the evaluation phase (10--31 January 2027).
+CPU limits kept us to 3 of the 13 domains (quant, law and workplace), on data v1.1 with deduplicated corpora (\DataDocsTotal{} documents).
+This gives \NTrainQueries{} train and \NDevQueries{} dev queries (\cref{tab:data}).
 
-\paragraph{Judgments and lengths.}
-Judgments are sparse: the median query has \DataQuantGoldMedian{} (quant), \DataLawGoldMedian{} (law) and \DataWorkplaceGoldMedian{} (workplace) gold documents, with at most \DataWorkplaceGoldMax{}.
-Document length is strongly right-skewed: the median document has \DataQuantDocMedian{} tokens in quant, \DataLawDocMedian{} in law and \DataWorkplaceDocMedian{} in workplace, the means are roughly twice the medians (\DataQuantDocMean{}, \DataLawDocMean{}, \DataWorkplaceDocMean{}), and the longest documents exceed \DataDocMaxK{}k tokens.
-Long gold documents concentrate in one domain: \DataWorkplaceDevGoldLong{} of \DataWorkplaceDevGold{} workplace dev gold documents exceed 256 subwords, against \DataQuantDevGoldLong{} in quant and \DataLawDevGoldLong{} in law.
+Judgments are sparse.
+The median query has \DataQuantGoldMedian{} (quant), \DataLawGoldMedian{} (law) or \DataWorkplaceGoldMedian{} (workplace) gold documents, and no query has more than \DataWorkplaceGoldMax{}.
+Document lengths are strongly right-skewed, with medians of \DataQuantDocMedian{}, \DataLawDocMedian{} and \DataWorkplaceDocMedian{} tokens in the three domains and means roughly twice as large (\DataQuantDocMean{}, \DataLawDocMean{}, \DataWorkplaceDocMean{}).
+The longest documents exceed \DataDocMaxK{}k tokens.
+Long gold documents sit mostly in workplace, where \DataWorkplaceDevGoldLong{} of \DataWorkplaceDevGold{} dev gold documents exceed 256 subwords; in quant the count is \DataQuantDevGoldLong{} and in law \DataLawDevGoldLong{}.
 
 \paragraph{Temporal anchors.}
-Only \DataYearQueriesAll{} of the \DataQueriesAll{} train and dev queries mention an explicit year (\YearQueriesDevPct{} of dev queries), \DataYearRangeAll{} use range syntax, and a query--document year match occurs on \YearOverlapDevPct{} of dev candidate pairs.
-The temporal intent of most questions is implicit (``after the acquisition'', ``during the halt'').
+Explicit years are rare.
+Only \DataYearQueriesAll{} of the \DataQueriesAll{} train and dev queries mention one (\YearQueriesDevPct{} of dev queries), \DataYearRangeAll{} use range syntax, and a query--document year match occurs on \YearOverlapDevPct{} of dev candidate pairs.
+Most questions state their time implicitly (``after the acquisition'', ``during the halt'').
 
 \paragraph{Same-thread documents.}
-Every dev query has documents in the corpus whose identifier starts with the query's own Stack Exchange thread (\ThreadDevDocs{} documents for the dev queries); none of them is gold.
-We report their effect as a sensitivity analysis (\cref{sec:ablation}) and do not use them in any system.
+For every dev query, the corpus contains documents whose identifier starts with the query's own Stack Exchange thread (\ThreadDevDocs{} documents for the dev queries), and none of them is gold.
+We do not use them in any system and report their effect as a sensitivity analysis (\cref{sec:ablation}).
 
-\paragraph{Licence.}
-Questions come from the Stack Exchange network under CC BY-SA 4.0; documents are web pages collected by the task organisers.
-We quote only question titles, paraphrase documents, and do not redistribute the corpus.
+Questions come from the Stack Exchange network under CC BY-SA 4.0, and the documents are web pages collected by the task organisers.
+We quote only question titles, paraphrase documents and do not redistribute the corpus.
