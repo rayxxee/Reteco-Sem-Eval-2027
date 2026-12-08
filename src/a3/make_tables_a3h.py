@@ -127,6 +127,7 @@ def selection():
         if c in nested.index:
             put(f"Cand{cs(c)}Nested", nested.loc[c, "nested_cv"], ".4f")
             put(f"Cand{cs(c)}NestedSE", nested.loc[c, "nested_se"], ".4f")
+            put(f"Cand{cs(c)}NonNestedSFortyTwo", nested.loc[c, "non_nested_seed42"], ".4f")
         rows.append((r["name"], r.cv_seedavg, r.sd_over_seeds if r.n_seeds > 1 else None,
                      nested.loc[c, "nested_cv"] if c in nested.index else None, r.minus_dense))
     return rows
@@ -212,6 +213,10 @@ def errors():
         put(f"Thread{cs(sp)}Docs", f"{int(g.n_thread_docs.sum()):,}".replace(",", "{,}"))
         put(f"Thread{cs(sp)}Queries", int((g.n_thread_docs > 0).sum()), "int")
         put(f"Thread{cs(sp)}Gold", int(g.n_thread_docs_gold.sum()), "int")
+    sens = pd.read_csv(ROOT / "outputs/a3/hybrid/errors/thread_sensitivity.csv")
+    for _, x in sens.iterrows():
+        tag = "Reported" if x.variant == "as reported" else "NoThread"
+        put(f"ThreadSens{cs(x.system.replace(' (final)', '_final').replace('Proposed_final', 'proposed_final'))}{tag}", x.ndcg10)
     dv = t[t.split == "dev"]
     put("ThreadTopTenDense", dv["Dense256_thread_docs_in_top10"].sum(), "int")
     put("ThreadTopTenProp", dv["Proposed (final)_thread_docs_in_top10"].sum(), "int")

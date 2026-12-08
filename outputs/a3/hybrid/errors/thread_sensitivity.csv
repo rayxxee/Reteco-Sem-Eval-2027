@@ -1,0 +1,11 @@
+system,variant,ndcg10,n_runs
+Dense256,as reported,0.24310736363636365,1
+Dense256,same-thread removed (post-hoc),0.26224245454545453,1
+Proposed (final),as reported,0.3040821212121212,1
+Proposed (final),same-thread removed (post-hoc),0.3375351515151515,1
+S5,as reported,0.18748857575757577,5
+S5,same-thread removed (post-hoc),0.21034210303030304,5
+E1_minilm,as reported,0.2861410606060606,1
+E1_minilm,same-thread removed (post-hoc),0.3119450909090909,1
+C4,as reported,0.2925083696969697,5
+C4,same-thread removed (post-hoc),0.30685337575757576,5

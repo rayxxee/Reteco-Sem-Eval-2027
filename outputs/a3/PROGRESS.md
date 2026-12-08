@@ -1,44 +1,59 @@
 # A3 Progress Log
 
-## Morning summary (2026-12-08, written at the end of the unattended run)
+## Morning summary (updated 2026-12-08)
 
-### Done (branch `a3`, all committed, nothing pushed, `main` untouched)
-- **Selection and protocol:**
-  - C5 was frozen as **Proposed (final)** at b7e9f0c. The protocol was pre-registered at 494e26d, before any dev run.
-  - The nested CV and the **post-freeze C1 addendum** (your request) are done; the selection is unchanged.
-- **The dev evaluation** was run once and is reported as-is (22 systems).
-- **Ablations:** A1–A5b, A10a/b, A11, A8 (learning curve), A12 (regularisation grid) and A13 (year subset), plus the P_* ablations of Proposed (final).
-- **Phases 3–8:** statistics (Holm families, robustness); ablation interpretation (verdicts, TreeSHAP, coverage); error analysis write-up; external comparison (verified) and efficiency; 11 figures; macros and tables; and a full paper draft that takes numbers from macros only.
+### Status
+- **Branch `a3`:** all work committed; nothing pushed; `main` untouched.
+- **Done:** Phases 0–7 and a Phase 8 draft. Phases 9–11 follow in this session (see their entries below).
+- **Selected system:** **Proposed (final)** = 0.3 · minmax(Dense-256) + 0.7 · minmax(MiniLM cross-encoder logit), over the BM25@100 ∪ Dense@100 pool.
+  - Frozen at b7e9f0c; protocol at 494e26d.
+  - The post-freeze C1 addendum (CP4-3) leaves the selection unchanged.
 
-### Key numbers (dev, 32 queries, macro nDCG@10)
+### Key numbers (dev: 32 queries, macro nDCG@10; CV: corrected, 73 train queries)
 
-| System | Dev | Corrected train-CV |
-|---|---|---|
-| **Proposed (final)** = 0.3·dense + 0.7·MiniLM-CE | **0.3041** | 0.2748 (nested 0.2557) |
-| Dense-256 | 0.2431 | 0.2261 |
-| S5 (A2) | 0.1875 ± 0.0215 | 0.2029 |
-| Prior-team-A3 system | 0.3105 ± 0.0076 | — |
-| Official BM25 (starter kit, v1.1) | 0.0347 | — |
+| System | Dev | CV (non-nested) | CV (nested, selection-adjusted) |
+|---|---|---|---|
+| Proposed (final) | 0.3041 | 0.2748 | 0.2557 ± 0.0366 |
+| C4 | 0.2925 ± 0.0158 | 0.2465 | 0.2188 ± 0.0242 |
+| Dense-256 | 0.2431 | 0.2261 | 0.2261 (nothing to select) |
+| S5 (A2) | 0.1875 ± 0.0215 | 0.2029 | — |
+| Prior-team-A3 system | 0.3105 ± 0.0076 | — | — |
 
-- **Proposed (final) vs Dense-256:** +0.061, CI [+0.019, +0.111], p_Holm 0.013. The sign is positive in 16/16 dev cells and 14/16 CV cells.
+- **Proposed (final) vs Dense-256:** +0.061, 95% CI [+0.019, +0.111], p_Holm 0.013.
 - **Proposed (final) vs Dense-512:** +0.033, n.s.
 - **Proposed (final) vs the prior team's best:** within ±0.006, n.s.
-- **A2-grid reversal:** under pool-only CV scoring, 3/12 reranker configurations beat dense; under corrected scoring, 0/12.
-- **Pool recall is the ceiling** (union pool, dev macro 0.674; quant 0.45). Temporal features fire on 3.3% of dev pairs.
+- **A2-grid reversal:** 3/12 reranker configurations beat dense under pool-only CV scoring; 0/12 under the corrected scoring.
 
-### Problems found (all recorded and fixed or flagged)
-1. **I overwrote a prior-team file** (`outputs/a3/error_taxonomy.md`, commit e042a7f). It was restored byte-for-byte in ad7f856, without rewriting history. All new outputs now go under `outputs/a3/hybrid/` (DEVIATIONS CP5-3).
-2. **The first dev_eval crashed** on wrong FT-BGE filenames. It was fixed and re-run; systems already scored were identical.
-3. **I wrote a wrong count** in the Phase 4 entry: `len_doc` is in the top 3 for 6/10 S5 regressions, not 5/10. A correction is logged in the Phase 5 entry.
-4. **A dataset artefact:** every dev query has documents from its own Stack Exchange thread in the corpus (24,591 in dev), none of them gold, and they take about 13% of the top-10 slots. It was not exploited; the origin is unknown (CP5-4).
-5. **C1 config mismatch** (your note): resolved by the addendum, CP4-3.
+### Every open item for a human
 
-### Decisions / actions needed from you
-1. **Manual labels:** verify the E-ANNOT / E-MULTIHOP labels (`outputs/a3/hybrid/errors/manual_labels.csv`, annotated by Claude). The paper currently says the ratings are by an LLM and await human verification.
-2. **Same-thread documents:** ask the organisers, or check the TEMPO repo, whether these are intended hard negatives.
-3. **Colab (TODO(human)):** run A6/A7 (512-token / MaxP, no query prefix) with `colab/a6_encode_512.ipynb`, and measure dense-encoding latency.
-4. **Paper:** compile on Overleaf (add `acl.sty`; no LaTeX locally), then add the page limit, author names and the speaker split for the slides. Also verify the bib entries inherited from A2; only TEMPO was re-verified.
-5. **Phases 9–11 not started:** slides, demo, the reproducibility package / consistency_check, and final QA. Phase 10 repo-hygiene removals need your confirmation first.
+**Needs human verification (annotated by Claude):**
+
+| # | Item | File |
+|---|---|---|
+| V1 | False-positive relevance ratings (36), E-ANNOT (7/12 queries) and E-MULTIHOP (5/12) for the 12 failing dev queries | `outputs/a3/hybrid/errors/manual_labels.csv`; packet with texts: `outputs/a3/hybrid/errors/manual_packet.md` |
+| V2 | The write-up statements that depend on V1 | `outputs/a3/hybrid/error_analysis_a3h.md` §3–4; `paper/sections/07_ablation_error.tex` (Error analysis paragraph) |
+| V3 | The manual-category definitions applied to V1 | `outputs/a3/hybrid/error_taxonomy.md` ("Manual categories") |
+| V4 | BibTeX entries inherited from A2 (only TEMPO was re-verified) | `paper/refs.bib` |
+
+**TODO(human):**
+
+| # | Item | File |
+|---|---|---|
+| T1 | Dense-256 encoding latency (needs torch) | `outputs/a3/hybrid/results/efficiency.csv` (row "Dense-256"); `src/a3/efficiency_a3h.py` |
+| T2 | A6 / A7 (512-token / MaxP, dense without query prefix) on Colab; H4 untested until then | `outputs/a3/PROTOCOL_A3.md` §RQ4 and "Not run locally"; `outputs/a3/phase0/DEVIATIONS.md` CP4-2; notebook `colab/a6_encode_512.ipynb` |
+| T3 | Origin of the same-thread documents: ask the organisers or check the TEMPO repo | `outputs/a3/phase0/DEVIATIONS.md` CP5-4; `outputs/a3/hybrid/error_analysis_a3h.md` §5.3 |
+| T4 | Paper: add `acl.sty` and compile on Overleaf; check the page limit and overfull boxes | `paper/main.tex` (line 2) |
+| T5 | Paper author names and affiliations | `paper/main.tex` (`\author`) |
+| T6 | Paper appendix: environment table, hyperparameter grids, extra examples | `paper/sections/appendix.tex` |
+| T7 | Page limit, deadline, slide speaker split (open questions in the plan) | `A3_HYBRID_PLAN.md` §8 |
+| T8 | Phase 10 repo-hygiene removals need your confirmation | — |
+
+### Problems found (all recorded)
+1. **Prior-team file overwritten and restored** (DEVIATIONS CP5-3; e042a7f → ad7f856). New outputs now live in `outputs/a3/hybrid/`.
+2. **The first dev_eval crashed** on FT-BGE filenames. Fixed and re-run with identical results.
+3. **Wrong count in the Phase 4 entry:** 5/10 should be 6/10. Corrected in the Phase 5 entry.
+4. **Same-thread documents** (CP5-4). Explained in the entry below; they do not change any conclusion.
+5. **C1 configuration mismatch.** Resolved by the addendum, CP4-3.
 
 ---
 
@@ -322,3 +337,36 @@ Train only (no dev data read). Report: `outputs/a3/cv/CV_REPORT.md`. Tables: `ou
   - appendix environment / grid tables;
   - consistency_check.py (Phase 10);
   - slides and demo (Phase 9).
+
+## Nested CV: selection-adjusted estimates (results of commit 883e17f)
+- **Method:** the outer loop is the 5 frozen folds; the inner loop is leave-one-fold-out over the 4 training folds. Seed 42.
+- **Grids:** C2 and C4 use reduced grids (DEVIATIONS CP4-1).
+- **Status:** these values do not change the selection.
+- **Macros:** `\Cand<X>Nested`, `\Cand<X>NestedSE`, `\Cand<X>CVSeedAvg` and `\Cand<X>NonNestedSFortyTwo` in `paper/results_macros.tex`.
+
+| Candidate | Nested CV (SE over folds) | Non-nested, seed 42 | Non-nested, seed-avg (selection) | Grid size |
+|---|---|---|---|---|
+| C5 | **0.2557** (0.0366) | 0.2748 | 0.2748 (deterministic) | 22 |
+| C4 | 0.2188 (0.0242) | 0.2661 | 0.2465 | 24 (reduced) |
+| C3 | 0.2144 (0.0276) | 0.2461 | 0.2295 | 297 |
+| C2 | 0.2028 (0.0258) | 0.2382 | 0.2238 | 18 (reduced) |
+| C1 | 0.1885 (0.0207) | 0.2252 | 0.2126 | 27 |
+| Dense-256 | 0.2261 | 0.2261 | 0.2261 | (no tuning) |
+
+- **Selection cost:** choosing the configuration costs 0.02–0.05 CV points for every candidate.
+- **C5 stays above Dense-256** (+0.030 nested); every other candidate falls below it once selection is accounted for.
+
+## Same-thread documents: reproducible census and sensitivity check (2026-12-08)
+- **Code:** `src/a3/thread_docs_a3h.py` now regenerates `outputs/a3/hybrid/errors/thread_docs.csv`. The output is identical to the committed file, which earlier came from an inline analysis.
+- **Sensitivity** (post-hoc, not a system), in `thread_sensitivity.csv`: dev macro nDCG@10 after removing same-thread documents from each saved run.
+
+  | System | As reported | Same-thread removed |
+  |---|---|---|
+  | Proposed (final) | 0.3041 | 0.3375 |
+  | E1-MiniLM | 0.2861 | 0.3119 |
+  | C4 | 0.2925 | 0.3069 |
+  | Dense-256 | 0.2431 | 0.2622 |
+  | S5 | 0.1875 | 0.2103 |
+
+- **Effect:** every system loses some score to these documents. The ranking is the same either way, and the Proposed (final) − Dense-256 gap is +0.061 as reported and +0.075 without them.
+- **Manual ratings:** 5 of the 36 rated false positives are same-thread documents (1 relevant, 2 partially, 2 not). One is a copy of the question itself (181803_1211), and one is the article quoted in the thread (70097_1088, rated relevant). So "never gold" partly reflects missing judgments, not just irrelevance.
