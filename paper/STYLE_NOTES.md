@@ -50,7 +50,7 @@ A grep for the banned-word list before the pass found only "robust" (`05_setup.t
 ## 7 Ablation and Error Analysis
 - **Repeated colon reveals:** "…: the only consistent contributor.", "This is a coverage effect rather than a reranking effect: …". *Fix:* use plain sentences.
 - **Every RQ paragraph ends with "H… is supported."** This is kept: the verdict is a required statement. The sentences leading up to it are varied.
-- **The verdict rules are a run-on sentence held together by semicolons.** *Fix:* make it a short `description`-free list in prose, keeping each rule word for word in meaning.
+- **The verdict rules are a run-on sentence held together by semicolons.** *Fix:* split it into short sentences, one or two rules each, with every rule kept.
 - **The examples read like a template** ("Target: … Prediction: …"). *Fix:* keep target, prediction and explanation, but write them as short observations by someone who read the documents.
 - **The "Interactions" paragraph uses (i)/(ii)/(iii) labels.** *Fix:* turn it into prose.
 
