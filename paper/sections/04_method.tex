@@ -9,7 +9,7 @@
 \paragraph{Candidate pool.}
 For each query, the pool $D_q$ is the union of the BM25 top-100 (official starter kit, $k_1 = 0.9$, $b = 0.4$) and the dense top-100 of frozen \texttt{bge-small-en-v1.5} \citep{bge_models}, with documents cut to 256 tokens and the query instruction prefix (\cref{fig:pipeline}).
 A dev query has \PoolPairsPerQuery{} pool documents on average.
-All candidates rerank this same pool, so any difference between them comes from ranking, not from recall.
+All candidates rerank this pool, so their differences come from ranking, not recall.
 
 \paragraph{Query-level normalisation.}
 For any score $s$ over $D_q$,
@@ -29,7 +29,7 @@ LambdaRank \citep{burges2010ranknet} optimises nDCG through pairwise gradients. 
 where $|\Delta \mathrm{nDCG}_{ij}|$ is the change in nDCG from swapping $d_i$ and $d_j$. Document $i$ receives $\lambda_i = \sum_{j} \lambda_{ij} - \sum_{j} \lambda_{ji}$, and MART fits regression trees to these gradients.
 
 \paragraph{Dense-anchored reranking (C2).}
-C2 starts boosting from the dense score instead of from zero, so the trees only learn a correction to it:
+C2 starts boosting from the dense score instead of zero, so the trees learn a correction to it:
 \begin{equation}
 f_\text{C2}(q,d) = \lambda\,\tilde s_\text{dense}(q,d) + \sum_{t=1}^{T} h_t(\mathbf{x}_{qd}),
 \label{eq:c2}
@@ -37,7 +37,7 @@ f_\text{C2}(q,d) = \lambda\,\tilde s_\text{dense}(q,d) + \sum_{t=1}^{T} h_t(\mat
 where $\lambda\,\tilde s_\text{dense}$ is passed to LightGBM as \texttt{init\_score} and $h_t$ are the trees. With $T = 0$ it returns the dense ranking.
 
 \paragraph{Interpolation with the reranker (C3).}
-C3 scores $f_\text{C3} = \alpha\,\tilde s_\text{dense} + (1-\alpha)\,\tilde s_\text{C1}$. Setting $\alpha = 1$ gives back dense retrieval, so C3 can always fall back to it.
+C3 scores $f_\text{C3} = \alpha\,\tilde s_\text{dense} + (1-\alpha)\,\tilde s_\text{C1}$. Setting $\alpha = 1$ gives back dense retrieval, so C3 can fall back to it.
 
 \paragraph{Cross-encoder features (C4).}
 C4 is C1 plus cross-encoder features: the raw logit and its per-query min-max, z-score and rank, for MiniLM, BGE-reranker or both.
@@ -50,8 +50,8 @@ f(q,d) = \alpha\,\tilde s_\text{dense}(q,d) + (1-\alpha)\,\tilde s_\text{CE}(q,d
 \end{equation}
 where $s_\text{CE}$ is the raw logit of the zero-shot cross-encoder \texttt{ms-marco-MiniLM-L-6-v2} \citep{wang2020minilm,msmarco} and $\tilde\cdot$ is \cref{eq:minmax}.
 Corrected train-CV chose MiniLM over BGE-reranker and set $\alpha = \PropAlpha$.
-Apart from $\alpha$ nothing is trained, and the system is deterministic.
-Because the score is a sum of a dense term and a cross-encoder term, we can split any ranking decision exactly between the two, which we use in the error analysis.
+Nothing apart from $\alpha$ is trained, and the system is deterministic.
+Its score splits exactly into a dense and a cross-encoder term, which we use in the error analysis.
 
 \paragraph{Metric.}
 With binary gains $g_i$ at rank $i$,
