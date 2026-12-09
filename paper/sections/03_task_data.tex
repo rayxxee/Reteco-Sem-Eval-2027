@@ -5,7 +5,7 @@
 \paragraph{Task.}
 The input is a query (the title and body of a Stack Exchange question) and a domain corpus of web documents; the output is a ranked list of documents in TREC format.
 Relevance is binary.
-The official metric is the domain-macro nDCG@10 (\cref{eq:macro}) from \texttt{pytrec\_eval} \citep{pytreceval}; we also report Recall@10, MAP@10 and MRR.
+The official metric is the domain-macro nDCG@10 (normalised discounted cumulative gain at rank 10; \cref{eq:macro}) from \texttt{pytrec\_eval} \citep{pytreceval}; we also report Recall@10, mean average precision (MAP@10) and mean reciprocal rank (MRR).
 
 \paragraph{Splits.}
 RETECO provides official train and dev splits. The hidden test set covers 13 domains and is released with the evaluation phase (10--31 January 2027).

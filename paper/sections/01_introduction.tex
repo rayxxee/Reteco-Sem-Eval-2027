@@ -5,7 +5,7 @@ A retriever that matches topics returns pages about option exercise and fund hal
 The TEMPO benchmark \citep{tempo} collects such questions from Stack Exchange and pairs them with web documents that support the reasoning.
 SemEval-2027 RETECO sub-track~1a asks systems to rank these documents for the whole question.
 
-Our earlier system for this task (``Prior LTR'') reranked a BM25/dense candidate pool with a LightGBM LambdaRank model on 27 hand-crafted features, some of them temporal, and reported that it matched or beat frozen dense retrieval in cross-validation (CV).
+Our earlier system for this task (``Prior LTR'', for learning to rank) reranked a BM25/dense candidate pool with a LightGBM LambdaRank model on 27 hand-crafted features, some of them temporal, and reported that it matched or beat frozen dense retrieval in cross-validation (CV).
 An audit later showed that this CV had scored each held-out query only against the judged documents inside its candidate pool.
 We therefore repeated the comparison under a corrected protocol fixed in advance and committed to version control: tuning and selection on train only, the selection frozen in version control, and one evaluation on the development (dev) split.
 
@@ -23,10 +23,9 @@ We committed all hypotheses to version control before any dev evaluation (commit
 \paragraph{Contributions.}
 All results are on the official dev split, used once; the frozen system goes to the official test phase.
 \begin{enumerate}[leftmargin=2em,itemsep=0pt,topsep=2pt]
-\item[(a)] A controlled comparison of feature-based learning to rank, frozen dense retrieval and zero-shot cross-encoder signals on identical pools, folds and metrics (\cref{sec:results}).
-\item[(b)] A selection on corrected train-CV, frozen in version control before the single dev evaluation (\cref{sec:setup}).
-\item[(c)] Evidence that pool-only CV scoring reverses the reranker-versus-dense conclusion (\GridOldBeatDense{}/\GridN{} vs \GridCorrBeatDense{}/\GridN{} configurations above dense; \cref{fig:grid}).
-\item[(d)] A coverage analysis showing that surface-year temporal features are inactive on this data (\cref{sec:ablation}).
-\item[(e)] An error taxonomy fixed before inspection, which also exposed a dataset artefact (same-thread documents).
-\item[(f)] A reproducibility package: every reported number is generated from committed outputs (\cref{app:repro}).
+\item[(a)] Evidence that pool-only CV scoring reverses the reranker-versus-dense conclusion: \GridOldBeatDense{}/\GridN{} configurations beat dense retrieval under it, \GridCorrBeatDense{}/\GridN{} under the full judgments (\cref{fig:grid}).
+\item[(b)] A coverage analysis showing that surface-year temporal features are inactive on this data (\cref{sec:ablation}).
+\item[(c)] A dataset artefact, found with an error taxonomy fixed before inspection: documents from the query's own Stack Exchange thread fill many top-10 slots (\cref{sec:data,sec:ablation}).
+\item[(d)] A controlled comparison of feature-based learning to rank, frozen dense retrieval and zero-shot cross-encoder signals on identical pools, folds and metrics, with the selection made on corrected train-CV and frozen in version control before the single dev evaluation (\cref{sec:setup,sec:results}). The interpolation that wins is not a new method.
+\item[(e)] A reproducibility package: every reported number is generated from committed outputs (\cref{app:repro}).
 \end{enumerate}

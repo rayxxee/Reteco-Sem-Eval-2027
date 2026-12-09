@@ -51,7 +51,7 @@ E-TEMPORAL occurs \ErrPropTEMPORAL{} time and E-DUP never.
 
 \paragraph{Regressions.}
 \ltrprior{} scores below \densesys{} on \RegSFiveN{} dev queries.
-Per-query TreeSHAP on the gold document versus the documents ranked above it puts a dense feature among the top three negative contributions in \RegSFiveDenseTopThree{} of them and \texttt{len\_doc} in \RegSFiveLenDocTopThree{} (first in \RegSFiveLenDocTopOne{}). The trees thus use the dense signal non-monotonically and penalise some gold documents for their length.
+Per-query TreeSHAP (Shapley additive explanations; \citealp{lundberg2017shap}) on the gold document versus the documents ranked above it puts a dense feature among the top three negative contributions in \RegSFiveDenseTopThree{} of them and \texttt{len\_doc} in \RegSFiveLenDocTopThree{} (first in \RegSFiveLenDocTopOne{}). The trees thus use the dense signal non-monotonically and penalise some gold documents for their length.
 The proposed system is below \densesys{} on \RegPropN{} queries.
 Its score gap between a gold document and a false positive splits exactly into a dense and a cross-encoder term (\cref{sec:method}); in the larger regression the cross-encoder term favours the false positive by \RegPropCETerm{}, against \RegPropDenseTerm{} for the dense term (Example 3).
 In the per-query plot (\cref{app:figures}, \cref{fig:scatter}), \ltrprior{} loses mostly where dense retrieval was already good, while the proposed system lies on or above the diagonal for all but these \RegPropN{} queries.

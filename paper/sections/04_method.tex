@@ -2,7 +2,7 @@
 \label{sec:method}
 \begin{figure*}[t]\centering
 \includegraphics[width=\textwidth]{figures/fig_pipeline.pdf}
-\caption{Pipeline of the proposed system (\propsys{}). The frozen dense score and the zero-shot MiniLM cross-encoder logit are min-max normalised per query and interpolated with $\alpha$ = \PropAlpha{}, chosen by corrected train-CV. The non-selected learning-to-rank candidates rerank the same pool with LightGBM LambdaRank.}
+\caption{Pipeline of the proposed system (\propsys{}). The frozen dense score and the zero-shot MiniLM cross-encoder (CE) logit are min-max normalised per query and interpolated with $\alpha$ = \PropAlpha{}, chosen by corrected train-CV. The non-selected learning-to-rank candidates rerank the same pool with LightGBM LambdaRank.}
 \label{fig:pipeline}
 \end{figure*}
 
@@ -19,7 +19,7 @@ For any score $s$ over $D_q$,
 \end{equation}
 
 \paragraph{Feature-based reranking.}
-The learning-to-rank (LTR) reranker of our earlier system, LTR-27, describes each pair $(q,d)$ with 27 features: 5 dense (score, rank, normalised score, pool indicators), 7 lexical (BM25, TF-IDF cosine, Jaccard overlap, reciprocal ranks), 4 for length and 11 temporal (years in query and document, year overlap and distance, range coverage).
+The learning-to-rank (LTR) reranker of our earlier system, LTR-27, describes each pair $(q,d)$ with 27 features: 5 dense (score, rank, normalised score, pool indicators), 7 lexical (BM25, TF-IDF (term frequency--inverse document frequency) cosine, Jaccard overlap, reciprocal ranks), 4 for length and 11 temporal (years in query and document, year overlap and distance, range coverage).
 We train a LightGBM LambdaRank model \citep{lightgbm} with a capped number of sampled negatives per query.
 LambdaRank \citep{burges2010ranknet} optimises nDCG through pairwise gradients (\cref{app:env}).
 We use two versions with the same 27 features: \ltrprior{} keeps the hyperparameters of our earlier system, chosen by its pool-only CV, and \ltrtuned{} re-selects them by corrected CV (\cref{sec:setup}).

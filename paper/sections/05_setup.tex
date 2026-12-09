@@ -18,7 +18,7 @@ That protocol rated frozen dense retrieval at \DenseCVOld{} instead of \DenseCV{
 \paragraph{Selection protocol.}
 We committed the five candidates (\cref{sec:method}), the search spaces (\cref{app:env}, \cref{tab:grids}) and the selection rule before any cross-encoder score or dev result existed.
 We score each configuration by corrected CV with seed 42, average the best configuration of each candidate over seeds 42--46, and take the highest as the leader.
-The leader is compared with each simpler candidate (simplicity order \ltrtuned{} $<$ \ltrinterp{} $<$ \ltrinit{} $<$ \propsys{} $<$ \ltrce{}) by a paired, domain-stratified bootstrap (10k resamples) over the out-of-fold per-query scores; if the 95\% CI includes 0, the simpler candidate wins.
+The leader is compared with each simpler candidate (simplicity order \ltrtuned{} $<$ \ltrinterp{} $<$ \ltrinit{} $<$ \propsys{} $<$ \ltrce{}) by a paired, domain-stratified bootstrap (10k resamples) over the out-of-fold per-query scores; if the 95\% confidence interval (CI) includes 0, the simpler candidate wins.
 Selection and dev protocol were committed to version control before the dev evaluation (commits in \cref{app:repro}); we report the dev results exactly as they came out.
 
 \paragraph{Exploratory iteration.}
