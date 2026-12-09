@@ -7,7 +7,7 @@
 \end{figure*}
 
 \paragraph{Candidate pool.}
-For each query, the pool $D_q$ is the union of the BM25 top-100 (official starter kit, $k_1 = 0.9$, $b = 0.4$) and the dense top-100 of frozen \texttt{bge-small-en-v1.5} \citep{bge_models}, with documents cut to 256 tokens and the query instruction prefix (\cref{fig:pipeline}).
+For each query, the pool $D_q$ is the union of the BM25 top-100 (official starter kit, $k_1 = 0.9$, $b = 0.4$) and the dense top-100 of frozen \path{bge-small-en-v1.5} \citep{bge_models}, with documents cut to 256 tokens and the query instruction prefix (\cref{fig:pipeline}).
 A dev query has \PoolPairsPerQuery{} pool documents on average.
 All candidates rerank this pool, so their differences come from ranking, not recall.
 
@@ -18,34 +18,34 @@ For any score $s$ over $D_q$,
 \label{eq:minmax}
 \end{equation}
 
-\paragraph{Feature-based reranking (LTR-27).}
-The learning-to-rank (LTR) reranker of our earlier system describes each pair $(q,d)$ with 27 features: 5 dense (score, rank, normalised score, pool indicators), 7 lexical (BM25, TF-IDF cosine, Jaccard overlap, reciprocal ranks), 4 for length and 11 temporal (years in query and document, year overlap and distance, range coverage).
+\paragraph{Feature-based reranking.}
+The learning-to-rank (LTR) reranker of our earlier system, LTR-27, describes each pair $(q,d)$ with 27 features: 5 dense (score, rank, normalised score, pool indicators), 7 lexical (BM25, TF-IDF cosine, Jaccard overlap, reciprocal ranks), 4 for length and 11 temporal (years in query and document, year overlap and distance, range coverage).
 We train a LightGBM LambdaRank model \citep{lightgbm} with a capped number of sampled negatives per query.
 LambdaRank \citep{burges2010ranknet} optimises nDCG through pairwise gradients (\cref{app:env}).
 We use two versions with the same 27 features: \ltrprior{} keeps the hyperparameters of our earlier system, chosen by its pool-only CV, and \ltrtuned{} re-selects them by corrected CV (\cref{sec:setup}).
 They are different systems (dev nDCG@10 \SFiveDev{} and \COneDev{}).
 
-\paragraph{Dense-anchored reranking (\ltrinit{}).}
-This candidate starts boosting from the dense score instead of zero, so the trees learn a correction to it:
+\paragraph{Dense-anchored reranking.}
+This candidate (\ltrinit{}) starts boosting from the dense score instead of zero, so the trees learn a correction to it:
 \begin{equation}
 f_\text{init}(q,d) = \lambda\,\tilde s_\text{dense}(q,d) + \sum_{t=1}^{T} h_t(\mathbf{x}_{qd}),
 \label{eq:c2}
 \end{equation}
 where $\lambda\,\tilde s_\text{dense}$ is passed to LightGBM as \texttt{init\_score} and $h_t$ are the trees. With $T = 0$ it returns the dense ranking.
 
-\paragraph{Interpolation with the reranker (\ltrinterp{}).}
-This candidate scores $f_\text{interp} = \alpha\,\tilde s_\text{dense} + (1-\alpha)\,\tilde s_\text{LTR}$, where $s_\text{LTR}$ is the score of \ltrtuned{}. Setting $\alpha = 1$ gives back dense retrieval, so it can fall back to it.
+\paragraph{Interpolation with the reranker.}
+This candidate (\ltrinterp{}) scores $f_\text{interp} = \alpha\,\tilde s_\text{dense} + (1-\alpha)\,\tilde s_\text{LTR}$, where $s_\text{LTR}$ is the score of \ltrtuned{}. Setting $\alpha = 1$ gives back dense retrieval, so it can fall back to it.
 
-\paragraph{Cross-encoder features (\ltrce{}).}
-This candidate is \ltrtuned{} plus cross-encoder (CE) features: the raw logit and its per-query min-max, z-score and rank, for MiniLM, BGE-reranker \citep{bge_models} or both.
+\paragraph{Cross-encoder features.}
+This candidate (\ltrce{}) is \ltrtuned{} plus cross-encoder (CE) features: the raw logit and its per-query min-max, z-score and rank, for MiniLM, BGE-reranker \citep{bge_models} or both.
 
-\paragraph{Proposed: dense and cross-encoder interpolation (\propsys{}).}
-The selected candidate ranks the pool by
+\paragraph{Proposed: dense and cross-encoder interpolation.}
+The selected candidate (\propsys{}) ranks the pool by
 \begin{equation}
 f(q,d) = \alpha\,\tilde s_\text{dense}(q,d) + (1-\alpha)\,\tilde s_\text{CE}(q,d),
 \label{eq:c5}
 \end{equation}
-where $s_\text{CE}$ is the raw logit of the zero-shot cross-encoder \texttt{ms-marco-MiniLM-L-6-v2} \citep{wang2020minilm,msmarco} and the tilde denotes the per-query min--max normalisation of \cref{eq:minmax}.
+where $s_\text{CE}$ is the raw logit of the zero-shot cross-encoder \path{ms-marco-MiniLM-L-6-v2} \citep{wang2020minilm,msmarco} and the tilde denotes the per-query min--max normalisation of \cref{eq:minmax}.
 Corrected train-CV chose MiniLM over BGE-reranker and set $\alpha = \PropAlpha$.
 Nothing apart from $\alpha$ is trained, and the system is deterministic.
 Its score splits exactly into a dense and a cross-encoder term, which we use in the error analysis.
@@ -55,7 +55,7 @@ With binary gains $g_i$ at rank $i$,
 $\mathrm{nDCG@10}(q) = \mathrm{DCG@10}(q)/\mathrm{IDCG@10}(q)$ with $\mathrm{DCG@10} = \sum_{i=1}^{10} g_i/\log_2(i+1)$. IDCG is computed from \emph{all} gold documents of $q$, including those outside the pool.
 The official score is
 \begin{equation}
-\mathrm{Macro} = \tfrac{1}{|\mathcal{M}|}\sum_{m \in \mathcal{M}} \tfrac{1}{|Q_m|}\sum_{q \in Q_m} \mathrm{nDCG@10}(q),
+\mathrm{Macro} = \frac{1}{|\mathcal{M}|}\sum_{m \in \mathcal{M}} \overline{\mathrm{nDCG}}_m,
 \label{eq:macro}
 \end{equation}
-over the domains $\mathcal{M}$ and the queries $Q_m$ of each domain.
+where $\overline{\mathrm{nDCG}}_m = \tfrac{1}{|Q_m|}\sum_{q \in Q_m} \mathrm{nDCG@10}(q)$ is the mean over the queries $Q_m$ of domain $m$, and $\mathcal{M}$ is the set of domains.

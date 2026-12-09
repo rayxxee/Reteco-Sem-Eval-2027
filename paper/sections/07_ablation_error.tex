@@ -59,7 +59,7 @@ In the per-query plot (\cref{app:figures}, \cref{fig:scatter}), \ltrprior{} lose
 \paragraph{Representative examples.}
 Titles are quoted, documents paraphrased (\cref{sec:data}); more examples are in \cref{app:examples}.
 \begin{enumerate}[leftmargin=*,itemsep=1pt,topsep=2pt]
-\item \emph{Success (workplace, 194500\_1197): ``How can I stay relevant in the Network Engineering space if I took a 2 year gap?''} Dense-256 has none of the gold pages (skills network engineers must keep up) in its top 10; the proposed system brings one in, because the cross-encoder matches the skill-maintenance intent that the embedding of this long post dilutes.
+\item \emph{Success (workplace, 194500\_1197): ``How can I stay relevant in the Network Engineering space if I took a 2 year gap?''} \densesys{} has none of the gold pages (skills network engineers must keep up) in its top 10; the proposed system brings one in, because the cross-encoder matches the skill-maintenance intent that the embedding of this long post dilutes.
 \item \emph{Failure, possible missing judgment (quant, 79564\_1066): ``Subpar Results of Historical Portfolio Optimization with Few Assets.''} The gold is a generic definition of portfolio optimisation; the top prediction, which blames small estimation samples for poor optimised portfolios, was rated relevant in both passes (E-RANK + E-ANNOT).
 \item \emph{Regression (law, 106440\_824): ``Could a husband force a paternity test and divorce in 1940s New York?''} The gold is a historical account of blood-test evidence in divorce cases; the top prediction restates the question, and the cross-encoder term moves the best gold from rank \RegPropGoldRankDense{} down to \RegPropGoldRankProp{}.
 \end{enumerate}

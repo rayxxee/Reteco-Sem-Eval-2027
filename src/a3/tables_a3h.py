@@ -72,7 +72,7 @@ VERDICT = {"consistent contributor": "consistent", "weak / suggestive": "weak", 
 
 # ----------------------------------------------------------------------------------------------- layout
 class Col:
-    """One logical column. kind: l (text), p (wrapping text), S (number), SD (±value), CI ([lo, hi])."""
+    """One logical column. kind: l or r (text), p (wrapping text), S (number), SD (±value), CI ([lo, hi])."""
 
     def __init__(self, kind, fmt=None, width=None, gap=False, extra=""):
         self.kind, self.fmt, self.width, self.gap, self.extra = kind, fmt, width, gap, extra
@@ -85,8 +85,8 @@ class Col:
         pre = "" if not self.gap else (rf"@{{\hspace{{{self.gap}}}}}" if isinstance(self.gap, str)
                                        else r"@{\hspace{3\tabcolsep}}")
         x = f",{self.extra}" if self.extra else ""
-        if self.kind == "l":
-            return pre + "l"
+        if self.kind in ("l", "r"):
+            return pre + self.kind
         if self.kind == "p":
             return pre + rf">{{\raggedright\arraybackslash}}p{{{self.width}}}"
         if self.kind == "S":
@@ -270,9 +270,9 @@ def t_dataset():
     g = "group-digits=integer,group-minimum-digits=4,group-separator={,}"
     cols = [Col("l"), Col("S", "5.0", extra=g), Col("S", "2.0"), Col("S", "2.0"), Col("S", "1.0", gap=True),
             Col("l"), Col("S", "3.0", gap=True), Col("S", "3.0"), Col("S", "6.0", extra=g),
-            Col("S", "3.1", gap=True), Col("l", gap=True), Col("l")]
+            Col("S", "3.1", gap=True), Col("r", gap=True), Col("r")]   # fractions such as 13/34: right-aligned
     head = ["Domain", "Docs", "Train q", "Dev q", "median", "range", "median", "mean", "max",
-            stack("Query", "len."), "Year q", stack("Dev gold", r"$>$256", align="l")]
+            stack("Query", "len.", align="r"), stack("Year", "q", align="r"), stack("Dev gold", r"$>$256", align="r")]
     pre = [r" & & & & \multicolumn{2}{c}{Gold/q} & \multicolumn{3}{c}{Doc length (tokens)} & & & \\",
            r"\cmidrule(lr){5-6}\cmidrule(lr){7-9}"]
     write("dataset.tex", cols, head, rows,

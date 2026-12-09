@@ -23,16 +23,16 @@
 \usepackage{amsmath,amssymb}
 \usepackage[capitalize,noabbrev]{cleveref}
 \crefname{appendix}{Appendix}{Appendices}\Crefname{appendix}{Appendix}{Appendices}
-% System names, kept on one line (no breaks such as "Dense-/256")
+% System names: hyphenated tokens never break (no "Dense-/256"); plain words may
 \newcommand{\densesys}{\mbox{Dense-256}}
-\newcommand{\propsys}{\mbox{Dense+CE} \mbox{interp.}}
-\newcommand{\ltrprior}{\mbox{LTR-27} \mbox{(prior)}}
+\newcommand{\propsys}{\mbox{Dense+CE} interp.}
+\newcommand{\ltrprior}{\mbox{LTR-27} (prior)}
 \newcommand{\ltrtuned}{\mbox{LTR-27} \mbox{(re-tuned)}}
-\newcommand{\ltrinit}{\mbox{LTR +} \mbox{dense init}}
-\newcommand{\ltrinterp}{\mbox{Dense /} \mbox{LTR interp.}}
-\newcommand{\ltrce}{\mbox{LTR +} \mbox{CE features}}
-\newcommand{\explsys}{\mbox{Expl.\ LightGBM-37}}
-\newcommand{\pointprior}{\mbox{Pointwise-27} \mbox{(prior)}}
+\newcommand{\ltrinit}{LTR~+ dense init}
+\newcommand{\ltrinterp}{Dense~/ LTR interp.}
+\newcommand{\ltrce}{LTR~+ CE features}
+\newcommand{\explsys}{Expl.\ \mbox{LightGBM-37}}
+\newcommand{\pointprior}{\mbox{Pointwise-27} (prior)}
 
 \input{results_macros}
 

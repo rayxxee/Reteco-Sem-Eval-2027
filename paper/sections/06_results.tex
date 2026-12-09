@@ -5,11 +5,11 @@
 
 \paragraph{Selection on train.}
 The dense and cross-encoder interpolation (\propsys{}) had the highest corrected CV (\CandCFiveCVSeedAvg{}, against \DenseCV{} for frozen \densesys{}), and its paired margins over every simpler candidate have CIs that exclude 0, so the rule chose it; we call it the \emph{proposed system} (\cref{app:selection}, \cref{tab:selection}).
-Nested CV, which charges each candidate for its own configuration search, lowers every estimate; the proposed system falls to \CandCFiveNested{} $\pm$ \CandCFiveNestedSE{} (SE) and is the only candidate still above Dense-256 (\cref{app:selection}, \cref{tab:nested}).
+Nested CV, which charges each candidate for its own configuration search, lowers every estimate; the proposed system falls to \CandCFiveNested{} $\pm$ \CandCFiveNestedSE{} (SE) and is the only candidate still above \densesys{} (\cref{app:selection}, \cref{tab:nested}).
 
 \paragraph{Dev (single evaluation).}
 The proposed system reaches nDCG@10 \PropDev{}, against \DenseDev{} for \densesys{} and \SFiveDev{} $\pm$ \SFiveDevSD{} for \ltrprior{} (\cref{tab:main}; \cref{app:full}, \cref{fig:main}).
-In the primary family (\cref{tab:primary}) it is above Dense-256 by \PropVsDenseDelta{} (95\% CI [\PropVsDenseLo, \PropVsDenseHi], $p_\text{Holm}$ = \PropVsDensePHolm{}), so H6 is supported.
+In the primary family (\cref{tab:primary}) it is above \densesys{} by \PropVsDenseDelta{} (95\% CI [\PropVsDenseLo, \PropVsDenseHi], $p_\text{Holm}$ = \PropVsDensePHolm{}), so H6 is supported.
 It is also above \ltrprior{} by \PropVsSFiveDelta{}; win/tie/loss counts and the other primary comparisons are in \cref{tab:primary} and \cref{app:full}.
 In the secondary family (\cref{app:full}, \cref{tab:secondary}), \NSecondarySig{} of \NSecondary{} comparisons are significant after Holm correction.
 It is above zero-shot MiniLM reranking of the dense top 100 by \PropVsEOneMiniDelta{} and above \ltrce{} by \PropVsCFourDelta{}.

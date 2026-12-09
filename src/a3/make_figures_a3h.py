@@ -279,7 +279,7 @@ def fig_shap():
 
 def fig_seeds(dev):
     syss = ["S5", "C1", "C2", "C3", "C4", "PriorTeamA3_system"]
-    fig, ax = plt.subplots(figsize=(W1, 2.2))
+    fig, ax = plt.subplots(figsize=(W1, 2.6))
     from src.a3 import metrics
     for i, s in enumerate(syss):
         g = dev[dev.system == s]
@@ -290,8 +290,9 @@ def fig_seeds(dev):
         v = metrics.macro(dev[dev.system == s])["macro"]["ndcg10"]
         ax.axhline(v, color=PAL[1] if s == "proposed_final" else INK2, ls=ls, lw=0.9)
         ax.text(-0.45, v + 0.002, LABELS[s], ha="left", va="bottom", fontsize=FS_SMALL, color=INK2)
-    ax.set_xticks(range(len(syss)), ["LTR-27\n(prior)", "LTR-27\n(re-tuned)", "LTR +\ndense init", "Dense /\nLTR",
-                                     "LTR +\nCE feat.", "Expl.\nLGBM-37"], fontsize=FS_SMALL)
+    ax.set_xticks(range(len(syss)), ["LTR-27 (prior)", "LTR-27 (re-tuned)", "LTR + dense init", "Dense / LTR interp.",
+                                     "LTR + CE features", "Expl. LightGBM-37"], fontsize=FS_SMALL,
+                  rotation=30, ha="right", rotation_mode="anchor")
     ax.set_ylabel("Dev nDCG@10 (macro)")
     ax.grid(axis="x", visible=False)
     save(fig, "fig_seed_stability", "Seed stability: dev macro nDCG@10 per seed (42–46) for seeded systems; "
