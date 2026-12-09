@@ -28,6 +28,6 @@ P: BGE-reranker & -0.0281 &  & -0.1103 & +0.0416 &  & 1.000 & -0.0578 & weak \\
 P: Dense@100 pool & +0.0139 &  & -0.0010 & +0.0332 &  & 1.000 & +0.0040 & weak \\
 \bottomrule
 \end{tabular}
-\caption{Ablations: variant minus reference on the dev split (32 queries) and in corrected train-CV. A-variants are compared with S5 retrained in the A3 harness (mean over seeds 42--46), P-variants with Proposed (final) (deterministic). 95\% CI = domain-stratified bootstrap; $p_\text{Holm}$ within the secondary family. Verdicts follow the rules in \cref{sec:ablation} (inactive = no effect with a coverage explanation). Hypotheses and sign counts: \cref{app:figures}.}
+\caption{Ablations: variant minus reference on the dev split (32 queries) and in corrected train-CV. A-variants are compared with LTR-27 (prior) retrained in the current harness (mean over seeds 42--46), P-variants with the proposed Dense+CE interpolation (deterministic). 95\% CI = domain-stratified bootstrap; $p_\text{Holm}$ within the secondary family. Verdicts follow the rules in \cref{sec:ablation} (inactive = no effect with a coverage explanation). Hypotheses and sign counts: \cref{app:figures}.}
 \label{tab:ablations}
 \end{table*}

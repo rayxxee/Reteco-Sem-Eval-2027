@@ -7,9 +7,9 @@
 \toprule
 Stage & Hardware & \multicolumn{2}{@{\hspace{3\tabcolsep}}c}{Latency / query} & \multicolumn{2}{@{\hspace{3\tabcolsep}}c}{Training} & \multicolumn{2}{@{\hspace{3\tabcolsep}}c}{Parameters} & Interpretability \\
 \midrule
-S5 (A2 LambdaRank) & CPU & 3.8 & ms & 0.43 & s & 1550 &  & feature gain + SHAP \\
-C4 (S5 + CE features) & CPU & 4.0 & ms & 0.37 & s & 750 &  & feature gain + SHAP \\
-Proposed (final): interpolation & CPU & 2.9 & ms & {--} &  & 0 &  & exact two-term decomposition \\
+LTR-27 (prior) & CPU & 3.8 & ms & 0.43 & s & 1550 &  & feature gain + SHAP \\
+LTR + CE features & CPU & 4.0 & ms & 0.37 & s & 750 &  & feature gain + SHAP \\
+Interpolation step (proposed) & CPU & 2.9 & ms & {--} &  & 0 &  & exact two-term decomposition \\
 MiniLM cross-encoder scoring & T4 GPU & 1.26 & s & {--} &  & 22.7 & M & black box \\
 BGE-reranker scoring & T4 GPU & 5.91 & s & {--} &  & 278.0 & M & black box \\
 Dense-256 encoding & -- & {not measured} &  & {--} &  & 33.4 & M & black box \\

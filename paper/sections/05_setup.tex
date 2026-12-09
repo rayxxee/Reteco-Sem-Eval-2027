@@ -8,25 +8,26 @@ We split the train queries into 5 folds (stratified by domain, grouped by query,
 Each held-out fold is scored against the \emph{full} official judgments: a gold document outside the pool is a miss, and a query with no gold in its pool stays in the average with nDCG@10 = 0.
 Scores are domain-macro averaged within each fold (\cref{eq:macro}) and then over folds.
 No held-out query is used for early stopping, and every fitted statistic comes from training folds or corpus text.
-Our A2 CV instead scored only the judged documents inside the pool and dropped queries without in-pool gold.
+The CV of our earlier system instead scored only the judged documents inside the pool and dropped queries without in-pool gold.
 That protocol rated frozen dense retrieval at \DenseCVOld{} instead of \DenseCV{}, and it favours low-recall pools, since the hardest queries leave the average.
-\Cref{fig:grid} shows what this does to the A2 hyperparameter grid.
+\Cref{fig:grid} shows what this does to the hyperparameter grid of our earlier system.
 
 \begin{figure}[t]\centering\includegraphics[width=\columnwidth]{figures/fig_cv_grid_old_vs_corrected.pdf}
-\caption{The A2 hyperparameter grid (\GridN{} configurations) minus frozen dense retrieval under the two CV scorings (\NTrainQueries{} train queries, 5 folds, seed 42).}\label{fig:grid}\end{figure}
+\caption{The hyperparameter grid of our earlier system (\GridN{} configurations of \ltrprior{}) under the two CV scorings (\NTrainQueries{} train queries, 5 folds, seed 42). Cell text = raw CV nDCG@10; colour = difference from dense under the same scoring.}\label{fig:grid}\end{figure}
 
 \paragraph{Selection protocol.}
-We committed the candidate set C1--C5, the search spaces (\cref{app:env}, \cref{tab:grids}) and the selection rule before any cross-encoder score or dev result existed.
+We committed the five candidates (\cref{sec:method}), the search spaces (\cref{app:env}, \cref{tab:grids}) and the selection rule before any cross-encoder score or dev result existed.
 We score each configuration by corrected CV with seed 42, average the best configuration of each candidate over seeds 42--46, and take the highest as the leader.
-The leader is compared with each simpler candidate (simplicity order C1 $<$ C3 $<$ C2 $<$ C5 $<$ C4) by a paired, domain-stratified bootstrap (10k resamples) over the out-of-fold per-query scores; if the 95\% CI includes 0, the simpler candidate wins.
+The leader is compared with each simpler candidate (simplicity order \ltrtuned{} $<$ \ltrinterp{} $<$ \ltrinit{} $<$ \propsys{} $<$ \ltrce{}) by a paired, domain-stratified bootstrap (10k resamples) over the out-of-fold per-query scores; if the 95\% CI includes 0, the simpler candidate wins.
 Selection and dev protocol were committed to version control before the dev evaluation (commits in \cref{app:repro}); we report the dev results exactly as they came out.
 
-\paragraph{Earlier iteration (A3-v0).}
-Our earlier exploratory iteration (A3-v0) selected its systems with pool-only CV and early stopping on held-out folds; we report them only as comparison points, with ``selection possibly informed by dev results'' (\cref{app:a3v0}).
+\paragraph{Exploratory iteration.}
+Before fixing this protocol, we ran an exploratory iteration that selected its systems with pool-only CV and early stopping on held-out folds.
+We report its systems, marked ``Expl.'', only as comparison points, with ``selection possibly informed by dev results'' (\cref{app:a3v0}).
 
 \paragraph{Statistics.}
 We compare systems on the \NDevQueries{} dev queries with a paired two-sided sign-flip permutation test (10k permutations) on the domain-macro $\Delta$ nDCG@10 \citep{smucker2007}.
 Each comparison also gets a 95\% domain-stratified bootstrap CI \citep{efron1979} and the statistics listed in \cref{app:full}.
-Holm correction \citep{holm1979} is applied within two families fixed in advance: a primary family of \NPrimary{} tests (\cref{tab:primary}) and a secondary family of \NSecondary{} tests covering candidates, ablations and A3-v0 systems (\cref{app:full}, \cref{tab:secondary}).
+Holm correction \citep{holm1979} is applied within two families fixed in advance: a primary family of \NPrimary{} tests (\cref{tab:primary}) and a secondary family of \NSecondary{} tests covering candidates, ablations and the exploratory-iteration systems (\cref{app:full}, \cref{tab:secondary}).
 We only trust a conclusion that holds both on dev and in corrected train-CV; software, hardware and the leakage tests are in \cref{app:env}.
 

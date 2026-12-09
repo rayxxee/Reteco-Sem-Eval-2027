@@ -2,42 +2,23 @@
 \begin{table*}[t]
 \centering
 \footnotesize
-\setlength{\tabcolsep}{2.6pt}
-\begin{tabular}{@{}lS[table-format=1.4]@{\hspace{3.5pt}}S[table-format=1.4]@{\hspace{5.5pt}}S[table-format=1.4]@{\hspace{3.5pt}}S[table-format=1.4]@{\hspace{5.5pt}}S[table-format=1.4]@{\hspace{3.5pt}}S[table-format=1.4]@{\hspace{10pt}}S[table-format=1.4]@{\hspace{3.5pt}}S[table-format=1.4]@{\hspace{5.5pt}}S[table-format=1.4]@{\hspace{3.5pt}}S[table-format=1.4]@{\hspace{5.5pt}}S[table-format=1.4]@{\hspace{3.5pt}}S[table-format=1.4]@{}}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lS[table-format=1.0]@{\hspace{6pt}}S[table-format=1.4]S[table-format=1.4]S[table-format=1.4]@{\hspace{10pt}}S[table-format=1.4]S[table-format=1.4]S[table-format=1.4]S[table-format=1.4]@{}}
 \toprule
- & \multicolumn{6}{c}{nDCG@10 per domain} & \multicolumn{6}{c}{Secondary metrics (domain-macro)} \\
-\cmidrule(lr){2-7}\cmidrule(l){8-13}
- & \multicolumn{2}{c}{quant} & \multicolumn{2}{c}{law} & \multicolumn{2}{c}{workplace} & \multicolumn{2}{c}{R@10} & \multicolumn{2}{c}{MAP@10} & \multicolumn{2}{c}{MRR} \\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(lr){10-11}\cmidrule(lr){12-13}
-System & {mean} & {SD} & {mean} & {SD} & {mean} & {SD} & {mean} & {SD} & {mean} & {SD} & {mean} & {SD} \\
+ & & \multicolumn{3}{c}{nDCG@10 per domain} & \multicolumn{4}{c}{Domain-macro} \\
+\cmidrule(lr){3-5}\cmidrule(l){6-9}
+System & {Seeds} & {quant} & {law} & {workplace} & {R@10} & {MAP@10} & {MRR} & {R@100} \\
 \midrule
-Proposed (final) & 0.1316 &  & 0.4174 &  & 0.3632 &  & 0.4129 &  & 0.2227 &  & 0.3415 &  \\
-\midrule
-C4 (S5 + CE features) & 0.1071 & 0.0103 & 0.3647 & 0.0374 & 0.4057 & 0.0239 & 0.3413 & 0.0282 & 0.2239 & 0.0131 & 0.3768 & 0.0239 \\
-C2 (dense \texttt{init\_score}) & 0.0876 & 0.0202 & 0.3316 & 0.0528 & 0.3097 & 0.0359 & 0.3251 & 0.0223 & 0.1736 & 0.0250 & 0.2879 & 0.0493 \\
-C3 (dense/S5 interp.) & 0.0641 & 0.0228 & 0.2857 & 0.0108 & 0.2962 & 0.0252 & 0.3133 & 0.0120 & 0.1481 & 0.0089 & 0.2336 & 0.0142 \\
-C1 (S5 re-tuned) & 0.0573 & 0.0179 & 0.2345 & 0.0365 & 0.3028 & 0.0307 & 0.2912 & 0.0369 & 0.1313 & 0.0183 & 0.2214 & 0.0279 \\
-E1 MiniLM & 0.1500 &  & 0.3903 &  & 0.3181 &  & 0.3760 &  & 0.2004 &  & 0.3545 &  \\
-E1 BGE-reranker & 0.1699 &  & 0.3136 &  & 0.1893 &  & 0.2902 &  & 0.1520 &  & 0.2998 &  \\
-\midrule
-Dense-256 & 0.0919 &  & 0.3697 &  & 0.2676 &  & 0.3588 &  & 0.1649 &  & 0.2591 &  \\
-S5 (A2 LambdaRank) & 0.0548 & 0.0186 & 0.2100 & 0.0365 & 0.2977 & 0.0290 & 0.2824 & 0.0309 & 0.1222 & 0.0158 & 0.2077 & 0.0251 \\
-S3 (A2 pointwise) & 0.0000 & 0.0000 & 0.0520 & 0.0000 & 0.1101 & 0.0000 & 0.0717 & 0.0000 & 0.0332 & 0.0000 & 0.0703 & 0.0000 \\
-TF-IDF & 0.1202 &  & 0.1832 &  & 0.1388 &  & 0.1929 &  & 0.0989 &  & 0.1898 &  \\
-BM25 & 0.0000 &  & 0.0293 &  & 0.0184 &  & 0.0328 &  & 0.0055 &  & 0.0207 &  \\
-\midrule
-A3-v0 system & 0.1147 & 0.0091 & 0.3930 & 0.0140 & 0.4237 & 0.0213 & 0.3767 & 0.0082 & 0.2426 & 0.0110 & 0.3633 & 0.0189 \\
-A3-v0 FT-BGE & 0.1046 & 0.0106 & 0.3781 & 0.0077 & 0.4349 & 0.0045 & 0.4164 & 0.0096 & 0.2209 & 0.0047 & 0.3528 & 0.0037 \\
-A3-v0 CE-MiniLM@20 & 0.1168 &  & 0.3751 &  & 0.4178 &  & 0.3790 &  & 0.2298 &  & 0.3799 &  \\
-A3-v0 CE-BGE@20 & 0.1059 &  & 0.2731 &  & 0.2816 &  & 0.2856 &  & 0.1572 &  & 0.2850 &  \\
-A3-v0 Dense-512 & 0.0924 &  & 0.3634 &  & 0.3575 &  & 0.3740 &  & 0.1930 &  & 0.3102 &  \\
-A3-v0 BM25-Clean & 0.0920 &  & 0.0973 &  & 0.2236 &  & 0.1843 &  & 0.0871 &  & 0.1861 &  \\
-\midrule
-S1 random (5 seeds) & 0.0000 & 0.0000 & 0.0000 & 0.0000 & 0.0000 & 0.0000 & 0.0000 & 0.0000 & 0.0000 & 0.0000 & 0.0000 & 0.0000 \\
-S1 shortest-first & 0.0000 &  & 0.0000 &  & 0.0000 &  & 0.0000 &  & 0.0000 &  & 0.0000 &  \\
-S1 longest-first & 0.0000 &  & 0.0000 &  & 0.0000 &  & 0.0000 &  & 0.0000 &  & 0.0000 &  \\
+LTR + CE features & 5 & 0.0103 & 0.0374 & 0.0239 & 0.0282 & 0.0131 & 0.0239 & 0.0033 \\
+LTR + dense init & 5 & 0.0202 & 0.0528 & 0.0359 & 0.0223 & 0.0250 & 0.0493 & 0.0000 \\
+Dense / LTR interp. & 5 & 0.0228 & 0.0108 & 0.0252 & 0.0120 & 0.0089 & 0.0142 & 0.0000 \\
+LTR-27 (re-tuned) & 5 & 0.0179 & 0.0365 & 0.0307 & 0.0369 & 0.0183 & 0.0279 & 0.0000 \\
+LTR-27 (prior) & 5 & 0.0186 & 0.0365 & 0.0290 & 0.0309 & 0.0158 & 0.0251 & 0.0000 \\
+Pointwise-27 (prior) & 5 & 0.0000 & 0.0000 & 0.0000 & 0.0000 & 0.0000 & 0.0000 & 0.0000 \\
+Expl. LightGBM-37 & 5 & 0.0091 & 0.0140 & 0.0213 & 0.0082 & 0.0110 & 0.0189 & 0.0000 \\
+Expl. FT-BGE & 3 & 0.0106 & 0.0077 & 0.0045 & 0.0096 & 0.0047 & 0.0037 & 0.0096 \\
 \bottomrule
 \end{tabular}
-\caption{Full dev results (32 queries): per-domain nDCG@10 and domain-macro R@10, MAP@10 and MRR, each with the sample SD over seeds 42--46 for seeded systems. S1 baselines (random, shortest-first, longest-first) score 0 on every metric. R@100 and corrected-CV nDCG@10 are in \cref{tab:main}. Dev split; test results are not yet available.}
+\caption{Seed variability on dev (32 queries): sample SD over seeds of per-domain nDCG@10 and of the domain-macro secondary metrics, for the seeded systems only. All means are in \cref{tab:main}; deterministic systems have no seed SD. The random baseline (5 seeds) scores 0 on every metric. Dev split; test results are not yet available.}
 \label{tab:perdomain}
 \end{table*}

@@ -26,14 +26,16 @@ MAIN, APPX = r"\small", r"\footnotesize"
 DASH = "{--}"
 
 # One name per system everywhere (as in the main results table), one order everywhere.
-NAME = {"proposed_final": "Proposed (final)", "C4": "C4 (S5 + CE features)", "C2": r"C2 (dense \texttt{init\_score})",
-        "C3": "C3 (dense/S5 interp.)", "C1": "C1 (S5 re-tuned)", "E1_minilm": "E1 MiniLM",
-        "E1_bge": "E1 BGE-reranker", "Dense256": "Dense-256", "S5": "S5 (A2 LambdaRank)",
-        "S3": "S3 (A2 pointwise)", "TFIDF": "TF-IDF", "BM25": "BM25", "PriorTeamA3_system": "A3-v0 system",
-        "FT_BGE_hardneg": "A3-v0 FT-BGE", "CE_MiniLM_k20_prior": "A3-v0 CE-MiniLM@20",
-        "CE_BGE_k20_prior": "A3-v0 CE-BGE@20", "Dense512": "A3-v0 Dense-512", "BM25_clean": "A3-v0 BM25-Clean",
-        "S1_random": "S1 random (5 seeds)", "S1_len_shortest": "S1 shortest-first",
-        "S1_len_longest": "S1 longest-first", "S5_ref": "S5 (retrained)", "P_final": "Proposed (final)",
+# Reader-facing names (no course-internal IDs): "LTR-27" = LightGBM LambdaRank on 27 hand-crafted features;
+# "(prior)" = our earlier system; "Expl." = our exploratory iteration (internal CSV labels are unchanged).
+NAME = {"proposed_final": "Dense+CE interp. (proposed)", "C4": "LTR + CE features", "C2": "LTR + dense init",
+        "C3": "Dense / LTR interp.", "C1": "LTR-27 (re-tuned)", "E1_minilm": "MiniLM (zero-shot)",
+        "E1_bge": "BGE-reranker (zero-shot)", "Dense256": "Dense-256", "S5": "LTR-27 (prior)",
+        "S3": "Pointwise-27 (prior)", "TFIDF": "TF-IDF", "BM25": "BM25", "PriorTeamA3_system": "Expl. LightGBM-37",
+        "FT_BGE_hardneg": "Expl. FT-BGE", "CE_MiniLM_k20_prior": "Expl. CE-MiniLM@20",
+        "CE_BGE_k20_prior": "Expl. CE-BGE@20", "Dense512": "Expl. Dense-512", "BM25_clean": "Expl. BM25-Clean",
+        "S1_random": "Random (5 seeds)", "S1_len_shortest": "Shortest-first",
+        "S1_len_longest": "Longest-first", "S5_ref": "LTR-27 (retrained)", "P_final": "Dense+CE interp. (proposed)",
         "P_CEonly": r"P: CE only ($\alpha$=0)", "P_BGE": "P: BGE-reranker", "P_densepool": "P: Dense@100 pool",
         "A1_no_temporal": "A1 no temporal", "A2_no_dense": "A2 no dense", "A3_no_lexical": "A3 no lexical",
         "A4_pointwise": "A4 pointwise", "A5a_pool_bm25at50": "A5a BM25@50 pool",
@@ -185,11 +187,12 @@ def t_main(mt):
           "Main results on the dev split (32 queries, evaluated once). nDCG@10 = official domain-macro metric; SD = "
           "sample SD over seeds 42--46 (seeded systems only); quant, law, workplace = per-domain nDCG@10 (SDs: "
           "\\cref{app:full}, \\cref{tab:perdomain}); R@10, MAP@10, MRR, R@100 = domain-macro; CV = corrected "
-          "train-CV nDCG@10 (73 queries, 5 frozen folds). Groups: selected; non-selected candidates and zero-shot "
-          "cross-encoders (E1); references; \\dag{} A3-v0 systems (re-scored; selection possibly "
+          "train-CV nDCG@10 (73 queries, 5 frozen folds). Groups: proposed; non-selected candidates and zero-shot "
+          "cross-encoders; references (LTR-27 = LightGBM LambdaRank on 27 hand-crafted features; ``prior'' = our "
+          "earlier system); \\dag{} Expl.\\ = our exploratory iteration (re-scored; selection possibly "
           "informed by dev results; \\cref{app:a3v0}). Official test results are not yet available (test "
           "phase: 10--31 January 2027).",
-          "tab:main", wide=True, size=MAIN, sep=2.9,
+          "tab:main", wide=True, size=MAIN, sep=2.0,
           pre_head=[r" & \multicolumn{2}{c}{Macro} & \multicolumn{3}{c}{nDCG@10 per domain} & "
                     r"\multicolumn{4}{c}{Secondary metrics (macro)} & {Train} \\",
                     r"\cmidrule(lr){2-3}\cmidrule(lr){4-6}\cmidrule(lr){7-10}\cmidrule(l){11-11}"])
@@ -200,8 +203,13 @@ SIG_COLS = [Col("l"), Col("S", "+1.4"), Col("CI", "1.4"), Col("S", "<1.3"), Col(
 SIG_HEAD = [r"Comparison", r"$\Delta$", r"95\% CI", r"$p_\text{Holm}$", "W/T/L", "0/0", "$d_z$", r"MDE$_{80}$"]
 
 
+def short(s):
+    """Comparison-table name: the proposed system is just "Proposed" (defined in the caption)."""
+    return "Proposed" if s in ("proposed_final", "P_final") else NAME.get(s, s)
+
+
 def sig_row(r, a=None, b=None):
-    return [f"{a or NAME.get(r.A, r.A)} vs {b or NAME.get(r.B, r.B)}", num(r.delta_macro, sign=True),
+    return [f"{a or short(r.A)} vs {b or short(r.B)}", num(r.delta_macro, sign=True),
             (num(r.ci_lo, sign=True), num(r.ci_hi, sign=True)), pval(r.p_holm),
             f"{int(r.W)}/{int(r['T'])}/{int(r.L)}", str(int(r.ties_both_zero)), f"{r.d_z:.2f}", f"{r.mde80:.3f}"]
 
@@ -211,8 +219,8 @@ def t_primary(sig):
     write("significance_primary.tex", SIG_COLS, SIG_HEAD, rows,
           "Primary family of paired tests on the dev split (32 queries; family fixed in advance, Holm-corrected). $\\Delta$ = difference in domain-macro nDCG@10; CI = domain-stratified bootstrap (10k); "
           "$p_\\text{Holm}$: two-sided sign-flip permutation test (10k); W/T/L = wins/ties/losses; 0/0 = ties where "
-          "both score 0; $d_z$ = paired effect size; MDE$_{80}$ = minimum detectable effect at 80\\% power. Test "
-          "results are not yet available.",
+          "both score 0; $d_z$ = paired effect size; MDE$_{80}$ = minimum detectable effect at 80\\% power; "
+          "Proposed = Dense+CE interp.\\ (proposed). Test results are not yet available.",
           "tab:primary", wide=True, size=MAIN)
 
 
@@ -239,8 +247,8 @@ def t_ablations(abl, sig):
     write("ablations.tex", cols, ["Ablation", r"$\Delta$ dev", r"95\% CI", r"$p_\text{Holm}$", r"$\Delta$ CV",
                                   "Verdict"], grouped(ABL_GROUPS, row, "ADD"),
           "Ablations: variant minus reference on the dev split (32 queries) and in corrected train-CV. A-variants "
-          "are compared with S5 retrained in the A3 harness (mean over seeds 42--46), P-variants with Proposed "
-          "(final) (deterministic). 95\\% CI = domain-stratified bootstrap; $p_\\text{Holm}$ within the secondary "
+          "are compared with LTR-27 (prior) retrained in the current harness (mean over seeds 42--46), P-variants "
+          "with the proposed Dense+CE interpolation (deterministic). 95\\% CI = domain-stratified bootstrap; $p_\\text{Holm}$ within the secondary "
           "family. Verdicts follow the rules in \\cref{sec:ablation} (inactive = no effect with a coverage "
           "explanation). Hypotheses and sign counts: \\cref{app:figures}.", "tab:ablations", wide=True, size=MAIN)
     return a
@@ -297,15 +305,15 @@ def t_grids():
     tree = f"trees {tset(vals('n_estimators'))}{X}leaves {tset(vals('num_leaves'))}{X}negatives {tset(vals('max_negatives'))}"
     alphas = r"$\alpha \in \{" + f"{C.C3_ALPHAS[0]}, {C.C3_ALPHAS[1]}, " + r"\ldots" + f", {C.C3_ALPHAS[-1]}" + r"\}$"
     n1 = len(C.C1_GRID)
-    rows = [["C1", "LambdaRank, 27 features", tree, str(n1)],
-            ["C2", r"LambdaRank + dense \texttt{init\_score}", "C1 grid" + X + r"$\lambda \in$ " + tset(C.C2_LAMBDAS),
+    rows = [[NAME["C1"], "LambdaRank, 27 features", tree, str(n1)],
+            [NAME["C2"], r"LambdaRank + dense \texttt{init\_score}", "LTR-27 grid" + X + r"$\lambda \in$ " + tset(C.C2_LAMBDAS),
              str(n1 * len(C.C2_LAMBDAS))],
-            ["C3", "dense / C1 interpolation", "C1 grid" + X + alphas, str(n1 * len(C.C3_ALPHAS))],
-            ["C4", "LambdaRank + CE features", "C1 grid" + X + "CE set " + tset(C.C4_SETS), str(n1 * len(C.C4_SETS))],
-            ["C5", "dense / CE interpolation", "CE model " + tset(C.CE_MODELS) + X + alphas,
+            [NAME["C3"], "dense / LTR-27 interpolation", "LTR-27 grid" + X + alphas, str(n1 * len(C.C3_ALPHAS))],
+            [NAME["C4"], "LambdaRank + CE features", "LTR-27 grid" + X + "CE set " + tset(C.C4_SETS), str(n1 * len(C.C4_SETS))],
+            [NAME["proposed_final"], "dense / CE interpolation", "CE model " + tset(C.CE_MODELS) + X + alphas,
              str(len(C.CE_MODELS) * len(C.C5_ALPHAS))]]
-    cols = [Col("l"), Col("l"), Col("p", width="8.6cm"), Col("S", "3.0")]
-    write("grids.tex", cols, ["ID", "Model", "Search space", r"\#configs"], rows,
+    cols = [Col("l"), Col("l"), Col("p", width="5.6cm"), Col("S", "3.0")]
+    write("grids.tex", cols, ["Candidate", "Model", "Search space", r"\#configs"], rows,
           "Search spaces of the trained candidates, fixed in advance (corrected train-CV, seed 42 per configuration; "
           "the selected configuration of each candidate is then averaged over seeds 42--46). \\#configs = number "
           "of configurations searched.", "tab:grids", wide=True)
@@ -314,7 +322,7 @@ def t_grids():
 def t_selection(macros):
     st = pd.read_csv(ROOT / "outputs/a3/selection/selection_table.csv").set_index("candidate")
     ne = pd.read_csv(ROOT / "outputs/a3/selection/nested_cv.csv").set_index("candidate")
-    nm = {"C5": "C5: Proposed (final)", "C4": NAME["C4"], "C3": NAME["C3"], "C2": NAME["C2"], "C1": NAME["C1"]}
+    nm = {"C5": NAME["proposed_final"], "C4": NAME["C4"], "C3": NAME["C3"], "C2": NAME["C2"], "C1": NAME["C1"]}
     rows = []
     for c in ("C5", "C4", "C3", "C2", "C1"):
         s, n = st.loc[c], ne.loc[c]
@@ -333,33 +341,29 @@ def t_selection(macros):
           "Selection on corrected train-CV only (no dev): CV (seed avg.) is the selection criterion, with its "
           "sample SD over seeds 42--46; CV (seed 42) is the single-seed score used inside the nested CV; Nested "
           "CV chooses each candidate's configuration inside every outer training fold (seed 42; reduced grids for "
-          "C2/C4), so it includes the cost of selection; SE over the 5 outer folds; Selection cost = Nested CV "
+          "LTR + dense init and LTR + CE features), so it includes the cost of selection; SE over the 5 outer folds; Selection cost = Nested CV "
           "$-$ CV (seed avg.); Grid size = configurations searched; $\\Delta$ vs Dense-256 = CV (seed avg.) "
-          "$-$ \\DenseCV{}.", None, wide=True, labels=("tab:selection", "tab:nested"))
+          "$-$ \\DenseCV{}.", None, wide=True, sep=3.0, labels=("tab:selection", "tab:nested"))
 
 
 def t_perdomain(mt):
+    """Seed SDs only (Table 2 already gives every mean): per-domain nDCG@10 and the secondary metrics."""
+    mets = ("ndcg10_quant", "ndcg10_law", "ndcg10_workplace", "r10", "map10", "mrr", "r100")
+    seeded = [s for s in ORDER if s in mt.index and mt.loc[s, "n_seeds"] > 1 and s not in ("S1_random",)]
+
     def row(s):
         r = mt.loc[s]
-        seeded = r.n_seeds > 1
-        cells = [NAME[s]]
-        for m in ("ndcg10_quant", "ndcg10_law", "ndcg10_workplace", "r10", "map10", "mrr"):
-            cells += [num(r[m]), sd(r[f"{m}_sd"]) if seeded else ""]
-        return cells
-    cols = [Col("l")]
-    for i in range(6):   # value + hugging SD; wider gap between pairs, widest between the two metric groups
-        cols += [Col("S", "1.4", gap=("10pt" if i == 3 else "5.5pt") if i else False), Col("SD", "1.4", width="3.5pt")]
-    names = ["quant", "law", "workplace", "R@10", "MAP@10", "MRR"]
-    pre = [" & \\multicolumn{6}{c}{nDCG@10 per domain} & \\multicolumn{6}{c}{Secondary metrics (domain-macro)} \\\\",
-           "\\cmidrule(lr){2-7}\\cmidrule(l){8-13}",
-           " & " + " & ".join(rf"\multicolumn{{2}}{{c}}{{{m}}}" for m in names) + r" \\",
-           "".join(rf"\cmidrule(lr){{{2 + 2 * k}-{3 + 2 * k}}}" for k in range(6))]
-    write("per_domain_full.tex", cols, ["System"] + ["mean", "SD"] * 6,
-          grouped(GROUPS + [["S1_random", "S1_len_shortest", "S1_len_longest"]], row),
-          "Full dev results (32 queries): per-domain nDCG@10 and domain-macro R@10, MAP@10 and MRR, each with the "
-          "sample SD over seeds 42--46 for seeded systems. S1 baselines (random, shortest-first, longest-first) "
-          "score 0 on every metric. R@100 and corrected-CV nDCG@10 are in \\cref{tab:main}. Dev split; test "
-          "results are not yet available.", "tab:perdomain", wide=True, sep=2.6, pre_head=pre)
+        return [NAME[s], str(int(r.n_seeds))] + [sd(r[f"{m}_sd"]) for m in mets]
+    cols = [Col("l"), Col("S", "1.0"), Col("S", "1.4", gap="6pt"), Col("S", "1.4"), Col("S", "1.4"),
+            Col("S", "1.4", gap="10pt"), Col("S", "1.4"), Col("S", "1.4"), Col("S", "1.4")]
+    pre = [" & & \multicolumn{3}{c}{nDCG@10 per domain} & \multicolumn{4}{c}{Domain-macro} \\\\",
+           "\cmidrule(lr){3-5}\cmidrule(l){6-9}"]
+    write("per_domain_full.tex", cols, ["System", "Seeds", "quant", "law", "workplace", "R@10", "MAP@10", "MRR", "R@100"],
+          [row(s) for s in seeded],
+          "Seed variability on dev (32 queries): sample SD over seeds of per-domain nDCG@10 and of the domain-macro "
+          "secondary metrics, for the seeded systems only. All means are in \cref{tab:main}; deterministic systems "
+          "have no seed SD. The random baseline (5 seeds) scores 0 on every metric. Dev split; test results are not "
+          "yet available.", "tab:perdomain", wide=True, sep=4, pre_head=pre)
 
 
 def t_secondary(sig):
@@ -368,8 +372,9 @@ def t_secondary(sig):
         rows.append(sig_row(r))
     write("significance_secondary.tex", SIG_COLS, SIG_HEAD, rows,
           "Secondary family of paired tests on the dev split (Holm-corrected separately; same tests and columns as "
-          "\\cref{tab:primary}): the non-selected candidates, the zero-shot cross-encoders, the A3-v0 systems and "
-          "all ablations.", "tab:secondary", wide=True, sep=3.5)
+          "\\cref{tab:primary}): the non-selected candidates, the zero-shot cross-encoders, the exploratory-iteration "
+          "systems (Expl.) and all ablations (IDs as in \\cref{tab:ablations}). Proposed = Dense+CE interp.\\ "
+          "(proposed).", "tab:secondary", wide=True, sep=3.5)
 
 
 def t_variance():
@@ -377,13 +382,13 @@ def t_variance():
     rows = []
     for s in [x for x in ORDER if x in v.index]:
         r = v.loc[s]
-        rows.append([NAME[s], str(int(r.n_seeds)), num(r.seed_sd), num(r.query_bootstrap_sd),
+        rows.append([short(s), str(int(r.n_seeds)), num(r.seed_sd), num(r.query_bootstrap_sd),
                      DASH if pd.isna(r.seed_sd) else f"{r.query_bootstrap_sd / r.seed_sd:.1f}"])
     cols = [Col("l"), Col("S", "1.0"), Col("S", "1.4"), Col("S", "1.4"), Col("S", "2.1")]
     write("variance.tex", cols, ["System", "Seeds", "Seed SD", r"Boot.\ SD", "Ratio"], rows,
           "Variance of dev macro nDCG@10: sample SD over seeds versus the SD of the domain-stratified query "
           "bootstrap (Boot.\\ SD, 10k resamples); Ratio = Boot.\\ SD / Seed SD. Query sampling dominates for every "
-          "seeded system.", "tab:variance", sep=3)
+          "seeded system. Proposed = Dense+CE interp.\ (proposed).", "tab:variance", sep=3)
 
 
 def t_subgroups():
@@ -406,10 +411,11 @@ def t_subgroups():
                      num(r.delta_P_minus_Dense, sign=True), num(r.delta_S5_minus_Dense, sign=True)])
     cols = [Col("l"), Col("S", "2.0"), Col("S", "1.4", gap=True), Col("S", "1.4"), Col("S", "1.4"),
             Col("S", "+1.4", gap=True), Col("S", "+1.4")]
-    write("subgroups.tex", cols, ["Subgroup", "$n$", stack("Proposed", "(final)"), "Dense-256",
-                                  stack("S5 (A2", "LambdaRank)"), stack("Proposed $-$", "Dense-256"),
-                                  stack(r"S5 $-$", "Dense-256")], rows,
-          "Dev subgroups: per-query mean nDCG@10 (not domain-macro); S5 is the mean over seeds 42--46. Groups: "
+    write("subgroups.tex", cols, ["Subgroup", "$n$", "Proposed", "Dense-256",
+                                  stack("LTR-27", "(prior)"), stack("Proposed $-$", "Dense-256"),
+                                  stack(r"LTR-27 $-$", "Dense-256")], rows,
+          "Dev subgroups: per-query mean nDCG@10 (not domain-macro). Proposed = Dense+CE interp.\\ (proposed); "
+          "LTR-27 (prior) is the mean over seeds 42--46. Groups: "
           "domain; explicit year in the query; number of gold documents; query-length tercile; gold document "
           "length. $^\\ast$ $n<10$: descriptive only.", "tab:subgroups", wide=True)
 
@@ -436,8 +442,8 @@ def t_ablations_full(a):
 def t_errors():
     cd = pd.read_csv(ROOT / "outputs/a3/hybrid/errors/error_counts.csv")
     rows = []
-    for i, (sysid, nm) in enumerate((("Proposed (final)", "Proposed (final)"), ("Dense256", "Dense-256"),
-                                     ("S5", "S5 (A2 LambdaRank)"))):
+    for i, (sysid, nm) in enumerate((("Proposed (final)", NAME["proposed_final"]), ("Dense256", NAME["Dense256"]),
+                                     ("S5", NAME["S5"]))):
         if i:
             rows.append("ADD")
         rows.append(("GROUP", nm))
@@ -455,14 +461,14 @@ def t_errors():
           "where Dense-256 had the gold in its top 10; VOCAB = query--gold Jaccard below the train median; TRUNC = "
           "gold longer than 256 subwords and scored low by dense; NOTAT. = mathematical notation in the query; "
           "TEMP. = year conflict with the top false positive; DUP = near-duplicate of a gold document. RECALL and "
-          "RANK partition the failures; the other labels can co-occur. S5: a label counts if it holds in $\\geq$3 "
+          "RANK partition the failures; the other labels can co-occur. LTR-27 (prior): a label counts if it holds in $\\geq$3 "
           "of 5 seeds. Taxonomy fixed before inspection (\\cref{app:repro}).", "tab:errors", wide=True)
 
 
 def t_external(mt):
     x = pd.read_csv(RES / "external_comparison.csv")
     m = mt
-    rows = [[NAME["proposed_final"] + " (ours)", "dev (32 q)", num(m.loc["proposed_final", "ndcg10_quant"]),
+    rows = [[NAME["proposed_final"], "dev (32 q)", num(m.loc["proposed_final", "ndcg10_quant"]),
              num(m.loc["proposed_final", "ndcg10_law"]), num(m.loc["proposed_final", "ndcg10_workplace"]),
              num(m.loc["proposed_final", "ndcg10"]), "--"]]
     for s in ("PriorTeamA3_system", "FT_BGE_hardneg", "Dense512"):
@@ -483,8 +489,9 @@ def t_external(mt):
           "Comparison with relevant work (nDCG@10). \\emph{Direct}: same data version, domains, split, judgments and "
           "metric. \\emph{Approximate}: TEMPO Table~3 \\citep{tempo} reports all queries of each domain on the "
           "corpus before the v1.1 deduplication; its macro over our three domains is computed here; TEMPO values "
-          "are 3-decimal as published. \\emph{Non-comparable}: different domains, tasks or corpora. A3-v0 systems "
-          "are direct on the split, but their selection was possibly informed by dev results.", "tab:external",
+          "are 3-decimal as published. \\emph{Non-comparable}: different domains, tasks or corpora. Expl.\\ "
+          "(exploratory-iteration) systems are direct on the split, but their selection was possibly informed by dev "
+          "results.", "tab:external",
           wide=True)
 
 
@@ -496,8 +503,8 @@ def t_efficiency(macros):
 
     def par(v):
         return (DASH, "") if pd.isna(v) else ((f"{v / 1e6:.1f}", "M") if v >= 1e6 else (f"{int(v)}", ""))
-    names = {"S5": ("S5 (A2 LambdaRank)", "feature gain + SHAP"), "C4": ("C4 (S5 + CE features)", "feature gain + SHAP"),
-             "Proposed (final)": ("Proposed (final): interpolation", "exact two-term decomposition"),
+    names = {"S5": (NAME["S5"], "feature gain + SHAP"), "C4": (NAME["C4"], "feature gain + SHAP"),
+             "Proposed (final)": ("Interpolation step (proposed)", "exact two-term decomposition"),
              "cross-encoder minilm": ("MiniLM cross-encoder scoring", "black box"),
              "cross-encoder bge": ("BGE-reranker scoring", "black box"),
              "Dense-256 (bge-small)": ("Dense-256 encoding", "black box")}

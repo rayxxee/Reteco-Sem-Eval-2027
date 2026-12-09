@@ -4,17 +4,19 @@
 \input{tables/significance_primary}
 
 \paragraph{Selection on train.}
-C5 had the highest corrected CV (\CandCFiveCVSeedAvg{}, against \DenseCV{} for frozen Dense-256), and its paired margins over every simpler candidate have CIs that exclude 0, so the rule chose C5, which we call \emph{Proposed (final)} (\cref{app:selection}, \cref{tab:selection}).
-Nested CV, which charges each candidate for its own configuration search, lowers every estimate; C5 falls to \CandCFiveNested{} $\pm$ \CandCFiveNestedSE{} (SE) and is the only candidate still above Dense-256 (\cref{app:selection}, \cref{tab:nested}).
+The dense and cross-encoder interpolation (\propsys{}) had the highest corrected CV (\CandCFiveCVSeedAvg{}, against \DenseCV{} for frozen \densesys{}), and its paired margins over every simpler candidate have CIs that exclude 0, so the rule chose it; we call it the \emph{proposed system} (\cref{app:selection}, \cref{tab:selection}).
+Nested CV, which charges each candidate for its own configuration search, lowers every estimate; the proposed system falls to \CandCFiveNested{} $\pm$ \CandCFiveNestedSE{} (SE) and is the only candidate still above Dense-256 (\cref{app:selection}, \cref{tab:nested}).
 
 \paragraph{Dev (single evaluation).}
-Proposed (final) reaches nDCG@10 \PropDev{}, against \DenseDev{} for Dense-256 and \SFiveDev{} $\pm$ \SFiveDevSD{} for S5 (\cref{tab:main}; \cref{app:full}, \cref{fig:main}).
+The proposed system reaches nDCG@10 \PropDev{}, against \DenseDev{} for \densesys{} and \SFiveDev{} $\pm$ \SFiveDevSD{} for \ltrprior{} (\cref{tab:main}; \cref{app:full}, \cref{fig:main}).
 In the primary family (\cref{tab:primary}) it is above Dense-256 by \PropVsDenseDelta{} (95\% CI [\PropVsDenseLo, \PropVsDenseHi], $p_\text{Holm}$ = \PropVsDensePHolm{}).
-It is also above S5 by \PropVsSFiveDelta{}; win/tie/loss counts and the other primary comparisons are in \cref{tab:primary} and \cref{app:full}.
+It is also above \ltrprior{} by \PropVsSFiveDelta{}; win/tie/loss counts and the other primary comparisons are in \cref{tab:primary} and \cref{app:full}.
 In the secondary family (\cref{app:full}, \cref{tab:secondary}), \NSecondarySig{} of \NSecondary{} comparisons are significant after Holm correction.
-Proposed (final) is within \PropVsEOneMiniDelta{} of zero-shot MiniLM reranking of the dense top 100 (E1), \PropVsCFourDelta{} of C4 and \PropVsPriorSysDelta{} of the A3-v0 system, and none of these differences is significant.
+It is above zero-shot MiniLM reranking of the dense top 100 by \PropVsEOneMiniDelta{} and above \ltrce{} by \PropVsCFourDelta{}.
+It is below the exploratory \explsys{} system ($\Delta$ \PropVsPriorSysDelta{}, $p_\text{Holm}$ = \PropVsPriorSysPHolm{}).
+None of these three differences is significant.
 
 \paragraph{Per domain and per metric.}
-Proposed (final) is above Dense-256 in all three domains, while S5 beats it only in workplace (\cref{tab:main}; \cref{app:full}, \cref{fig:domains}).
+The proposed system is above \densesys{} in all three domains, while \ltrprior{} beats it only in workplace (\cref{tab:main}; \cref{app:full}, \cref{fig:domains}).
 Recall@10, MAP@10 and MRR give the same order as nDCG@10; sign counts, variance and subgroups are in \cref{app:full}.
 

@@ -22,10 +22,10 @@ from src.a3.core import ROOT  # noqa: E402
 from src.a3.results_a3h import LABELS, load_dev  # noqa: E402
 from src.a3.results_a3h import LABELS as _LABELS  # noqa: E402
 
-# Display names: the earlier A3 package is our own team's exploratory iteration "A3-v0" (internal CSV labels unchanged).
-LABELS = dict(_LABELS, PriorTeamA3_system="A3-v0 system", FT_BGE_hardneg="A3-v0 FT-BGE",
-              CE_MiniLM_k20_prior="A3-v0 CE-MiniLM@20", CE_BGE_k20_prior="A3-v0 CE-BGE@20",
-              Dense512="A3-v0 Dense-512", BM25_clean="A3-v0 BM25-Clean")
+# Display names come from the paper's tables (tables_a3h.NAME) so figures and tables agree
+# (internal CSV labels unchanged). LaTeX-free plain strings only.
+from src.a3.tables_a3h import NAME as _NAME  # noqa: E402
+LABELS = dict(_LABELS, **_NAME)
 
 FIG = ROOT / "outputs" / "a3" / "hybrid" / "figures"
 RES = ROOT / "outputs" / "a3" / "hybrid" / "results"
@@ -56,7 +56,7 @@ def save(fig, name, caption):
 
 
 def fig_pipeline():
-    """Pipeline of Proposed (final) and where the non-selected candidates branch off (schematic; no numbers)."""
+    """Pipeline of the proposed system and where the non-selected candidates branch off (schematic; no numbers)."""
     from matplotlib.patches import FancyBboxPatch
     alpha = json.loads((ROOT / "outputs/a3/selection/selection.json").read_text(encoding="utf-8"))["chosen_config"]["alpha"]
     pool = pd.read_csv(RES / "efficiency.csv").pool_pairs_per_query.iloc[0]
@@ -91,9 +91,9 @@ def fig_pipeline():
     arrow(72.6, 6.5, 76.1, 13)
     arrow(89.1, 15, 92.6, 15)
     save(fig, "fig_pipeline",
-         "Pipeline of Proposed (final). Candidates come from the union of the BM25 and dense top-100 lists; the "
+         "Pipeline of the proposed Dense+CE interpolation. Candidates come from the union of the BM25 and dense top-100 lists; the "
          "frozen dense score and the zero-shot MiniLM cross-encoder logit are min-max normalised per query and "
-         "interpolated with α chosen by corrected train-CV. The non-selected candidates C1–C4 rerank the "
+         "interpolated with α chosen by corrected train-CV. The non-selected LTR candidates rerank the "
          "same pool with LightGBM LambdaRank.")
 
 
@@ -133,7 +133,7 @@ def fig_main(dev, mt):
     save(fig, "fig_main_results",
          "Dev nDCG@10 (macro over quant, law, workplace; 32 queries). Points: mean over seeds 42–46 for seeded "
          "systems, single run for deterministic ones; bars: 95% domain-stratified bootstrap CI over queries "
-         "(10,000 resamples). Orange: Proposed (final); grey squares: A3-v0 runs (our earlier iteration; re-scored; selection possibly "
+         "(10,000 resamples). Orange: proposed; grey squares: Expl. runs (our exploratory iteration; re-scored; selection possibly "
          "dev-informed); dashed: frozen Dense-256.")
 
 
@@ -195,8 +195,8 @@ def fig_forest(sig):
     ax.grid(axis="y", visible=False)
     save(fig, "fig_ablation_forest",
          "Ablations: paired Δ macro nDCG@10 on dev (32 queries) with 95% domain-stratified bootstrap CI; seeded "
-         "variants use per-query means over seeds 42–46. Blue: A2-design ablations vs S5 retrained in the A3 harness; "
-         "orange: variants of Proposed (final). * = p_Holm < 0.05 (secondary family, sign-flip permutation test).")
+         "variants use per-query means over seeds 42–46. Blue: ablations of LTR-27 (prior), retrained in the current "
+         "harness; orange: variants of the proposed system. * = p_Holm < 0.05 (secondary family, sign-flip permutation test).")
 
 
 def fig_learning():
@@ -210,7 +210,7 @@ def fig_learning():
             g = df[df.system == s].groupby("frac")[col].agg(["mean", "std"])
             x = g.index * 73 if title == "Dev" else g.index * 73 * 0.8
             ax.errorbar(x, g["mean"], yerr=g["std"], color=SYS_COL[s], marker="o", ms=3.5, capsize=2, lw=1.5,
-                        label=s if s == "S5" else "C4 (S5 + MiniLM features)")
+                        label=LABELS[s])
         ax.axhline(dense, color=INK2, ls="--", lw=0.8, label="Dense-256 (frozen, no training)")
         ax.set_title(title)
         ax.set_xlabel("# training queries" + ("" if title == "Dev" else " (per fold)"))
@@ -218,7 +218,7 @@ def fig_learning():
     h, l = axs[0].get_legend_handles_labels()
     fig.legend(h, l, loc="outside lower center", ncol=3)
     save(fig, "fig_learning_curve",
-         "A8 learning curve: 25/50/75/100% of the training queries (domain-stratified), 3 subsamples × 5 seeds "
+         "Learning curve: 25/50/75/100% of the training queries (domain-stratified), 3 subsamples × 5 seeds "
          "(100%: 1 × 5). Points: mean; bars: SD over subsamples × seeds. Dashed: frozen Dense-256 (no training).")
 
 
@@ -239,7 +239,7 @@ def fig_scatter(dev):
     axs[0].set_ylabel("System nDCG@10")
     axs[1].legend(loc="lower right")
     save(fig, "fig_per_query_scatter",
-         "Per-query dev nDCG@10 (32 queries) of S5 (mean over 5 seeds) and Proposed (final) against Dense-256. "
+         "Per-query dev nDCG@10 (32 queries) of LTR-27 (prior; mean over 5 seeds) and the proposed system against Dense-256. "
          "Above the diagonal = better than dense. The hollow circle at the origin marks queries where both score 0.")
 
 
@@ -247,19 +247,20 @@ def fig_errors():
     c = pd.read_csv(ROOT / "outputs/a3/hybrid/errors/error_counts.csv")
     c = c[c.domain == "all"].set_index("system").loc[["Dense256", "Proposed (final)", "S5"]]
     cats = ["E-RECALL", "E-RANK", "E-VOCAB", "E-TRUNC", "E-NOTATION", "E-TEMPORAL"]
-    fig, ax = plt.subplots(figsize=(W1, 1.8))
+    fig, ax = plt.subplots(figsize=(W1, 2.1))
     x = np.arange(len(cats))
     w = 0.26
     for i, s in enumerate(c.index):
-        ax.bar(x + (i - 1) * w, c.loc[s, cats], w * 0.92, color=SYS_COL["proposed_final" if "Prop" in s else s], label="Proposed (final)" if "Prop" in s else LABELS.get(s, s),
-               edgecolor="white", linewidth=0.5)
+        ax.bar(x + (i - 1) * w, c.loc[s, cats], w * 0.92, color=SYS_COL["proposed_final" if "Prop" in s else s],
+               label="Proposed" if "Prop" in s else LABELS.get(s, s), edgecolor="white", linewidth=0.5)
     ax.set_xticks(x, cats, rotation=25, ha="right")
     ax.set_ylabel("# failing dev queries")
-    ax.legend(loc="upper right")
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=3, borderaxespad=0.2, handlelength=1.2,
+              columnspacing=1.0)   # outside the axes: never covers a bar
     ax.grid(axis="x", visible=False)
     save(fig, "fig_error_categories",
          "Automatic error categories over failing dev queries (nDCG@10 = 0; 32 queries). Labels can co-occur except "
-         "E-RECALL/E-RANK, which partition the failures. S5: label holds in ≥ 3 of 5 seeds. E-DUP occurred 0 times.")
+         "E-RECALL/E-RANK, which partition the failures. LTR-27 (prior): label holds in ≥ 3 of 5 seeds. E-DUP occurred 0 times.")
 
 
 def fig_shap():
@@ -269,7 +270,7 @@ def fig_shap():
         t = imp[imp.model == m].nsmallest(12, "rank_shap").iloc[::-1]
         ax.barh(t.feature, t.mean_abs_shap_dev, xerr=t.shap_sd_over_seeds, color=col, height=0.7,
                 error_kw={"lw": 0.7, "ecolor": INK2})
-        ax.set_title(m if m == "S5" else "C4 (S5 + MiniLM features)")
+        ax.set_title(LABELS[m])
         ax.set_xlabel("mean |SHAP| on dev pool")
         ax.grid(axis="y", visible=False)
     save(fig, "fig_shap", "Exact TreeSHAP (LightGBM pred_contrib) on the dev union pool, mean |contribution| per "
@@ -289,11 +290,12 @@ def fig_seeds(dev):
         v = metrics.macro(dev[dev.system == s])["macro"]["ndcg10"]
         ax.axhline(v, color=PAL[1] if s == "proposed_final" else INK2, ls=ls, lw=0.9)
         ax.text(-0.45, v + 0.002, LABELS[s], ha="left", va="bottom", fontsize=FS_SMALL, color=INK2)
-    ax.set_xticks(range(len(syss)), ["S5", "C1", "C2", "C3", "C4", "A3-v0\nsystem"])
+    ax.set_xticks(range(len(syss)), ["LTR-27\n(prior)", "LTR-27\n(re-tuned)", "LTR +\ndense init", "Dense /\nLTR",
+                                     "LTR +\nCE feat.", "Expl.\nLGBM-37"], fontsize=FS_SMALL)
     ax.set_ylabel("Dev nDCG@10 (macro)")
     ax.grid(axis="x", visible=False)
     save(fig, "fig_seed_stability", "Seed stability: dev macro nDCG@10 per seed (42–46) for seeded systems; "
-         "horizontal tick = mean. Lines: deterministic Proposed (final) and Dense-256.")
+         "horizontal tick = mean. Lines: deterministic proposed system and Dense-256.")
 
 
 def fig_tradeoff(mt):
@@ -327,7 +329,7 @@ def fig_tradeoff(mt):
 def fig_cv_grid():
     g = pd.read_csv(ROOT / "outputs/a3/cv/a2_grid_old_vs_corrected.csv")
     fig, axs = plt.subplots(1, 2, figsize=(W1, 2.2), sharey=True)   # one full column
-    for ax, col, title in ((axs[0], "old_recomputed", "A2 scoring\n(pool-only judgments)"),
+    for ax, col, title in ((axs[0], "old_recomputed", "Pool-only scoring\n(earlier system)"),
                             (axs[1], "corrected", "Corrected\n(full judgments)")):
         p = g.pivot(index="num_leaves", columns="n_estimators", values=col)
         diff = "old_minus_dense_old" if col == "old_recomputed" else "corrected_minus_dense"
@@ -345,10 +347,11 @@ def fig_cv_grid():
     cb = fig.colorbar(im, ax=axs, orientation="horizontal", shrink=0.8, aspect=30, pad=0.02)
     cb.set_label("CV nDCG@10 − dense (same scoring)")
     save(fig, "fig_cv_grid_old_vs_corrected",
-         "A2 hyperparameter grid (S5, 50 negatives, seed 42) under the A2 CV scoring (left; pool-only qrels, queries "
-         "without in-pool gold dropped) and the corrected CV (right; full official qrels, domain-macro per fold, 73 "
-         "queries). Cell text: CV nDCG@10; colour: difference to frozen Dense-256 under the same scoring (blue = "
-         "better than dense). 3/12 configurations beat dense under the A2 scoring, 0/12 under the corrected one.")
+         "Hyperparameter grid of our earlier system (LTR-27, 50 negatives, seed 42) under its pool-only CV scoring "
+         "(left; pool-only qrels, queries without in-pool gold dropped) and the corrected CV (right; full official "
+         "qrels, domain-macro per fold, 73 queries). Cell text = raw CV nDCG@10; colour = difference from dense under "
+         "the same scoring (blue = better than dense). 3/12 configurations beat dense under pool-only scoring, 0/12 "
+         "under the corrected one.")
 
 
 def main():

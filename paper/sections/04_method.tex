@@ -2,7 +2,7 @@
 \label{sec:method}
 \begin{figure*}[t]\centering
 \includegraphics[width=\textwidth]{figures/fig_pipeline.pdf}
-\caption{Pipeline of Proposed (final). The frozen dense score and the zero-shot MiniLM cross-encoder logit are min-max normalised per query and interpolated with $\alpha$ = \PropAlpha{}, chosen by corrected train-CV. The non-selected candidates C1--C4 rerank the same pool with LightGBM LambdaRank.}
+\caption{Pipeline of the proposed system (\propsys{}). The frozen dense score and the zero-shot MiniLM cross-encoder logit are min-max normalised per query and interpolated with $\alpha$ = \PropAlpha{}, chosen by corrected train-CV. The non-selected learning-to-rank candidates rerank the same pool with LightGBM LambdaRank.}
 \label{fig:pipeline}
 \end{figure*}
 
@@ -18,26 +18,28 @@ For any score $s$ over $D_q$,
 \label{eq:minmax}
 \end{equation}
 
-\paragraph{Feature-based reranking (C1 = S5).}
-The A2 reranker describes each pair $(q,d)$ with 27 features: 5 dense (score, rank, normalised score, pool indicators), 7 lexical (BM25, TF-IDF cosine, Jaccard overlap, reciprocal ranks), 4 for length and 11 temporal (years in query and document, year overlap and distance, range coverage).
+\paragraph{Feature-based reranking (LTR-27).}
+The learning-to-rank (LTR) reranker of our earlier system describes each pair $(q,d)$ with 27 features: 5 dense (score, rank, normalised score, pool indicators), 7 lexical (BM25, TF-IDF cosine, Jaccard overlap, reciprocal ranks), 4 for length and 11 temporal (years in query and document, year overlap and distance, range coverage).
 We train a LightGBM LambdaRank model \citep{lightgbm} with a capped number of sampled negatives per query.
 LambdaRank \citep{burges2010ranknet} optimises nDCG through pairwise gradients (\cref{app:env}).
+We use two versions with the same 27 features: \ltrprior{} keeps the hyperparameters of our earlier system, chosen by its pool-only CV, and \ltrtuned{} re-selects them by corrected CV (\cref{sec:setup}).
+They are different systems (dev nDCG@10 \SFiveDev{} and \COneDev{}).
 
-\paragraph{Dense-anchored reranking (C2).}
-C2 starts boosting from the dense score instead of zero, so the trees learn a correction to it:
+\paragraph{Dense-anchored reranking (\ltrinit{}).}
+This candidate starts boosting from the dense score instead of zero, so the trees learn a correction to it:
 \begin{equation}
-f_\text{C2}(q,d) = \lambda\,\tilde s_\text{dense}(q,d) + \sum_{t=1}^{T} h_t(\mathbf{x}_{qd}),
+f_\text{init}(q,d) = \lambda\,\tilde s_\text{dense}(q,d) + \sum_{t=1}^{T} h_t(\mathbf{x}_{qd}),
 \label{eq:c2}
 \end{equation}
 where $\lambda\,\tilde s_\text{dense}$ is passed to LightGBM as \texttt{init\_score} and $h_t$ are the trees. With $T = 0$ it returns the dense ranking.
 
-\paragraph{Interpolation with the reranker (C3).}
-C3 scores $f_\text{C3} = \alpha\,\tilde s_\text{dense} + (1-\alpha)\,\tilde s_\text{C1}$. Setting $\alpha = 1$ gives back dense retrieval, so C3 can fall back to it.
+\paragraph{Interpolation with the reranker (\ltrinterp{}).}
+This candidate scores $f_\text{interp} = \alpha\,\tilde s_\text{dense} + (1-\alpha)\,\tilde s_\text{LTR}$, where $s_\text{LTR}$ is the score of \ltrtuned{}. Setting $\alpha = 1$ gives back dense retrieval, so it can fall back to it.
 
-\paragraph{Cross-encoder features (C4).}
-C4 is C1 plus cross-encoder features: the raw logit and its per-query min-max, z-score and rank, for MiniLM, BGE-reranker or both.
+\paragraph{Cross-encoder features (\ltrce{}).}
+This candidate is \ltrtuned{} plus cross-encoder (CE) features: the raw logit and its per-query min-max, z-score and rank, for MiniLM, BGE-reranker or both.
 
-\paragraph{Proposed (final) (C5).}
+\paragraph{Proposed: dense and cross-encoder interpolation (\propsys{}).}
 The selected candidate ranks the pool by
 \begin{equation}
 f(q,d) = \alpha\,\tilde s_\text{dense}(q,d) + (1-\alpha)\,\tilde s_\text{CE}(q,d),

@@ -3,15 +3,15 @@
 \centering
 \footnotesize
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{8.6cm}S[table-format=3.0]@{}}
+\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{5.6cm}S[table-format=3.0]@{}}
 \toprule
-ID & Model & Search space & {\#configs} \\
+Candidate & Model & Search space & {\#configs} \\
 \midrule
-C1 & LambdaRank, 27 features & trees \{50, 100, 200\} $\times$ leaves \{7, 15, 31\} $\times$ negatives \{25, 50, all\} & 27 \\
-C2 & LambdaRank + dense \texttt{init\_score} & C1 grid $\times$ $\lambda \in$ \{0.5, 1.0, 2.0, 5.0\} & 108 \\
-C3 & dense / C1 interpolation & C1 grid $\times$ $\alpha \in \{0.0, 0.1, \ldots, 1.0\}$ & 297 \\
-C4 & LambdaRank + CE features & C1 grid $\times$ CE set \{minilm, bge, both\} & 81 \\
-C5 & dense / CE interpolation & CE model \{minilm, bge\} $\times$ $\alpha \in \{0.0, 0.1, \ldots, 1.0\}$ & 22 \\
+LTR-27 (re-tuned) & LambdaRank, 27 features & trees \{50, 100, 200\} $\times$ leaves \{7, 15, 31\} $\times$ negatives \{25, 50, all\} & 27 \\
+LTR + dense init & LambdaRank + dense \texttt{init\_score} & LTR-27 grid $\times$ $\lambda \in$ \{0.5, 1.0, 2.0, 5.0\} & 108 \\
+Dense / LTR interp. & dense / LTR-27 interpolation & LTR-27 grid $\times$ $\alpha \in \{0.0, 0.1, \ldots, 1.0\}$ & 297 \\
+LTR + CE features & LambdaRank + CE features & LTR-27 grid $\times$ CE set \{minilm, bge, both\} & 81 \\
+Dense+CE interp. (proposed) & dense / CE interpolation & CE model \{minilm, bge\} $\times$ $\alpha \in \{0.0, 0.1, \ldots, 1.0\}$ & 22 \\
 \bottomrule
 \end{tabular}
 \caption{Search spaces of the trained candidates, fixed in advance (corrected train-CV, seed 42 per configuration; the selected configuration of each candidate is then averaged over seeds 42--46). \#configs = number of configurations searched.}
