@@ -13,6 +13,8 @@
 \usepackage{array}
 \usepackage{siunitx}
 \sisetup{detect-weight=true, table-number-alignment=center, table-align-text-after=false, input-symbols={<}, retain-explicit-plus=true}
+% acl.sty already loads caption; set 10pt captions here (reloading it with options would clash)
+\captionsetup{font=10pt,skip=6pt}   % "10pt" is acl.sty's caption font; \small would give 9pt here
 \usepackage{xurl}
 \usepackage{placeins}
 \usepackage{enumitem}
@@ -55,11 +57,16 @@ The query texts come from the Stack Exchange network (CC BY-SA 4.0) as distribut
 
 \appendix
 \crefalias{section}{appendix}
-% Appendix opening: new page, one full-width heading, two-column layout below it.
-\clearpage
-\twocolumn[{\centering\Large\bfseries Appendices\par\vspace{0.5em}
-  \normalsize\mdseries These appendices give supporting details. The main paper
-  (Sections~\ref{sec:intro}--\ref{sec:conclusion}) is self-contained.\par\vspace{1em}}]
+% Appendix opening: an in-column heading right after the References (no page or column break).
+% \FloatBarrier flushes earlier floats; \suppressfloats[t] keeps appendix floats from the top of this page,
+% i.e. above the heading or among the References.
+\FloatBarrier
+\vspace{1.5em}
+{\centering{\large\bfseries Appendices\par}\vspace{0.5em}
+  These appendices give supporting details. The main paper
+  (Sections~\ref{sec:intro}--\ref{sec:conclusion}) is self-contained.\par}
+\vspace{0.5em}
+\suppressfloats[t]
 % Appendix section headings read "Appendix A: Title" (sections only; subsections keep "A.1").
 \makeatletter
 \def\section@cntformat{Appendix~\thesection:\enspace}

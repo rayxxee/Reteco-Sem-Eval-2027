@@ -1,4 +1,4 @@
-# BibTeX verification (2026-12-08)
+# BibTeX verification (2026-12-08; changed entries re-verified 2026-12-09)
 
 Each entry in `refs.bib` was checked by fetching its record: authors (in order), title, year and venue. DBLP refused automated access (an "access denied" page), so where no arXiv or ACL Anthology page settles an entry, OpenAlex (`api.openalex.org/works?search=…`) or Crossref (`api.crossref.org/works?query.bibliographic=…`) was used.
 
@@ -6,11 +6,11 @@ Each entry in `refs.bib` was checked by fetching its record: authors (in order),
 |---|---|---|
 | bright | https://arxiv.org/abs/2407.12883; OpenAlex W4406058578 (ICLR 2025) | **fixed**: 15 authors (was 5 + "others"), and the venue is ICLR 2025 (was "NeurIPS 2024") |
 | reasonir | https://arxiv.org/abs/2504.20595; https://ai.meta.com/research/publications/reasonir-training-retrievers-for-reasoning-tasks/ | **fixed**: 11 authors (was "Shao and others"); re-checked 2026-12-09: no verified venue (a COLM 2025 claim could not be confirmed), stays arXiv |
-| rankr1 | camera-ready PDF https://cs.uwaterloo.ca/~jimmylin/publications/Zhuang_etal_SIGIR2026_RankR1.pdf (ACM reference line); arXiv:2503.06034 | **updated 2026-12-09**: published at SIGIR 2026 (DOI 10.1145/3805712.3809961); the published author list has 7 authors (adds Zheng Yao and Shuai Wang) |
+| rankr1 | https://api.crossref.org/works/10.1145/3805712.3809961 (Crossref record for the DOI); arXiv:2503.06034 is the 2025 preprint (5 authors) | **verified 2026-12-09**: SIGIR '26 (49th ACM SIGIR, Melbourne), pp. 4419–4425, DOI 10.1145/3805712.3809961, 7 authors in the published order (adds Zheng Yao and Shuai Wang); pages added. The ACM DL page (HTTP 403) and DBLP (bot block) could not be read automatically |
 | topiocqa | https://aclanthology.org/2022.tacl-1.27/ | OK; DOI added |
-| timeqa | https://neurips.cc/virtual/2021/29880; https://datasets-benchmarks-proceedings.neurips.cc/paper/2021 | **updated 2026-12-09**: verified in the NeurIPS 2021 Datasets and Benchmarks proceedings (vol. 1); now cited there instead of arXiv |
-| tempo | https://aclanthology.org/2026.emnlp-main.291.bib | **updated 2026-12-09**: published at EMNLP 2026 (pp. 6657–6709); title as in the Anthology ("TEMPO: Realistic Multi-Domain Benchmark …", without "A") |
-| recor | https://aclanthology.org/2026.findings-acl.129.bib | **updated 2026-12-09**: verified in Findings of ACL 2026 (pp. 2688–2723); authors unchanged |
+| timeqa | https://datasets-benchmarks-proceedings.neurips.cc/paper_files/paper/2021/hash/1f0e3dad99908345f7439f8ffabdffc4-Abstract-round2.html | **verified 2026-12-09**: NeurIPS 2021 Datasets and Benchmarks Track, vol. 1; title and the 3 authors match (the page prints "William Yang Wang" twice, a site duplicate) |
+| tempo | https://aclanthology.org/2026.emnlp-main.291/ ; https://aclanthology.org/2026.emnlp-main.291.bib | **verified 2026-12-09**: EMNLP 2026, Budapest, pp. 6657–6709; title, 4 authors and DOI `10.18653/2026.emnlp-main.291` exactly as in the Anthology .bib |
+| recor | https://aclanthology.org/2026.findings-acl.129/ ; https://aclanthology.org/2026.findings-acl.129.bib | **verified 2026-12-09**: Findings of ACL 2026, San Diego, pp. 2688–2723; title, 5 authors and DOI 10.18653/v1/2026.findings-acl.129 match |
 | bm25 | OpenAlex W4251326898 (SIGIR '94, Springer, pp. 232–241) | OK; second author given as "S. Walker", as in the record; DOI added |
 | bge_models | https://arxiv.org/abs/2309.07597; OpenAlex W4400531953 | **fixed**: the title is "C-Pack: Packed Resources For General Chinese Embeddings"; 6 authors (was 4, one of them wrong); venue SIGIR 2024, pp. 641–649 |
 | lightgbm | OpenAlex W2768348081 (NeurIPS 30) | **fixed**: pages removed, because the sources disagree (3146–3154 before vs 3108–3116 in a duplicate record) |

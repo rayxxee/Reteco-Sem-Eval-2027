@@ -48,8 +48,9 @@ CAPTIONS = {}
 
 def save(fig, name, caption):
     # no bbox_inches="tight": the saved canvas keeps exactly the printed size (constrained layout fits it)
-    fig.savefig(FIG / f"{name}.pdf")
-    fig.savefig(FIG / f"{name}.png", dpi=200)
+    # no background rectangle: transparent PDF for the paper, white PNG for previews
+    fig.savefig(FIG / f"{name}.pdf", transparent=True)
+    fig.savefig(FIG / f"{name}.png", dpi=200, facecolor="white")
     plt.close(fig)
     CAPTIONS[name] = caption
 
@@ -64,7 +65,7 @@ def fig_pipeline():
     ax.set_ylim(2, 28)
     ax.axis("off")
 
-    def box(x, y, w, h, text, fc="#f4f4f4", ec=INK2, bold=False):
+    def box(x, y, w, h, text, fc="white", ec=INK2, bold=False):
         ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.4,rounding_size=1.2", fc=fc, ec=ec, lw=0.8))
         ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=FS_SMALL, color=INK,
                 fontweight="bold" if bold else "normal", linespacing=1.25)
