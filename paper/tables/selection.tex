@@ -5,7 +5,7 @@
 \setlength{\tabcolsep}{3.0pt}
 \begin{tabular}{@{}lS[table-format=1.4]S[table-format=1.4]S[table-format=1.4]@{\hspace{3\tabcolsep}}S[table-format=1.4]S[table-format=1.4]S[table-format=+1.4]S[table-format=3.0]@{\hspace{3\tabcolsep}}S[table-format=+1.4]@{}}
 \toprule
-Candidate & {\begin{tabular}[b]{@{}c@{}}CV \\ (seed avg.)\end{tabular}} & {\begin{tabular}[b]{@{}c@{}}Seed \\ SD\end{tabular}} & {\begin{tabular}[b]{@{}c@{}}CV \\ (seed 42)\end{tabular}} & {\begin{tabular}[b]{@{}c@{}}Nested \\ CV\end{tabular}} & {SE} & {\begin{tabular}[b]{@{}c@{}}Selection \\ cost\end{tabular}} & {\begin{tabular}[b]{@{}c@{}}Grid \\ size\end{tabular}} & {\begin{tabular}[b]{@{}c@{}}$\Delta$ vs \\ Dense-256\end{tabular}} \\
+Candidate & {\begin{tabular}[b]{@{}c@{}}CV \\ (seed avg.)\end{tabular}} & {\begin{tabular}[b]{@{}c@{}}Seed \\ SD\end{tabular}} & {\begin{tabular}[b]{@{}c@{}}CV \\ (seed 42)\end{tabular}} & {\begin{tabular}[b]{@{}c@{}}Nested \\ CV\end{tabular}} & {SE} & {\begin{tabular}[b]{@{}c@{}}Selection \\ cost\end{tabular}} & {\begin{tabular}[b]{@{}c@{}}Nested \\ grid size\end{tabular}} & {\begin{tabular}[b]{@{}c@{}}$\Delta$ vs \\ Dense-256\end{tabular}} \\
 \midrule
 Dense+CE interp. (proposed) & 0.2748 & {--} & 0.2748 & 0.2557 & 0.0366 & -0.0192 & 22 & +0.0488 \\
 LTR + CE features & 0.2465 & 0.0175 & 0.2661 & 0.2188 & 0.0242 & -0.0277 & 24 & +0.0205 \\
@@ -16,7 +16,7 @@ LTR-27 (re-tuned) & 0.2126 & 0.0094 & 0.2252 & 0.1885 & 0.0207 & -0.0241 & 27 & 
 Dense-256 (frozen) & 0.2261 & {--} & 0.2261 & 0.2261 & 0.0326 & +0.0000 & 0 & {--} \\
 \bottomrule
 \end{tabular}
-\caption{Selection on corrected train-CV only (no dev): CV (seed avg.) is the selection criterion, with its sample SD over seeds 42--46; CV (seed 42) is the single-seed score used inside the nested CV; Nested CV chooses each candidate's configuration inside every outer training fold (seed 42; reduced grids for LTR + dense init and LTR + CE features), so it includes the cost of selection; SE over the 5 outer folds; Selection cost = Nested CV $-$ CV (seed avg.); Grid size = configurations searched; $\Delta$ vs Dense-256 = CV (seed avg.) $-$ \DenseCV{}.}
+\caption{Selection on corrected train-CV only (no dev): CV (seed avg.) is the selection criterion, with its sample SD over seeds 42--46; CV (seed 42) is the single-seed score used inside the nested CV; Nested CV chooses each candidate's configuration inside every outer training fold (seed 42; reduced grids for LTR + dense init and LTR + CE features), so it includes the cost of selection; SE over the 5 outer folds; Selection cost = Nested CV $-$ CV (seed avg.); Nested grid size = configurations searched per outer fold in the nested CV (selection CV used the full grids of \cref{tab:grids}; the nested CV used reduced grids for two candidates); $\Delta$ vs Dense-256 = CV (seed avg.) $-$ \DenseCV{}.}
 \label{tab:selection}
 \label{tab:nested}
 \end{table*}

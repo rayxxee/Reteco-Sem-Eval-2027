@@ -2,7 +2,8 @@
 \label{sec:discussion}
 \paragraph{Strongest finding.}
 \emph{We observe} that a pretrained cross-encoder interpolated with dense scores improves on frozen dense retrieval, while a feature-based LambdaRank trained on \NTrainQueries{} queries does not.
-Two sources of evidence agree: the single dev evaluation (\cref{tab:primary}) and corrected train-CV, where the proposed system leads \densesys{} by \SelCFiveVsDenseDelta{}, with the same sign in all three domains.
+Two sources of evidence agree: the single dev evaluation (\cref{tab:primary}) and corrected train-CV, where the proposed system leads \densesys{} with the same sign in all three domains.
+The lead is \SelCFiveVsDenseDelta{} as the paired-bootstrap point estimate (domain-macro mean of the pooled out-of-fold per-query differences; 95\% CI [\SelCFiveVsDenseLo, \SelCFiveVsDenseHi]) and \CandCFiveMinusDense{} as the difference of fold-averaged CV scores (\cref{tab:selection}); the two averages weight queries differently.
 \emph{We think} that with so little supervision the trees learn non-transferable shortcuts, such as non-monotone uses of the dense rank and document length.
 The cross-encoder instead brings relevance knowledge from MS MARCO, with no task supervision.
 

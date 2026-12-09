@@ -156,6 +156,9 @@ def selection():
     for _, r in st.iterrows():
         c = r.candidate
         put(f"Cand{cs(c)}CVSeedAvg", r.cv_seedavg, ".4f")
+        # fold-averaged CV minus fold-averaged dense CV (Table 7 last column); differs from the paired-bootstrap
+        # point estimate SelCFiveVsDenseDelta (domain-macro mean of pooled out-of-fold per-query differences)
+        put(f"Cand{cs(c)}MinusDense", r.minus_dense, "+.4f")
         if c in nested.index:
             put(f"Cand{cs(c)}Nested", nested.loc[c, "nested_cv"], ".4f")
             put(f"Cand{cs(c)}NestedSE", nested.loc[c, "nested_se"], ".4f")

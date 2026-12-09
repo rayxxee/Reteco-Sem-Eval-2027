@@ -229,7 +229,9 @@ def abl_cells(abl, sig):
     out = {}
     for _, r in abl.iterrows():
         v = r.verdict.split(" (")[0]
-        short = VERDICT.get(v) or ("inactive" if "(" in r.verdict else "inconclusive")
+        # "inactive" only when a coverage explanation is given; a dev/CV sign disagreement is "inconclusive"
+        cov_note = "(" in r.verdict and "signs disagree" not in r.verdict
+        short = VERDICT.get(v) or ("inactive" if cov_note else "inconclusive")
         ref = "P_final" if r.ablation.startswith("P_") else "S5_ref"
         out[r.ablation] = dict(r=r, short=short, p=pval(p.get((r.ablation, ref), float("nan"))))
     return out
@@ -337,12 +339,12 @@ def t_selection(macros):
             Col("S", "+1.4"), Col("S", "3.0"), Col("S", "+1.4", gap=True)]
     write("selection.tex", cols, ["Candidate", stack("CV", "(seed avg.)"), stack("Seed", "SD"),
                                   stack("CV", "(seed 42)"), stack("Nested", "CV"), "SE", stack("Selection", "cost"),
-                                  stack("Grid", "size"), stack(r"$\Delta$ vs", "Dense-256")], rows,
+                                  stack("Nested", "grid size"), stack(r"$\Delta$ vs", "Dense-256")], rows,
           "Selection on corrected train-CV only (no dev): CV (seed avg.) is the selection criterion, with its "
           "sample SD over seeds 42--46; CV (seed 42) is the single-seed score used inside the nested CV; Nested "
           "CV chooses each candidate's configuration inside every outer training fold (seed 42; reduced grids for "
           "LTR + dense init and LTR + CE features), so it includes the cost of selection; SE over the 5 outer folds; Selection cost = Nested CV "
-          "$-$ CV (seed avg.); Grid size = configurations searched; $\\Delta$ vs Dense-256 = CV (seed avg.) "
+          "$-$ CV (seed avg.); Nested grid size = configurations searched per outer fold in the nested CV (selection CV used the full grids of \\cref{tab:grids}; the nested CV used reduced grids for two candidates); $\\Delta$ vs Dense-256 = CV (seed avg.) "
           "$-$ \\DenseCV{}.", None, wide=True, sep=3.0, labels=("tab:selection", "tab:nested"))
 
 
@@ -356,12 +358,12 @@ def t_perdomain(mt):
         return [NAME[s], str(int(r.n_seeds))] + [sd(r[f"{m}_sd"]) for m in mets]
     cols = [Col("l"), Col("S", "1.0"), Col("S", "1.4", gap="6pt"), Col("S", "1.4"), Col("S", "1.4"),
             Col("S", "1.4", gap="10pt"), Col("S", "1.4"), Col("S", "1.4"), Col("S", "1.4")]
-    pre = [" & & \multicolumn{3}{c}{nDCG@10 per domain} & \multicolumn{4}{c}{Domain-macro} \\\\",
-           "\cmidrule(lr){3-5}\cmidrule(l){6-9}"]
+    pre = [" & & \\multicolumn{3}{c}{nDCG@10 per domain} & \\multicolumn{4}{c}{Domain-macro} \\\\",
+           "\\cmidrule(lr){3-5}\\cmidrule(l){6-9}"]
     write("per_domain_full.tex", cols, ["System", "Seeds", "quant", "law", "workplace", "R@10", "MAP@10", "MRR", "R@100"],
           [row(s) for s in seeded],
           "Seed variability on dev (32 queries): sample SD over seeds of per-domain nDCG@10 and of the domain-macro "
-          "secondary metrics, for the seeded systems only. All means are in \cref{tab:main}; deterministic systems "
+          "secondary metrics, for the seeded systems only. All means are in \\cref{tab:main}; deterministic systems "
           "have no seed SD. The random baseline (5 seeds) scores 0 on every metric. Dev split; test results are not "
           "yet available.", "tab:perdomain", wide=True, sep=4, pre_head=pre)
 
@@ -388,7 +390,7 @@ def t_variance():
     write("variance.tex", cols, ["System", "Seeds", "Seed SD", r"Boot.\ SD", "Ratio"], rows,
           "Variance of dev macro nDCG@10: sample SD over seeds versus the SD of the domain-stratified query "
           "bootstrap (Boot.\\ SD, 10k resamples); Ratio = Boot.\\ SD / Seed SD. Query sampling dominates for every "
-          "seeded system. Proposed = Dense+CE interp.\ (proposed).", "tab:variance", sep=3)
+          "seeded system. Proposed = Dense+CE interp.\\ (proposed).", "tab:variance", sep=3)
 
 
 def t_subgroups():

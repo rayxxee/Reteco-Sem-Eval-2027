@@ -6,7 +6,9 @@
 Each ablation is a variant minus its reference (\cref{tab:ablations}; \cref{app:figures}, \cref{fig:forest}).
 Ablations of the earlier design are compared with \ltrprior{}, retrained in the current harness; ablations of the proposed system are compared with the proposed system.
 Ablation IDs are used only in the tables.
-A component is a \emph{consistent contributor} if the CI excludes 0 and the sign holds in $\geq$2/3 domains and $\geq$4/5 seeds, \emph{weak / suggestive} if the sign holds in most domains and seeds but the CI includes 0, a \emph{negative contributor} if removing it consistently improves the score, and \emph{inconclusive / inactive} if the effect is indistinguishable from 0 and a coverage explanation exists.
+A sign is \emph{stable} if it holds in $\geq$2/3 domains and $\geq$4/5 seeds on dev and the corrected train-CV $\Delta$ has the same sign.
+A component is a \emph{consistent contributor} if the sign is stable and the CI excludes 0, \emph{weak / suggestive} if the sign is stable but the CI includes 0, and a \emph{negative contributor} if removing it improves the score with a stable sign and a CI that excludes 0.
+Otherwise the result is \emph{inconclusive}, or \emph{inactive} when a coverage explanation exists (the features rarely fire).
 The leakage tests passed for every variant.
 
 \paragraph{RQ1: recall, not reranking.}
@@ -18,9 +20,10 @@ H1 is supported.
 \paragraph{RQ2: what the trees use.}
 Without the dense features, \ltrprior{} changes by \AblNoDenseDelta{} on dev, but the CI reaches \AblNoDenseHi{}, so this is weak evidence that the dense signal carries the reranker.
 A tree on the dense features alone stays below \densesys{}: the trees lose information that the raw dense order contains.
-Removing the lexical features helps on dev but hurts in CV, so we draw no conclusion.
+Removing the lexical features helps on dev but hurts in CV, so the result is inconclusive.
 Changing the negative-sampling ratio or switching to a pointwise objective moves the score by less than the minimum detectable effect (MDE), and the seed SDs are smaller than the query-sampling SD.
 In the learning curve (\cref{app:figures}, \cref{fig:learning}), \ltrprior{} rises in corrected CV from \AEightSFiveQuarterCV{} (a quarter of the training queries) to \AEightSFiveFullCV{} (all of them), always below \densesys{}, while \ltrce{} reaches \densesys{} at about half the queries and ends at \AEightCFourFullCV{}.
+On dev (left panel), \ltrprior{} goes from \AEightSFiveQuarterDev{} to \AEightSFiveFullDev{}, below \densesys{} (\DenseDev{}) at every size, and \ltrce{} from \AEightCFourQuarterDev{} to \AEightCFourFullDev{}, above it at every size.
 H2 is supported for the feature-based reranker.
 
 \paragraph{RQ3: temporal features are inactive.}

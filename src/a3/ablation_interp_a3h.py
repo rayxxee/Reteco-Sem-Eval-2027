@@ -56,14 +56,40 @@ def seed_signs(dev, a, b):
     return signs, len(seeds)
 
 
-def verdict(delta, lo, hi, dom_same, seed_same, n_seeds, coverage_note=""):
-    stable = dom_same >= 2 and (n_seeds == 0 or seed_same >= 4)
+def verdict(delta, lo, hi, dom_same, seed_same, n_seeds, coverage_note="", dev_cv_agree=True):
+    """Verdict rules of Sec. 7.1. A sign must hold on dev (>=2/3 domains, >=4/5 seeds) AND agree with the sign of
+    the corrected train-CV delta (we only trust conclusions that hold on both); otherwise the result is inconclusive."""
+    stable_dev = dom_same >= 2 and (n_seeds == 0 or seed_same >= 4)
+    stable = stable_dev and dev_cv_agree
     excl = lo > 0 or hi < 0
     if excl and stable:
         return "consistent contributor" if delta < 0 else "negative contributor"
     if stable:
         return "weak / suggestive"
+    if stable_dev and not dev_cv_agree and not coverage_note:
+        coverage_note = "dev and CV signs disagree"
     return "inconclusive / inactive" + (f" ({coverage_note})" if coverage_note else "")
+
+
+def rederive_verdicts():
+    """Re-apply verdict() to the numbers already stored in ablation_table.csv (no retraining, no new runs)."""
+    path = OUT / "ablation_table.csv"
+    t = pd.read_csv(path, float_precision="round_trip")
+    old = t.verdict.copy()
+
+    def one(r):
+        note = r.verdict[r.verdict.index("(") + 1:-1] if r.verdict.startswith("inconclusive / inactive (") else ""
+        if note == "dev and CV signs disagree":
+            note = ""
+        n = 0 if r.seeds_same_sign == "deterministic" else int(str(r.seeds_same_sign).split("/")[1])
+        seed_same = 0 if n == 0 else int(str(r.seeds_same_sign).split("/")[0])
+        return verdict(r.delta_dev_macro, r.ci_lo, r.ci_hi, int(str(r.domains_same_sign).split("/")[0]), seed_same, n,
+                       note, bool(r.same_sign_dev_cv))
+    t["verdict"] = t.apply(one, axis=1)
+    for a, o, v in zip(t.ablation, old, t.verdict):
+        if o != v:
+            print(f"verdict changed: {a}: {o[:40]} -> {v[:60]}")
+    t.to_csv(path, index=False)
 
 
 def coverage(tr, dv):
@@ -147,7 +173,8 @@ def main():
                "delta_cv": cv_d, "same_sign_dev_cv": bool(np.sign(cv_d) == main_sign),
                "domains_same_sign": f"{dom_same}/3", "seeds_same_sign": f"{seed_same}/{n}" if n else "deterministic",
                "per_domain": "; ".join(f"{d} {v:+.3f}" for d, v in da.items()),
-               "verdict": verdict(r.delta_macro, r.ci_lo, r.ci_hi, dom_same, seed_same, n, note)}
+               "verdict": verdict(r.delta_macro, r.ci_lo, r.ci_hi, dom_same, seed_same, n, note,
+                                  bool(np.sign(cv_d) == main_sign))}
         if a.startswith("A5") or a == "P_densepool":
             pool = {"A5a_pool_bm25at50": "bm25@50", "A5b_pool_dense100": "dense@100", "P_densepool": "dense@100"}[a]
             rr = recall[(recall.domain == "macro")].set_index(["split", "pool"]).recall
@@ -166,4 +193,5 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    rederive_verdicts() if "--verdicts-only" in sys.argv else main()
