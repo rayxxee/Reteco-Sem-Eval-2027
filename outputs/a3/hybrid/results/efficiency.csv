@@ -1,0 +1,7 @@
+system,stage,hardware,train_s_full,latency_ms_per_query,model_bytes,trainable_params,params_note,latency_ms_per_query_dense100,ms_per_pair,peak_ram_mb_process,pool_pairs_per_query
+S5,LightGBM rerank (union pool),CPU,0.42593630007468164,3.815125000983244,173911.0,1550,number of leaf values,,,223.6,192.1875
+C4,LightGBM rerank (union pool),CPU,0.36700870003551245,4.035365622257814,89975.0,750,number of leaf values,,,223.6,192.1875
+Proposed (final),interpolation (union pool),CPU,0.0,2.8853750009147916,0.0,0,alpha only (chosen by CV),,,223.6,192.1875
+cross-encoder minilm,CE scoring,Colab Tesla T4,0.0,1256.3296875,,22714113,frozen pretrained (HF safetensors metadata),653.7,7.123,223.6,192.1875
+cross-encoder bge,CE scoring,Colab Tesla T4,0.0,5910.534375,,278044931,frozen pretrained (HF safetensors metadata),3075.4,31.995,223.6,192.1875
+Dense-256 (bge-small),query encoding + corpus index,n/a,,,,33360512,TODO(human): not measurable locally without torch,,,223.6,192.1875

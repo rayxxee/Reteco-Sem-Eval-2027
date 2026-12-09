@@ -1,0 +1,6 @@
+name: smoke_cv_dense256
+kind: cv_reference
+reference: dense256
+folds: data/splits/train_cv_folds.csv
+qrels: full official train qrels
+aggregation: domain-macro within fold; mean, sample SD (ddof=1) and SE over 5 folds

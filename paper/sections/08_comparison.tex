@@ -1,0 +1,7 @@
+\section{Comparison with Relevant Work}
+\label{sec:comparison}
+
+Of the external numbers (\cref{tab:external} in the appendix), only the official RETECO BM25 baseline is directly comparable: it scores \OfficialBMDevMacro{} on dev over our three domains.
+TEMPO \citep{tempo} uses all queries and the corpus before deduplication, so we do not rank against it; BRIGHT, ReasonIR, TimeQA and RECOR are not comparable.
+The interpolation step itself costs \LatInterp{}\,ms per query on a CPU.
+The end-to-end cost is dominated by MiniLM cross-encoder scoring, about \LatCEMiniUnion{}\,s per query on a T4 GPU for the union pool (\cref{tab:efficiency,fig:tradeoff} in the appendix).

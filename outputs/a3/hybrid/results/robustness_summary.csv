@@ -1,0 +1,11 @@
+comparison,source,n,positive,negative
+C4 vs Dense256,cv,20,11,9
+C4 vs Dense256,dev,80,55,20
+S5 vs Dense256,cv,80,18,61
+S5 vs Dense256,dev,80,14,65
+proposed_final vs C4,cv,24,19,5
+proposed_final vs C4,dev,96,64,32
+proposed_final vs Dense256,cv,16,14,2
+proposed_final vs Dense256,dev,16,16,0
+proposed_final vs S5,cv,96,93,3
+proposed_final vs S5,dev,96,96,0

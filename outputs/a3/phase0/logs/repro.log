@@ -1,0 +1,22 @@
+[ok] baselines (0.2s)
+[ok] bm25_rerun (153.7s)
+[ok] recall_ceilings (0.1s)
+[ok] rerankers (11.6s)
+C:\Users\user\Downloads\ass3\Reteco-Sem-Eval-2027\.venv\Lib\site-packages\sklearn\utils\validation.py:2691: UserWarning: X does not have valid feature names, but LGBMRanker was fitted with feature names
+  warnings.warn(
+C:\Users\user\Downloads\ass3\Reteco-Sem-Eval-2027\.venv\Lib\site-packages\sklearn\utils\validation.py:2691: UserWarning: X does not have valid feature names, but LGBMRanker was fitted with feature names
+  warnings.warn(
+C:\Users\user\Downloads\ass3\Reteco-Sem-Eval-2027\.venv\Lib\site-packages\sklearn\utils\validation.py:2691: UserWarning: X does not have valid feature names, but LGBMRanker was fitted with feature names
+  warnings.warn(
+C:\Users\user\Downloads\ass3\Reteco-Sem-Eval-2027\.venv\Lib\site-packages\sklearn\utils\validation.py:2691: UserWarning: X does not have valid feature names, but LGBMRanker was fitted with feature names
+  warnings.warn(
+C:\Users\user\Downloads\ass3\Reteco-Sem-Eval-2027\.venv\Lib\site-packages\sklearn\utils\validation.py:2691: UserWarning: X does not have valid feature names, but LGBMRanker was fitted with feature names
+  warnings.warn(
+[ok] cv_qrels_diagnostic (4.5s)
+[ok] existing_a3 (0.6s)
+[ok] existing_a3_6dom (0.3s)
+
+rows=256  checked=251  pass=251  fail=0
+Empty DataFrame
+Columns: [system, seed, metric, domain, claimed, reproduced, abs_delta]
+Index: []

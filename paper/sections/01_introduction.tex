@@ -1,0 +1,31 @@
+\section{Introduction and Research Questions}
+\label{sec:intro}
+Suppose someone asks what happened to their options on a fund that was halted in 2022.
+A retriever that matches topics returns pages about option exercise and fund halts, many of them on topic but about an older rule or another market.
+The TEMPO benchmark \citep{tempo} collects such questions from Stack Exchange and pairs them with web documents that support the reasoning.
+SemEval-2027 RETECO sub-track~1a asks systems to rank these documents for the whole question.
+
+Our earlier system for this task (``Prior LTR'', for learning to rank) reranked a BM25/dense candidate pool with a LightGBM LambdaRank model on 27 hand-crafted features, some of them temporal, and reported that it matched or beat frozen dense retrieval in cross-validation (CV).
+An audit later showed that this CV had scored each held-out query only against the judged documents inside its candidate pool.
+We therefore repeated the comparison under a corrected protocol fixed in advance and committed to version control: tuning and selection on train only, the selection frozen in version control, and one evaluation on the development (dev) split.
+
+\paragraph{Research questions and hypotheses.}
+We committed all hypotheses to version control before any dev evaluation (commits in \cref{app:repro}).
+\begin{description}[style=unboxed,leftmargin=1em,itemsep=1pt,topsep=2pt]
+\item[RQ1 (candidates).] How much of the final quality does first-stage recall set? \emph{H1: recall dominates; a BM25@50 pool cripples any reranker, and the union pool is about equal to the dense-only pool.}
+\item[RQ2 (supervised reranking).] Can LambdaRank trained on \NTrainQueries{} queries beat frozen dense retrieval? \emph{H2: no reliable gain; the gap shrinks with more queries, and a dense anchor removes most of the loss.}
+\item[RQ3 (temporal features).] Do surface-year features help? \emph{H3: no measurable effect, since they are almost never active (an effect may exist on queries with a year).}
+\item[RQ4 (context length).] Does encoding more of long documents help? \emph{H4: only where gold documents are long (workplace).} (Not tested; see Limitations.)
+\item[RQ5 (failure modes).] Which failures can we count, and how do they differ by domain? (Exploratory; taxonomy fixed before inspection.)
+\item[RQ6 (pretrained signals).] Does interpolating dense and zero-shot cross-encoder scores improve on frozen dense retrieval? \emph{H6: yes, without any task supervision beyond the interpolation weight.}
+\end{description}
+
+\paragraph{Contributions.}
+All results are on the official dev split, used once; the frozen system goes to the official test phase.
+\begin{enumerate}[leftmargin=2em,itemsep=0pt,topsep=2pt]
+\item[(a)] Evidence that pool-only CV scoring reverses the reranker-versus-dense conclusion: \GridOldBeatDense{}/\GridN{} configurations beat dense retrieval under it, \GridCorrBeatDense{}/\GridN{} under the full judgments (\cref{fig:grid}).
+\item[(b)] A coverage analysis showing that surface-year temporal features are inactive on this data (\cref{sec:ablation}).
+\item[(c)] A dataset artefact, found with an error taxonomy fixed before inspection: documents from the query's own Stack Exchange thread fill many top-10 slots (\cref{sec:data,sec:ablation}).
+\item[(d)] A controlled comparison of feature-based learning to rank, frozen dense retrieval and zero-shot cross-encoder signals on identical pools, folds and metrics, with the selection made on corrected train-CV and frozen in version control before the single dev evaluation (\cref{sec:setup,sec:results}). The interpolation that wins is not a new method.
+\item[(e)] A reproducibility package: every reported number is generated from committed outputs (\cref{app:repro}).
+\end{enumerate}

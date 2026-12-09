@@ -1,0 +1,25 @@
+\section{Discussion}
+\label{sec:discussion}
+\paragraph{Strongest finding.}
+\emph{We observe} that a pretrained cross-encoder interpolated with dense scores improves on frozen dense retrieval, while a feature-based LambdaRank trained on \NTrainQueries{} queries does not.
+Two sources of evidence agree: the single dev evaluation (\cref{tab:primary}) and corrected train-CV, where the proposed system leads \densesys{} with the same sign in all three domains.
+The lead is \SelCFiveVsDenseDelta{} as the paired-bootstrap point estimate (domain-macro mean of the pooled out-of-fold per-query differences; 95\% CI [\SelCFiveVsDenseLo, \SelCFiveVsDenseHi]) and \CandCFiveMinusDense{} as the difference of fold-averaged CV scores (\cref{tab:selection}); the two averages weight queries differently.
+\emph{We think} that with so little supervision the trees learn non-transferable shortcuts, such as non-monotone uses of the dense rank and document length.
+The cross-encoder instead brings relevance knowledge from MS MARCO, with no task supervision.
+
+\paragraph{Which design choices mattered.}
+First-stage recall mattered most when it was low (the BM25@50 pool; \cref{sec:ablation}).
+Among rerankers, the source of the relevance signal mattered more than the learner: cross-encoder features closed most of the gap between LambdaRank (\ltrce{}) and dense retrieval, and the training-free interpolation (\propsys{}) went past it.
+Most of the gain comes from the cross-encoder itself; zero-shot MiniLM reranking is not significantly different from the proposed system on dev.
+We do not claim the interpolation as a new method; the contribution is the controlled comparison and the corrected protocol that exposes the reversal.
+
+\paragraph{Negative and unexpected results.}
+Surprisingly, our earlier system (\ltrprior{}) is below \densesys{} on dev and in CV, contrary to what we reported for it before.
+The temporal features are inactive (\cref{sec:ablation}), so year matching does not address the ``temporal'' part of the task.
+The larger BGE-reranker (\ParamsCEBge{}M parameters) is worse than MiniLM, both zero-shot and inside the interpolation, and Expl.\ Dense-512 beats \densesys{} on dev but not in corrected CV (\cref{tab:main,tab:ablations}).
+Restricting the proposed system to the Dense@100 pool scores slightly higher on dev (not significant); we saw this only after the freeze and kept the frozen system.
+Methodologically, pool-only CV scoring inflated dense retrieval and reversed the reranker-versus-dense comparison (\cref{fig:grid}); scoring held-out queries against the full judgments fixes this at no cost.
+
+\paragraph{Next steps.}
+The union pool holds only \RecallDevUnionQuant{} of the quant gold documents, so first-stage recall is the binding limit.
+Next come query rewriting for mathematical notation, longer document context, temporal signals beyond surface years (resolving relative expressions such as ``after the reform'' to dates), cross-encoder fine-tuning with temporal hard negatives under grouped CV, more of the 13 domains, and a second annotator plus a check of the same-thread documents with the organisers.

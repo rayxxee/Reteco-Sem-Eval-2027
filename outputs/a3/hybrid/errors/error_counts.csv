@@ -1,0 +1,13 @@
+system,domain,n_queries,fails,E-RECALL,E-RANK,E-RANK-demoted,E-NOTATION,E-VOCAB,E-TRUNC,E-TEMPORAL,E-DUP
+Dense256,law,11,3,0,3,0,0,2,0,0,0
+Dense256,quant,10,7,4,3,0,1,5,0,1,0
+Dense256,workplace,11,4,3,1,0,0,3,4,0,0
+Proposed (final),law,11,3,0,3,0,0,2,0,0,0
+Proposed (final),quant,10,6,4,2,0,1,4,0,1,0
+Proposed (final),workplace,11,3,2,1,0,0,2,3,0,0
+S5,law,11,4,0,4,1,0,2,0,0,0
+S5,quant,10,8,4,4,1,2,6,0,1,0
+S5,workplace,11,5,2,3,1,0,3,4,0,0
+Dense256,all,32,14,7,7,0,1,10,4,1,0
+Proposed (final),all,32,12,6,6,0,1,8,3,1,0
+S5,all,32,17,6,11,3,2,11,4,1,0

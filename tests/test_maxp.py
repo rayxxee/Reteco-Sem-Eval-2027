@@ -13,6 +13,7 @@ COLAB_DIR = ROOT / "data" / "processed" / "a2" / "colab"
 DOMAINS = ["quant", "law", "workplace"]
 
 
+@pytest.mark.skipif(not COLAB_DIR.exists(), reason="Colab MaxP embeddings absent (data/processed/a2/colab)")
 def test_maxp_no_chunks_equals_dense256():
     """
     Assert that for all documents with no chunks, MaxP cosine score equals

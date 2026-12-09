@@ -1,0 +1,69 @@
+\section{Ablation and Error Analysis}
+\label{sec:ablation}
+\input{tables/ablations}
+
+\subsection{Ablations}
+Each ablation is a variant minus its reference (\cref{tab:ablations}; \cref{app:figures}, \cref{fig:forest}).
+Ablations of the earlier design are compared with \ltrprior{}, retrained in the current harness; ablations of the proposed system are compared with the proposed system.
+Ablation IDs are used only in the tables.
+A sign is \emph{stable} if it holds in $\geq$2/3 domains and $\geq$4/5 seeds on dev and the corrected train-CV $\Delta$ has the same sign.
+A component is a \emph{consistent contributor} if the sign is stable and the CI excludes 0, \emph{weak / suggestive} if the sign is stable but the CI includes 0, and a \emph{negative contributor} if removing it improves the score with a stable sign and a CI that excludes 0.
+Otherwise the result is \emph{inconclusive}, or \emph{inactive} when a coverage explanation exists (the features rarely fire).
+The leakage tests passed for every variant.
+
+\paragraph{RQ1: recall, not reranking.}
+Replacing the union pool with the BM25 top 50 costs \AblPoolBMFiftyDelta{} on dev; it is the only consistent contributor, and the cause is coverage rather than reranking.
+The BM25@50 pool holds \RecallDevBmTwoFiveFiveZeroMacro{} of the dev gold documents, against \RecallDevUnionMacro{} for the union (\cref{app:figures}, \cref{fig:recall}).
+Swapping the union for the dense top-100 pool makes no difference for \ltrprior{} or for the proposed system.
+H1 is supported.
+
+\paragraph{RQ2: what the trees use.}
+Without the dense features, \ltrprior{} changes by \AblNoDenseDelta{} on dev, but the CI reaches \AblNoDenseHi{}, so this is weak evidence that the dense signal carries the reranker.
+A tree on the dense features alone stays below \densesys{}: the trees lose information that the raw dense order contains.
+Removing the lexical features helps on dev but hurts in CV, so the result is inconclusive.
+Changing the negative-sampling ratio or switching to a pointwise objective moves the score by less than the minimum detectable effect (MDE), and the seed SDs are smaller than the query-sampling SD.
+In the learning curve (\cref{app:figures}, \cref{fig:learning}), \ltrprior{} rises in corrected CV from \AEightSFiveQuarterCV{} (a quarter of the training queries) to \AEightSFiveFullCV{} (all of them), always below \densesys{}, while \ltrce{} reaches \densesys{} at about half the queries and ends at \AEightCFourFullCV{}.
+On dev (left panel), \ltrprior{} goes from \AEightSFiveQuarterDev{} to \AEightSFiveFullDev{}, below \densesys{} (\DenseDev{}) at every size, and \ltrce{} from \AEightCFourQuarterDev{} to \AEightCFourFullDev{}, above it at every size.
+H2 is supported for the feature-based reranker.
+
+\paragraph{RQ3: temporal features are inactive.}
+Removing the 11 temporal features changes \ltrprior{} by \AblNoTemporalDelta{}.
+Even on the \AThirteenDevN{} dev queries that contain a year, \ltrprior{} scores \AThirteenDevSFive{} with them and \AThirteenDevNoTemporal{} without (\AThirteenCvN{} CV queries: \AThirteenCvSFive{} vs \AThirteenCvNoTemporal{}).
+Year overlap is rare (\cref{sec:data}), and the range features never fire.
+H3 is supported, but as an inactivity result, not as evidence that temporal information is useless.
+
+\paragraph{Components of the proposed system.}
+Dropping the dense anchor ($\alpha = 0$) and replacing MiniLM by BGE-reranker both lower the score; the effects are suggestive and not significant after Holm correction.
+Interactions, coverage readings and feature importances are in \cref{app:figures}.
+
+\subsection{Error analysis}
+We committed the taxonomy before inspecting any example (\cref{app:repro}). The automatic categories (E-RECALL, E-RANK, E-VOCAB, E-TRUNC, E-NOTATION, E-TEMPORAL, E-DUP) are defined in \cref{app:figures}; the manual ones (E-ANNOT, E-MULTIHOP) were labelled in two passes against written criteria (\cref{app:manual}).
+
+\paragraph{Counts.}
+\densesys{} fails (nDCG@10 = 0) on \FailsDense{} of \NDevQueries{} dev queries, \ltrprior{} on \FailsSFive{} and the proposed system on \FailsProp{} (\cref{fig:errors}; \cref{app:figures}, \cref{tab:errors}).
+Quant has the most failures for every system (\FailsDenseQuant{}, \FailsSFiveQuant{} and \FailsPropQuant{} of 10).
+Of the failures of the proposed system, \ErrPropRECALL{} are E-RECALL, which no reranker can fix.
+The extra failures of \ltrprior{} are all ranking errors (E-RANK); in \ErrSFiveRANKDemoted{} of them it pushed gold out of the dense top 10.
+E-TEMPORAL occurs \ErrPropTEMPORAL{} time and E-DUP never.
+
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{figures/fig_error_categories.pdf}
+\caption{Automatic error categories of failing dev queries (nDCG@10 = 0; \ltrprior{}: label in $\geq$3 of 5 seeds).}\label{fig:errors}\end{figure}
+
+\paragraph{Regressions.}
+\ltrprior{} scores below \densesys{} on \RegSFiveN{} dev queries.
+Per-query TreeSHAP (Shapley additive explanations; \citealp{lundberg2017shap}) on the gold document versus the documents ranked above it puts a dense feature among the top three negative contributions in \RegSFiveDenseTopThree{} of them and \texttt{len\_doc} in \RegSFiveLenDocTopThree{} (first in \RegSFiveLenDocTopOne{}). The trees thus use the dense signal non-monotonically and penalise some gold documents for their length.
+The proposed system is below \densesys{} on \RegPropN{} queries.
+Its score gap between a gold document and a false positive splits exactly into a dense and a cross-encoder term (\cref{sec:method}); in the larger regression the cross-encoder term favours the false positive by \RegPropCETerm{}, against \RegPropDenseTerm{} for the dense term (Example 3).
+In the per-query plot (\cref{app:figures}, \cref{fig:scatter}), \ltrprior{} loses mostly where dense retrieval was already good, while the proposed system lies on or above the diagonal for all but these \RegPropN{} queries.
+
+\paragraph{Representative examples.}
+Titles are quoted, documents paraphrased (\cref{sec:data}); more examples are in \cref{app:examples}.
+\begin{enumerate}[leftmargin=*,itemsep=1pt,topsep=2pt]
+\item \emph{Success (workplace, 194500\_1197): ``How can I stay relevant in the Network Engineering space if I took a 2 year gap?''} \densesys{} has none of the gold pages (skills network engineers must keep up) in its top 10; the proposed system brings one in, because the cross-encoder matches the skill-maintenance intent that the embedding of this long post dilutes.
+\item \emph{Failure, possible missing judgment (quant, 79564\_1066): ``Subpar Results of Historical Portfolio Optimization with Few Assets.''} The gold is a generic definition of portfolio optimisation; the top prediction, which blames small estimation samples for poor optimised portfolios, was rated relevant in both passes (E-RANK + E-ANNOT).
+\item \emph{Regression (law, 106440\_824): ``Could a husband force a paternity test and divorce in 1940s New York?''} The gold is a historical account of blood-test evidence in divorce cases; the top prediction restates the question, and the cross-encoder term moves the best gold from rank \RegPropGoldRankDense{} down to \RegPropGoldRankProp{}.
+\end{enumerate}
+
+\paragraph{Dataset artefacts.}
+Some judgments may be missing: \ManualFPRelevant{} of the \ManualFPN{} top-3 false positives of the proposed system look relevant (E-ANNOT), and same-thread documents fill \ThreadTopTenProp{} of its top-10 slots on dev.
+Removing them post hoc raises every system and leaves the order of systems unchanged (\cref{app:manual}).

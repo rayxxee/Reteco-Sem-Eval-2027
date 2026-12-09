@@ -1,0 +1,18 @@
+\section{Related Work}
+\label{sec:related}
+BRIGHT \citep{bright} showed that retrievers built for keyword or semantic matching degrade sharply when the link between a question and its evidence needs reasoning.
+ReasonIR \citep{reasonir} trains retrievers on synthetic reasoning-intensive data, and Rank-R1 \citep{rankr1} uses reinforcement learning to make LLM rerankers reason before ranking.
+Both rely on large models. We ask how far a small team gets on a CPU with frozen, small pretrained models and \NTrainQueries{} labelled queries.
+
+TimeQA \citep{timeqa} studies questions whose answer depends on a time anchor, but as reading comprehension over a given passage.
+TEMPO \citep{tempo} moves temporal intent into reasoning-intensive retrieval across 13 Stack Exchange domains and is the source of the RETECO data.
+Conversational and multi-turn retrieval \citep{topiocqa,recor} is covered by other RETECO sub-tracks; we only rank documents for the whole query.
+
+Feature-based learning to rank is usually LambdaMART \citep{burges2010ranknet}, here in LightGBM \citep{lightgbm}.
+Cross-encoders instead read query and document together \citep{nogueira2019passage}, and distilled models such as MiniLM \citep{wang2020minilm}, fine-tuned on MS MARCO \citep{msmarco}, are cheap enough to score a 100-document pool.
+Dense bi-encoders \citep{reimers2019sbert,bge_models} encode the two sides separately, and BM25 \citep{bm25} is still the lexical reference.
+Sparse and dense rankings are often combined by reciprocal rank fusion \citep{cormack2009rrf} or by score interpolation; our selected system is a per-query normalised interpolation.
+
+Pooled judgments are incomplete, which biases the scores of systems that retrieve unjudged documents \citep{zobel1998,buckley2004}.
+For significance we use paired randomisation tests \citep{smucker2007}, as is usual in IR, with bootstrap intervals \citep{efron1979} and Holm correction \citep{holm1979}.
+We found no study that compares supervised feature-based reranking with zero-shot pretrained relevance signals for temporally grounded retrieval under a protocol fixed before any dev evaluation, or that measures how a common CV-scoring shortcut changes that comparison.

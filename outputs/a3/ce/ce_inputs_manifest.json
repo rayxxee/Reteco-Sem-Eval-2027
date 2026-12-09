@@ -1,0 +1,23 @@
+{
+  "content_sha256": "655d4af2c598113bd058dbc60eb272d95218740949bc2745846f991a8a374761",
+  "n_pairs": {
+    "train": 13882,
+    "dev": 6150
+  },
+  "n_queries": {
+    "train": 73,
+    "dev": 32
+  },
+  "n_docs": 10277,
+  "text": "HTML tags stripped, whitespace collapsed, first 4000 characters (prior-team clean_text)",
+  "models": {
+    "minilm": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+    "bge": "BAAI/bge-reranker-base"
+  },
+  "max_length": 512,
+  "truncation": "longest_first",
+  "score": "raw logit (no activation)",
+  "source": "A2 union pool data/processed/a2/features_{train,dev}.parquet; no labels included",
+  "bundle_sha256": "7ce0b2ea22f82126031f68739ec0f7f97c9a3ffcc9de80209172600246bdf14d",
+  "bundle_mb": 6.54
+}

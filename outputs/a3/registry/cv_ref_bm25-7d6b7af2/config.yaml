@@ -1,0 +1,4 @@
+name: cv_ref_bm25
+kind: cv_reference
+reference: bm25
+folds: data/splits/train_cv_folds.csv

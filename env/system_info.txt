@@ -1,0 +1,10 @@
+python 3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]
+platform Windows-11-10.0.26300-SP0
+machine AMD64
+processor Intel64 Family 6 Model 142 Stepping 12, GenuineIntel
+logical_cpus 8 physical_cpus 4
+ram_gb 16.94
+gpu none (CPU-only; Colab T4 used in A2 for encoding)
+git_commit 87f8f96e738eedf85b7d75195ab4c9a7b1cee905
+data_hf_revision c21e10ba8aa60eaa201f60fc4604364469c5ec17
+starter_kit_commit 069fd1bc88ae5f480f5e9c82986803624f295438

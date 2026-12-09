@@ -1,0 +1,17 @@
+================================================================================
+EXTRACTING 27 CANDIDATE FEATURES (Zero Data Leakage Guard)
+================================================================================
+Loading corpus and fitting TF-IDF on QUANT corpus...
+Loading corpus and fitting TF-IDF on LAW corpus...
+Loading corpus and fitting TF-IDF on WORKPLACE corpus...
+
+Extracting features for TRAIN split...
+  Saved TRAIN feature matrix (13882, 31) to C:\Users\user\Downloads\ass3\Reteco-Sem-Eval-2027\data\processed\a2\features_train.parquet
+Extracting features for DEV split...
+  Saved DEV feature matrix (6150, 31) to C:\Users\user\Downloads\ass3\Reteco-Sem-Eval-2027\data\processed\a2\features_dev.parquet
+
+================================================================================
+FEATURE EXTRACTION SUMMARY & LABEL DISTRIBUTION
+================================================================================
+  Train Split: 13,882 candidate pairs | Positives: 141 (1.02%) | Negatives: 13,741
+  Dev Split: 6,150 candidate pairs | Positives: 53 (0.86%) | Negatives: 6,097

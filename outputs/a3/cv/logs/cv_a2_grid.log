@@ -1,0 +1,15 @@
+[2026-12-07T19:51:37+00:00] run cv_a2_grid-1f5a725e-s42 started; config sha256 1f5a725ee701088484093a88027eddd062807b370f49ba7f0186570c1727c544
+[2026-12-07T19:51:45+00:00] A2 grid {'n_estimators': 50, 'num_leaves': 7, 'max_negatives': 50}: old=0.28996 corrected=0.21283
+[2026-12-07T19:51:48+00:00] A2 grid {'n_estimators': 50, 'num_leaves': 15, 'max_negatives': 50}: old=0.30082 corrected=0.22089
+[2026-12-07T19:51:52+00:00] A2 grid {'n_estimators': 50, 'num_leaves': 31, 'max_negatives': 50}: old=0.30257 corrected=0.21848
+[2026-12-07T19:51:55+00:00] A2 grid {'n_estimators': 100, 'num_leaves': 7, 'max_negatives': 50}: old=0.28060 corrected=0.20663
+[2026-12-07T19:51:57+00:00] A2 grid {'n_estimators': 100, 'num_leaves': 15, 'max_negatives': 50}: old=0.28777 corrected=0.20945
+[2026-12-07T19:52:00+00:00] A2 grid {'n_estimators': 100, 'num_leaves': 31, 'max_negatives': 50}: old=0.29901 corrected=0.21680
+[2026-12-07T19:52:04+00:00] A2 grid {'n_estimators': 200, 'num_leaves': 7, 'max_negatives': 50}: old=0.26234 corrected=0.18890
+[2026-12-07T19:52:07+00:00] A2 grid {'n_estimators': 200, 'num_leaves': 15, 'max_negatives': 50}: old=0.28904 corrected=0.20893
+[2026-12-07T19:52:13+00:00] A2 grid {'n_estimators': 200, 'num_leaves': 31, 'max_negatives': 50}: old=0.30188 corrected=0.21740
+[2026-12-07T19:52:18+00:00] A2 grid {'n_estimators': 400, 'num_leaves': 7, 'max_negatives': 50}: old=0.27554 corrected=0.19634
+[2026-12-07T19:52:24+00:00] A2 grid {'n_estimators': 400, 'num_leaves': 15, 'max_negatives': 50}: old=0.26702 corrected=0.19572
+[2026-12-07T19:52:28+00:00] A2 grid {'n_estimators': 400, 'num_leaves': 31, 'max_negatives': 50}: old=0.29762 corrected=0.21607
+[2026-12-07T19:52:29+00:00] finished in 51.35s
+cv_a2_grid-1f5a725e-s42: CV nDCG@10 = 0.22089 (sample SD 0.05554, SE 0.02484, k=5 folds)

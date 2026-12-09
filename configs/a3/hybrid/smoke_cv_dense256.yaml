@@ -1,0 +1,9 @@
+# Phase 1 smoke test: corrected train-CV of the frozen Dense-256 reference ranking.
+# Train data only. Regression anchor: Phase 0 cv_qrels_diagnostic.json
+# full_qrels_macro_by_domain.mean = 0.22609.
+name: smoke_cv_dense256
+kind: cv_reference
+reference: dense256
+folds: data/splits/train_cv_folds.csv
+qrels: full official train qrels
+aggregation: domain-macro within fold; mean, sample SD (ddof=1) and SE over 5 folds
