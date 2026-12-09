@@ -55,5 +55,15 @@ The query texts come from the Stack Exchange network (CC BY-SA 4.0) as distribut
 
 \appendix
 \crefalias{section}{appendix}
+% Appendix opening: new page, one full-width heading, two-column layout below it.
+\clearpage
+\twocolumn[{\centering\Large\bfseries Appendices\par\vspace{0.5em}
+  \normalsize\mdseries These appendices give supporting details. The main paper
+  (Sections~\ref{sec:intro}--\ref{sec:conclusion}) is self-contained.\par\vspace{1em}}]
+% Appendix section headings read "Appendix A: Title" (sections only; subsections keep "A.1").
+\makeatletter
+\def\section@cntformat{Appendix~\thesection:\enspace}
+\renewcommand{\@seccntformat}[1]{\@ifundefined{#1@cntformat}{\csname the#1\endcsname\quad}{\csname #1@cntformat\endcsname}}
+\makeatother
 \input{sections/appendix}
 \end{document}
