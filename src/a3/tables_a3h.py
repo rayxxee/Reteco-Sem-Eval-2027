@@ -209,7 +209,7 @@ def sig_row(r, a=None, b=None):
 def t_primary(sig):
     rows = [sig_row(r) for _, r in sig[sig.family == "primary"].iterrows()]
     write("significance_primary.tex", SIG_COLS, SIG_HEAD, rows,
-          "Primary family of paired tests on the dev split (32 queries; pre-registered, Holm-corrected). $\\Delta$ = difference in domain-macro nDCG@10; CI = domain-stratified bootstrap (10k); "
+          "Primary family of paired tests on the dev split (32 queries; family fixed in advance, Holm-corrected). $\\Delta$ = difference in domain-macro nDCG@10; CI = domain-stratified bootstrap (10k); "
           "$p_\\text{Holm}$: two-sided sign-flip permutation test (10k); W/T/L = wins/ties/losses; 0/0 = ties where "
           "both score 0; $d_z$ = paired effect size; MDE$_{80}$ = minimum detectable effect at 80\\% power. Test "
           "results are not yet available.",
@@ -306,7 +306,7 @@ def t_grids():
              str(len(C.CE_MODELS) * len(C.C5_ALPHAS))]]
     cols = [Col("l"), Col("l"), Col("p", width="8.6cm"), Col("S", "3.0")]
     write("grids.tex", cols, ["ID", "Model", "Search space", r"\#configs"], rows,
-          "Pre-registered search spaces of the trained candidates (corrected train-CV, seed 42 per configuration; "
+          "Search spaces of the trained candidates, fixed in advance (corrected train-CV, seed 42 per configuration; "
           "the selected configuration of each candidate is then averaged over seeds 42--46). \\#configs = number "
           "of configurations searched.", "tab:grids", wide=True)
 
@@ -427,7 +427,7 @@ def t_ablations_full(a):
                                        r"$p_\text{Holm}$", r"$\Delta$ CV", stack("Same sign", "dom., seeds", align="l"),
                                        "Verdict"],
           grouped(ABL_GROUPS, row, "ADD"),
-          r"Ablations, full version of \cref{tab:ablations}, with the core of each pre-registered hypothesis, the dev "
+          r"Ablations, full version of \cref{tab:ablations}, with the core of each hypothesis committed in advance, the dev "
           r"and CV differences, and the number of domains and of seeds with the same sign as the macro $\Delta$ "
           r"(P-variants are deterministic: --). The full hypothesis wording is in \texttt{ablation\_table.csv}.", None,
           wide=True, sep=2.5)
@@ -456,7 +456,7 @@ def t_errors():
           "gold longer than 256 subwords and scored low by dense; NOTAT. = mathematical notation in the query; "
           "TEMP. = year conflict with the top false positive; DUP = near-duplicate of a gold document. RECALL and "
           "RANK partition the failures; the other labels can co-occur. S5: a label counts if it holds in $\\geq$3 "
-          "of 5 seeds. Taxonomy fixed before inspection (commit \\TaxonomyCommit{}).", "tab:errors", wide=True)
+          "of 5 seeds. Taxonomy fixed before inspection (\\cref{app:repro}).", "tab:errors", wide=True)
 
 
 def t_external(mt):

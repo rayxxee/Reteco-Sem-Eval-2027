@@ -9,7 +9,8 @@ A script (\path{consistency_check.py}) checks that the paper, slides and README 
 We do not redistribute the corpus or the dense embeddings, for licence and size reasons.
 The README explains how to download the data (Hugging Face revision \texttt{\EnvDataRevision}) and regenerate the embeddings; the cross-encoder scores come from a Colab notebook and are checked against their content hash (\texttt{\CEScoresHash}).
 For the official test phase, the scoring step of Proposed (final) is a single command (\texttt{src/a3/predict\_final.py}) that reproduces our dev run; pools and cross-encoder scores for new domains come from the documented BM25, encoder and GPU-notebook steps.
-The selection was frozen at commit \SelectionCommit{} and the dev protocol at \ProtocolCommit{}, both before the single dev evaluation.
+The hypotheses and the dev protocol were committed at \ProtocolCommit{}, the selection was frozen at \SelectionCommit{}, both before the single dev evaluation, and the error taxonomy was committed at \TaxonomyCommit{}, before any example was inspected.
+We call this protocol \emph{fixed in advance}; it was committed to our own repository, not registered with an external registry.
 
 \section{Environment and Search Spaces}
 \label{app:env}
@@ -168,13 +169,13 @@ Proposed (final) gives an exact two-term decomposition but no insight into the c
 A3-v0 was an earlier exploratory iteration of this project by our team.
 Its selection used the pool-only CV described in \cref{sec:setup} and early stopping on held-out folds.
 Some design choices (the cross-encoder depth of 20, the final feature groups) were fixed after dev scores had been computed, so its selection was possibly informed by dev results.
-We therefore re-ran selection under the pre-registered protocol and report these systems as comparison points only: the A3-v0 system (a LightGBM reranker on 37 features, including MiniLM cross-encoder features), A3-v0 FT-BGE (bge-small fine-tuned with hard negatives), A3-v0 CE-MiniLM@20 and CE-BGE@20 (cross-encoders over the dense top 20), A3-v0 Dense-512 and A3-v0 BM25-Clean.
+We therefore re-ran selection under the protocol fixed in advance and report these systems as comparison points only: the A3-v0 system (a LightGBM reranker on 37 features, including MiniLM cross-encoder features), A3-v0 FT-BGE (bge-small fine-tuned with hard negatives), A3-v0 CE-MiniLM@20 and CE-BGE@20 (cross-encoders over the dense top 20), A3-v0 Dense-512 and A3-v0 BM25-Clean.
 All were re-scored from their saved runs with our evaluator; where their intermediate files are absent they are not regenerable locally.
 They are in the secondary Holm family and never called proposed.
 
 \section{Manual Error Categories}
 \label{app:manual}
-Both criteria were written and committed before inspection (commit \TaxonomyCommit{}).
+Both criteria were written and committed before inspection (commit in \cref{app:repro}).
 \begin{itemize}
 \item \textbf{E-MULTIHOP}: finding the gold document requires combining at least two distinct pieces of information that no single surface cue gives (a rule plus a date to apply it to, a definition plus a computation, or two documents chained); judged from the query and the gold documents only; yes/no with a one-line reason.
 \item \textbf{E-ANNOT}: each of the top-3 false positives of a failing query is rated \emph{relevant} (it answers the question as well as the gold), \emph{partially} (on topic and useful but incomplete) or \emph{not}, with a one-line reason; the query is labelled E-ANNOT if any of them is rated relevant.

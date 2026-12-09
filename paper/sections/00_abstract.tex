@@ -1,7 +1,7 @@
 \begin{abstract}
 SemEval-2027 RETECO sub-track~1a asks for documents that support temporally grounded, reasoning-intensive questions.
 We work on three of its domains, with only \NTrainQueries{} training queries.
-We pre-registered a choice between feature-based LambdaRank rerankers and interpolations of frozen dense and zero-shot cross-encoder scores, made it by corrected train cross-validation alone, and evaluated on the development split exactly once.
+Under a protocol fixed in advance and committed to version control, we chose between feature-based LambdaRank rerankers and interpolations of frozen dense and zero-shot cross-encoder scores by corrected train cross-validation alone, and evaluated on the development split exactly once.
 The selected system interpolates query-normalised dense and MiniLM cross-encoder scores and reaches nDCG@10 \PropDev{}, against \DenseDev{} for frozen dense retrieval ($\Delta$ \PropVsDenseDelta{}, permutation test, $p_\text{Holm}$ = \PropVsDensePHolm{}).
 The feature-based reranker stays below dense retrieval.
 We also found that scoring cross-validation against pool-only judgments reverses the conclusion of our earlier study: \GridOldBeatDense{} of \GridN{} reranker configurations beat dense retrieval under that protocol, and \GridCorrBeatDense{} under the full judgments.

@@ -1,6 +1,6 @@
 \section{Conclusion and Future Work}
 \label{sec:conclusion}
-Our earlier claim that a feature-based reranker beats frozen dense retrieval does not hold under a corrected, pre-registered protocol; it rested on a CV that scored only judged in-pool documents.
+Our earlier claim that a feature-based reranker beats frozen dense retrieval does not hold under a corrected protocol fixed in advance; it rested on a CV that scored only judged in-pool documents.
 With \NTrainQueries{} training queries, pretrained relevance signals did better than learned feature combinations: a training-free interpolation of dense and zero-shot cross-encoder scores, chosen by train-CV alone, improves on frozen dense retrieval on the dev split (\PropDev{} vs \DenseDev{}).
 Surface temporal features contributed nothing measurable, and candidate recall bounds every reranker.
 Our lesson as a small team is to spend effort on recall and evaluation hygiene before feature engineering.

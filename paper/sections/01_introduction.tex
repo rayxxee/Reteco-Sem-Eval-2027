@@ -7,10 +7,10 @@ SemEval-2027 RETECO sub-track~1a asks systems to rank these documents for the wh
 
 Our earlier system for this task (A2) reranked a BM25/dense candidate pool with a LightGBM LambdaRank model on 27 hand-crafted features, some of them temporal, and reported that it matched or beat frozen dense retrieval in cross-validation (CV).
 An audit later showed that this CV had scored each held-out query only against the judged documents inside its candidate pool.
-We therefore repeated the comparison under a corrected protocol registered in advance: tuning and selection on train only, the selection frozen in version control, and one evaluation on the development (dev) split.
+We therefore repeated the comparison under a corrected protocol fixed in advance and committed to version control: tuning and selection on train only, the selection frozen in version control, and one evaluation on the development (dev) split.
 
 \paragraph{Research questions and hypotheses.}
-We committed all hypotheses before any dev evaluation (commit \ProtocolCommit{}).
+We committed all hypotheses to version control before any dev evaluation (commits in \cref{app:repro}).
 \begin{description}[style=unboxed,leftmargin=1em,itemsep=1pt,topsep=2pt]
 \item[RQ1 (candidates).] How much of the final quality does first-stage recall set? \emph{H1: recall dominates; a BM25@50 pool cripples any reranker, and the union pool is about equal to the dense-only pool.}
 \item[RQ2 (supervised reranking).] Can LambdaRank trained on \NTrainQueries{} queries beat frozen dense retrieval? \emph{H2: no reliable gain; the gap shrinks with more queries, and a dense anchor removes most of the loss.}
@@ -24,7 +24,7 @@ We committed all hypotheses before any dev evaluation (commit \ProtocolCommit{})
 All results are on the official dev split, used once; the frozen system goes to the official test phase.
 \begin{enumerate}[leftmargin=2em,itemsep=0pt,topsep=2pt]
 \item[(a)] A controlled comparison of feature-based learning to rank, frozen dense retrieval and zero-shot cross-encoder signals on identical pools, folds and metrics (\cref{sec:results}).
-\item[(b)] A selection on corrected train-CV, frozen at commit \SelectionCommit{} before the single dev evaluation (\cref{sec:setup}).
+\item[(b)] A selection on corrected train-CV, frozen in version control before the single dev evaluation (\cref{sec:setup}).
 \item[(c)] Evidence that pool-only CV scoring reverses the reranker-versus-dense conclusion (\GridOldBeatDense{}/\GridN{} vs \GridCorrBeatDense{}/\GridN{} configurations above dense; \cref{fig:grid}).
 \item[(d)] A coverage analysis showing that surface-year temporal features are inactive on this data (\cref{sec:ablation}).
 \item[(e)] An error taxonomy fixed before inspection, which also exposed a dataset artefact (same-thread documents).

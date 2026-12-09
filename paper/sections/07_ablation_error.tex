@@ -32,7 +32,7 @@ Dropping the dense anchor ($\alpha = 0$) and replacing MiniLM by BGE-reranker bo
 Interactions, coverage readings and feature importances are in \cref{app:figures}.
 
 \subsection{Error analysis}
-We committed the taxonomy before inspecting any example (commit \TaxonomyCommit{}). The automatic categories (E-RECALL, E-RANK, E-VOCAB, E-TRUNC, E-NOTATION, E-TEMPORAL, E-DUP) are defined in \cref{app:figures}; the manual ones (E-ANNOT, E-MULTIHOP) were labelled in two passes against written criteria (\cref{app:manual}).
+We committed the taxonomy before inspecting any example (\cref{app:repro}). The automatic categories (E-RECALL, E-RANK, E-VOCAB, E-TRUNC, E-NOTATION, E-TEMPORAL, E-DUP) are defined in \cref{app:figures}; the manual ones (E-ANNOT, E-MULTIHOP) were labelled in two passes against written criteria (\cref{app:manual}).
 
 \paragraph{Counts.}
 Dense-256 fails (nDCG@10 = 0) on \FailsDense{} of \NDevQueries{} dev queries, S5 on \FailsSFive{} and Proposed (final) on \FailsProp{} (\cref{fig:errors}; \cref{app:figures}, \cref{tab:errors}).
