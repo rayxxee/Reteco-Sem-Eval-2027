@@ -37,7 +37,7 @@ where $\lambda\,\tilde s_\text{dense}$ is passed to LightGBM as \texttt{init\_sc
 This candidate scores $f_\text{interp} = \alpha\,\tilde s_\text{dense} + (1-\alpha)\,\tilde s_\text{LTR}$, where $s_\text{LTR}$ is the score of \ltrtuned{}. Setting $\alpha = 1$ gives back dense retrieval, so it can fall back to it.
 
 \paragraph{Cross-encoder features (\ltrce{}).}
-This candidate is \ltrtuned{} plus cross-encoder (CE) features: the raw logit and its per-query min-max, z-score and rank, for MiniLM, BGE-reranker or both.
+This candidate is \ltrtuned{} plus cross-encoder (CE) features: the raw logit and its per-query min-max, z-score and rank, for MiniLM, BGE-reranker \citep{bge_models} or both.
 
 \paragraph{Proposed: dense and cross-encoder interpolation (\propsys{}).}
 The selected candidate ranks the pool by

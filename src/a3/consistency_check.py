@@ -109,7 +109,7 @@ def check_refs():
             fail("refs", f"{lab} is never referenced with \\cref")
 
 
-NUM_ALLOW = [r"BY-SA 4\.0", r"<0\.05", r"95\\%", r"80\\%", r"k_1 = 0\.9", r"b = 0\.4", r"v1\.[01]", r"v1\.5", r"0/0"]
+NUM_ALLOW = [r"BY-SA 4\.0", r"<0\.05", r"95\\%", r"80\\%", r"k_1 = 0\.9", r"b = 0\.4", r"k_1 = 1\.2", r"b = 0\.75", r"v1\.[01]", r"v1\.5", r"0/0"]
 
 
 def check_numbers():
@@ -173,7 +173,7 @@ def check_strings():
 def check_testset():
     need = {"sections/00_abstract.tex": r"test set will be released",
             "sections/05_setup.tex": r"official test results are not yet available",
-            "sections/09_discussion.tex": r"test set covers all 13",
+            "sections/11_limitations.tex": r"test set covers all 13",
             "sections/10_conclusion.tex": r"official evaluation window"}
     for rel, pat in need.items():
         if not re.search(pat, (PAPER / rel).read_text(encoding="utf-8")):

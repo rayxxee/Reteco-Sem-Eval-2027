@@ -31,3 +31,20 @@ Each entry in `refs.bib` was checked by fetching its record: authors (in order),
 **Removed:**
 - **abdallah2027reteco:** no SemEval-2027 Task 1 paper exists yet. The arXiv search for "RETECO" found none, and the entry was uncited.
 - **henderson2017mnrl, chen2024bgem3, dai2019maxp:** uncited in the A3 paper, so they were not re-verified and were dropped.
+
+**Added 2026-12-09 (retrievers named in the TEMPO comparison, Appendix F); each checked on the page listed:**
+
+| Key | Source | Note |
+|---|---|---|
+| izacard2021contriever | https://arxiv.org/abs/2112.09118 | arXiv only (no venue on the page) |
+| wang2022e5 | https://arxiv.org/abs/2212.03533 | arXiv only |
+| muennighoff2024gritlm | https://arxiv.org/abs/2402.09906 | arXiv only |
+| su2023instructor | https://aclanthology.org/2023.findings-acl.71/ | Findings ACL 2023, pp. 1102–1121 (Inst-L = INSTRUCTOR-large) |
+| das2025rader | https://arxiv.org/abs/2505.18405 | arXiv only; TEMPO writes "Rader" |
+| sun2025diver | https://arxiv.org/abs/2508.07995 | arXiv only; TEMPO/paper write "DiVeR" |
+
+**Not added (no arXiv ID or Anthology record found):**
+- SFR (SFR-Embedding-Mistral): only a Salesforce AI Research blog post (https://www.salesforce.com/blog/sfr-embedding/) and model card; no paper.
+- Qwen (TEMPO's "Qwen" retriever, presumably gte-Qwen): which checkpoint TEMPO used was not verified; the GTE paper (arXiv 2308.03281) does not mention gte-Qwen.
+- ms-marco-MiniLM-L-6-v2: the model card gives no citation; we keep citing MiniLM (wang2020minilm) and MS MARCO (msmarco).
+- BGE-reranker: its model card asks users to cite C-Pack (arXiv 2309.07597), which we already cite as bge_models (SIGIR 2024 version).

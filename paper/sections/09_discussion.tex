@@ -1,4 +1,4 @@
-\section{Discussion and Limitations}
+\section{Discussion}
 \label{sec:discussion}
 \paragraph{Strongest finding.}
 \emph{We observe} that a pretrained cross-encoder interpolated with dense scores improves on frozen dense retrieval, while a feature-based LambdaRank trained on \NTrainQueries{} queries does not.
@@ -19,15 +19,6 @@ The temporal features are inactive (\cref{sec:ablation}), so year matching does 
 The larger BGE-reranker (\ParamsCEBge{}M parameters) is worse than MiniLM, both zero-shot and inside the interpolation, and Expl.\ Dense-512 beats \densesys{} on dev but not in corrected CV (\cref{tab:main,tab:ablations}).
 Restricting the proposed system to the Dense@100 pool scores slightly higher on dev (not significant); we saw this only after the freeze and kept the frozen system.
 Methodologically, pool-only CV scoring inflated dense retrieval and reversed the reranker-versus-dense comparison (\cref{fig:grid}); scoring held-out queries against the full judgments fixes this at no cost.
-
-\paragraph{Threats to validity.}
-The dev set is small: with \NDevQueries{} queries we cannot resolve differences below the MDE (\cref{tab:primary}), including those to the exploratory-iteration systems.
-We use only 3 of the 13 domains; the test set covers all 13, and dev-to-test gaps are common, so our dev numbers are not estimates of test performance.
-Our manual error labels come from one annotation process in two passes, without inter-annotator agreement.
-Incomplete judgments (\cref{sec:ablation}) likely lower absolute scores; paired comparisons are less affected.
-Many systems share one dev set; the single evaluation, fixed Holm families and train-CV agreement limit but do not remove this risk.
-CPU limits fixed the 3-domain scope and the small encoder; the 512-token and MaxP ablations need GPU re-encoding and were not re-run, so H4 is untested.
-Non-nested CV figures of selected candidates are optimistic (nested values: \cref{tab:nested}).
 
 \paragraph{Next steps.}
 The union pool holds only \RecallDevUnionQuant{} of the quant gold documents, so first-stage recall is the binding limit.

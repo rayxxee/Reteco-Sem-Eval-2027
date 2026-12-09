@@ -113,7 +113,7 @@ The full ablation table restates each hypothesis; \cref{fig:forest} plots the pa
 
 \paragraph{Interactions.}
 With the BM25@50 pool, lexical features mostly describe non-relevant candidates, which fits the unstable sign of the no-lexical ablation.
-Dense features $\times$ context length is untested, since the 512-token variants were not re-run (\cref{sec:discussion}).
+Dense features $\times$ context length is untested, since the 512-token variants were not re-run (see Limitations).
 Restricted to queries with a year, where temporal features can fire, the difference stays within noise on \AThirteenDevN{} queries.
 \paragraph{Effect, variance or coverage?}
 The BM25@50 pool is a \emph{coverage} effect (pool recall changes), the temporal ablations are \emph{inactive} (their features rarely fire), and the pointwise objective and the negative-sampling ratio are within \emph{variance} (\cref{tab:variance}).
@@ -152,6 +152,7 @@ The proposed system differs from them by \PropVsPriorSysDelta{} and \PropVsPrior
 \paragraph{Approximate.}
 TEMPO \citep{tempo} reports nDCG@10 on all queries of each domain and on the corpus before the v1.1 deduplication, so both its query set and its corpus differ from ours.
 Averaged over our three domains, BM25 reaches \TempoBMTFMacro{}, BGE \TempoBGEMacro{}, ReasonIR \TempoReasonIRMacro{} and DiVeR, the best of them, \TempoDiVeRMacro{}.
+The TEMPO retrievers include Contriever \citep{izacard2021contriever}, E5 \citep{wang2022e5}, SBERT \citep{reimers2019sbert}, Inst-L \citep{su2023instructor}, GritLM \citep{muennighoff2024gritlm}, Rader \citep{das2025rader} and DiVeR \citep{sun2025diver}; SFR and Qwen are named as in TEMPO.
 The proposed system falls between the dense and the reasoning-oriented retrievers, but given these differences we do not rank it against them.
 
 \paragraph{Non-comparable.}

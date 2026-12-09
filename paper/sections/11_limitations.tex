@@ -1,0 +1,26 @@
+\section*{Limitations}
+\label{sec:limitations}
+\paragraph{Dev exposure before the protocol.}
+Our exploratory iteration (\cref{app:a3v0}) was evaluated on the dev split before the protocol was fixed.
+Its strongest systems used cross-encoder scores, so our decision to include a dense and cross-encoder interpolation among the candidates may have been informed by dev results.
+The choice among the candidates used train-CV only, and the frozen system was evaluated on dev once, but the candidate set itself was not chosen blind to dev.
+
+\paragraph{Threats to validity.}
+The dev set is small: with \NDevQueries{} queries we cannot resolve differences below the MDE (\cref{tab:primary}), including those to the exploratory-iteration systems.
+We use only 3 of the 13 domains; the test set covers all 13, and dev-to-test gaps are common, so our dev numbers are not estimates of test performance.
+Our manual error labels come from one annotation process in two passes, without inter-annotator agreement.
+Incomplete judgments (\cref{sec:ablation}) likely lower absolute scores; paired comparisons are less affected.
+Many systems share one dev set; the single evaluation, fixed Holm families and train-CV agreement limit but do not remove this risk.
+CPU limits fixed the 3-domain scope and the small encoder; the 512-token and MaxP ablations need GPU re-encoding and were not re-run, so H4 is untested.
+Non-nested CV figures of selected candidates are optimistic (nested values: \cref{tab:nested}).
+
+\paragraph{Weak BM25 baseline.}
+Our BM25 run (\BMTFDev{}) is far below TF-IDF (\TfidfDev{}), the official Lucene BM25 baseline on our three domains (\OfficialBMDevMacro{}) and the BM25 figure reported by TEMPO (\TempoBMTFMacro{}, on all queries of an earlier corpus version).
+It is the starter kit's pure-Python BM25 ($k_1 = 0.9$, $b = 0.4$, no stopword removal, full documents), and our queries are whole posts that still contain HTML paragraph tags; with long queries it ranks very long documents first.
+A BM25 with HTML stripped, stopwords removed and $k_1 = 1.2$, $b = 0.75$ reaches \BMCleanDev{} (Expl.\ BM25-Clean, \cref{tab:main}), so we treat BM25 only as a source of candidates for the union pool, not as a tuned lexical baseline.
+
+\section*{Ethics Statement}
+We use the RETECO data, built from Stack Exchange posts released under CC BY-SA 4.0, and follow its licence.
+Our runs and result files contain only document and query IDs with scores; the README tells users to obtain the corpus from the official Hugging Face release.
+We collected no personal data and recruited no annotators: the authors labelled the error-analysis examples on public posts.
+All training and evaluation ran on one CPU machine, and cross-encoder scoring used a single pass on one Colab GPU (\cref{app:env}).
