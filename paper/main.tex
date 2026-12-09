@@ -11,6 +11,8 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{array}
+\usepackage{siunitx}
+\sisetup{detect-weight=true, table-number-alignment=center, table-align-text-after=false, input-symbols={<}, retain-explicit-plus=true}
 \usepackage{xurl}
 \usepackage{placeins}
 \usepackage{enumitem}
@@ -18,6 +20,7 @@
 \renewcommand{\floatpagefraction}{0.7}\renewcommand{\dblfloatpagefraction}{0.7}
 \usepackage{amsmath,amssymb}
 \usepackage[capitalize,noabbrev]{cleveref}
+\crefname{appendix}{Appendix}{Appendices}\Crefname{appendix}{Appendix}{Appendices}
 
 \input{results_macros}
 
@@ -31,6 +34,7 @@ A Pre-Registered Study on RETECO Temporal Retrieval}
 
 \begin{document}
 \maketitle
+\pagestyle{plain}
 \input{sections/00_abstract}
 \input{sections/01_introduction}
 \input{sections/02_related_work}
@@ -50,5 +54,6 @@ The query texts come from the Stack Exchange network (CC BY-SA 4.0) as distribut
 \bibliography{refs}
 
 \appendix
+\crefalias{section}{appendix}
 \input{sections/appendix}
 \end{document}

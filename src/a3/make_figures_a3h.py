@@ -35,9 +35,10 @@ SYS_COL = {"Dense256": PAL[0], "proposed_final": PAL[1], "S5": PAL[2], "C4": PAL
            "PriorTeamA3_system": PAL[5], "E1_bge": PAL[6]}
 DOM_COL = {"quant": PAL[0], "law": PAL[1], "workplace": PAL[2]}
 INK, INK2, GRID = "#1f1f1f", "#6b6b6b", "#e6e6e6"
-W1, W2 = 3.35, 6.9   # single / double column width (inches)
-plt.rcParams.update({"font.size": 7.5, "axes.titlesize": 8, "axes.labelsize": 7.5, "legend.fontsize": 6.8,
-                     "xtick.labelsize": 6.8, "ytick.labelsize": 6.8, "axes.edgecolor": INK2, "axes.labelcolor": INK,
+W1, W2 = 7.7 / 2.54, 16.0 / 2.54   # ACL \columnwidth / \textwidth (inches): figures are included at 100%
+FS, FS_SMALL = 8, 7   # body text / smallest text in every figure (pt, at printed size)
+plt.rcParams.update({"font.size": FS, "axes.titlesize": FS, "axes.labelsize": FS, "legend.fontsize": FS_SMALL,
+                     "xtick.labelsize": FS_SMALL, "ytick.labelsize": FS_SMALL, "figure.constrained_layout.use": True, "axes.edgecolor": INK2, "axes.labelcolor": INK,
                      "xtick.color": INK2, "ytick.color": INK2, "text.color": INK, "axes.spines.top": False,
                      "axes.spines.right": False, "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.6,
                      "axes.axisbelow": True, "legend.frameon": False, "pdf.fonttype": 42, "font.family": "DejaVu Sans",
@@ -46,8 +47,9 @@ CAPTIONS = {}
 
 
 def save(fig, name, caption):
-    fig.savefig(FIG / f"{name}.pdf", bbox_inches="tight")
-    fig.savefig(FIG / f"{name}.png", bbox_inches="tight", dpi=200)
+    # no bbox_inches="tight": the saved canvas keeps exactly the printed size (constrained layout fits it)
+    fig.savefig(FIG / f"{name}.pdf")
+    fig.savefig(FIG / f"{name}.png", dpi=200)
     plt.close(fig)
     CAPTIONS[name] = caption
 
@@ -57,14 +59,14 @@ def fig_pipeline():
     from matplotlib.patches import FancyBboxPatch
     alpha = json.loads((ROOT / "outputs/a3/selection/selection.json").read_text(encoding="utf-8"))["chosen_config"]["alpha"]
     pool = pd.read_csv(RES / "efficiency.csv").pool_pairs_per_query.iloc[0]
-    fig, ax = plt.subplots(figsize=(W2, 1.75))
+    fig, ax = plt.subplots(figsize=(W2, 1.45))
     ax.set_xlim(-1, 107)
-    ax.set_ylim(0, 30)
+    ax.set_ylim(2, 28)
     ax.axis("off")
 
     def box(x, y, w, h, text, fc="#f4f4f4", ec=INK2, bold=False):
         ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.4,rounding_size=1.2", fc=fc, ec=ec, lw=0.8))
-        ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=6.4, color=INK,
+        ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=FS_SMALL, color=INK,
                 fontweight="bold" if bold else "normal", linespacing=1.25)
 
     def arrow(x0, y0, x1, y1):
@@ -87,8 +89,6 @@ def fig_pipeline():
     arrow(72.6, 23.5, 76.1, 17)
     arrow(72.6, 6.5, 76.1, 13)
     arrow(89.1, 15, 92.6, 15)
-    ax.text(53, 0.2, "C1–C4 (not selected): LambdaRank on 27 features of the same pool (+ dense init_score, "
-            "interpolation, or CE features)", ha="center", va="bottom", fontsize=5.8, color=INK2, style="italic")
     save(fig, "fig_pipeline",
          "Pipeline of Proposed (final). Candidates come from the union of the BM25 and dense top-100 lists; the "
          "frozen dense score and the zero-shot MiniLM cross-encoder logit are min-max normalised per query and "
@@ -122,13 +122,13 @@ def fig_main(dev, mt):
         prior = s in ("PriorTeamA3_system", "FT_BGE_hardneg", "CE_MiniLM_k20_prior", "Dense512", "CE_BGE_k20_prior", "BM25_clean")
         col = PAL[1] if s == "proposed_final" else (INK2 if prior else PAL[0])
         ax.plot([lo, hi], [i, i], color=col, lw=1.2)
-        ax.plot(m, i, "o", ms=4.5, color=col, mec="white", mew=0.8, marker="s" if prior else "o")
+        ax.plot(m, i, ls="none", ms=4.5, color=col, mec="white", mew=0.8, marker="s" if prior else "o")
     dense = float(mt.set_index("system").loc["Dense256", "ndcg10"])
     ax.axvline(dense, color=INK2, lw=0.8, ls="--")
     ax.set_yticks(range(len(rows)), [LABELS[s] for s, *_ in rows])
-    ax.set_xlabel("Dev nDCG@10 (macro over 3 domains)")
+    ax.set_xlabel("Dev nDCG@10 (domain macro)", loc="right")
     ax.grid(axis="y", visible=False)
-    ax.text(dense, len(rows) - 0.3, " Dense-256", color=INK2, fontsize=6.3, va="bottom")
+    ax.text(dense, len(rows) - 0.3, " Dense-256", color=INK2, fontsize=FS_SMALL, va="bottom")
     save(fig, "fig_main_results",
          "Dev nDCG@10 (macro over quant, law, workplace; 32 queries). Points: mean over seeds 42–46 for seeded "
          "systems, single run for deterministic ones; bars: 95% domain-stratified bootstrap CI over queries "
@@ -163,13 +163,14 @@ def fig_recall():
     w = 0.26
     for i, p in enumerate(pools):
         v = r[r.pool == p].set_index("domain").recall.reindex(["quant", "law", "workplace", "macro"])
-        ax.bar(x + (i - 1) * w, v, w * 0.92, color=PAL[i], label=p, edgecolor="white", linewidth=0.5)
+        ax.bar(x + (i - 1) * w, v, w * 0.92, color=PAL[i], label={"bm25@50": "BM25@50", "dense@100": "Dense@100", "union": "Union"}[p],
+               edgecolor="white", linewidth=0.5)
     ax.set_xticks(x, ["quant", "law", "workplace", "macro"])
     ax.set_ylabel("Gold recall of pool (dev)")
     ax.set_ylim(0, 1)
     ax.legend(ncol=3, loc="lower center", bbox_to_anchor=(0.5, 1.0))
     q0 = r[(r.pool == "bm25@50") & (r.domain == "quant")].recall.iloc[0]
-    ax.annotate(f"{q0:.2f}", (-w, q0), xytext=(0, 2), textcoords="offset points", ha="center", fontsize=6.3, color=INK2)
+    ax.annotate(f"{q0:.2f}", (-w, q0), xytext=(0, 2), textcoords="offset points", ha="center", fontsize=FS_SMALL, color=INK2)
     ax.grid(axis="x", visible=False)
     save(fig, "fig_pool_recall", "Recall ceiling: fraction of dev gold documents inside each candidate pool "
          "(macro = unweighted mean over domains). Deterministic.")
@@ -186,8 +187,10 @@ def fig_forest(sig):
         if r.p_holm < 0.05:
             ax.text(r.ci_hi + 0.004, i, "*", va="center", fontsize=9, color=INK)
     ax.axvline(0, color=INK2, lw=0.8)
-    ax.set_yticks(range(len(s)), [f"{a} (vs {'P' if b == 'P_final' else 'S5'})" for a, b in zip(s.A, s.B)])
-    ax.set_xlabel("Δ dev nDCG@10 (variant − reference, macro)")
+    from src.a3.tables_a3h import NAME   # the names of Table 4
+    ax.set_yticks(range(len(s)), [NAME[a] for a in s.A])
+    ax.set_xlabel("Δ dev nDCG@10 (variant − reference)", loc="right")
+    ax.xaxis.set_major_locator(matplotlib.ticker.MultipleLocator(0.1))   # uncrowded ticks at print size
     ax.grid(axis="y", visible=False)
     save(fig, "fig_ablation_forest",
          "Ablations: paired Δ macro nDCG@10 on dev (32 queries) with 95% domain-stratified bootstrap CI; seeded "
@@ -199,7 +202,7 @@ def fig_learning():
     d = pd.read_csv(ROOT / "outputs/a3/ablations/a8_dev.csv")
     c = pd.read_csv(ROOT / "outputs/a3/ablations/a8_cv.csv")
     mt = pd.read_csv(RES / "main_table.csv").set_index("system")
-    fig, axs = plt.subplots(1, 2, figsize=(W2, 2.1), sharey=True)
+    fig, axs = plt.subplots(1, 2, figsize=(W2, 2.4), sharey=True)
     for ax, df, col, title, dense in ((axs[0], d, "ndcg10", "Dev", mt.loc["Dense256", "ndcg10"]),
                                       (axs[1], c, "cv_ndcg10", "Corrected train-CV", mt.loc["Dense256", "cv_ndcg10"])):
         for i, s in enumerate(["S5", "C4"]):
@@ -212,7 +215,7 @@ def fig_learning():
         ax.set_xlabel("# training queries" + ("" if title == "Dev" else " (per fold)"))
     axs[0].set_ylabel("nDCG@10")
     h, l = axs[0].get_legend_handles_labels()
-    fig.legend(h, l, loc="lower center", ncol=3, bbox_to_anchor=(0.5, -0.17))
+    fig.legend(h, l, loc="outside lower center", ncol=3)
     save(fig, "fig_learning_curve",
          "A8 learning curve: 25/50/75/100% of the training queries (domain-stratified), 3 subsamples × 5 seeds "
          "(100%: 1 × 5). Points: mean; bars: SD over subsamples × seeds. Dashed: frozen Dense-256 (no training).")
@@ -220,7 +223,7 @@ def fig_learning():
 
 def fig_scatter(dev):
     a = dev[dev.system == "Dense256"].groupby(["query_id", "domain"]).ndcg10.mean()
-    fig, axs = plt.subplots(1, 2, figsize=(W2, 2.6), sharex=True, sharey=True)
+    fig, axs = plt.subplots(1, 2, figsize=(W2, 2.9), sharex=True, sharey=True)
     for ax, s in zip(axs, ["S5", "proposed_final"]):
         b = dev[dev.system == s].groupby(["query_id", "domain"]).ndcg10.mean().reindex(a.index)
         both0 = (a == 0) & (b == 0)
@@ -228,11 +231,9 @@ def fig_scatter(dev):
             m = (a.index.get_level_values("domain") == dom) & ~both0.to_numpy()
             ax.scatter(a[m], b[m], s=16, color=col, edgecolor="white", linewidth=0.6, label=dom, zorder=3)
         ax.scatter([0] * int(both0.sum()), [0] * int(both0.sum()), s=40, facecolor="none", edgecolor=INK2, lw=0.8, zorder=2)
-        ax.annotate(f"{int(both0.sum())} queries: both 0", (0, 0), xytext=(8, 6), textcoords="offset points",
-                    color=INK2, fontsize=6.3)
         ax.plot([0, 1], [0, 1], color=INK2, lw=0.7, ls="--")
         ax.set_xlabel("Dense-256 nDCG@10")
-        ax.set_title(f"{LABELS[s]} vs Dense-256")
+        ax.set_title(f"{LABELS[s]} vs Dense-256\n(hollow circle at 0: {int(both0.sum())} queries, both 0)")
         ax.set_aspect("equal")
     axs[0].set_ylabel("System nDCG@10")
     axs[1].legend(loc="lower right")
@@ -245,7 +246,7 @@ def fig_errors():
     c = pd.read_csv(ROOT / "outputs/a3/hybrid/errors/error_counts.csv")
     c = c[c.domain == "all"].set_index("system").loc[["Dense256", "Proposed (final)", "S5"]]
     cats = ["E-RECALL", "E-RANK", "E-VOCAB", "E-TRUNC", "E-NOTATION", "E-TEMPORAL"]
-    fig, ax = plt.subplots(figsize=(W1, 2.3))
+    fig, ax = plt.subplots(figsize=(W1, 1.8))
     x = np.arange(len(cats))
     w = 0.26
     for i, s in enumerate(c.index):
@@ -262,7 +263,7 @@ def fig_errors():
 
 def fig_shap():
     imp = pd.read_csv(RES / "feature_importance.csv")
-    fig, axs = plt.subplots(1, 2, figsize=(W2, 2.6), gridspec_kw={"wspace": 0.6})
+    fig, axs = plt.subplots(1, 2, figsize=(W2, 2.6))   # constrained layout spaces the panels
     for ax, (m, col) in zip(axs, (("S5", SYS_COL["S5"]), ("C4", SYS_COL["C4"]))):
         t = imp[imp.model == m].nsmallest(12, "rank_shap").iloc[::-1]
         ax.barh(t.feature, t.mean_abs_shap_dev, xerr=t.shap_sd_over_seeds, color=col, height=0.7,
@@ -286,7 +287,7 @@ def fig_seeds(dev):
     for s, ls in (("proposed_final", "-"), ("Dense256", "--")):
         v = metrics.macro(dev[dev.system == s])["macro"]["ndcg10"]
         ax.axhline(v, color=PAL[1] if s == "proposed_final" else INK2, ls=ls, lw=0.9)
-        ax.text(-0.45, v + 0.002, LABELS[s], ha="left", va="bottom", fontsize=6.3, color=INK2)
+        ax.text(-0.45, v + 0.002, LABELS[s], ha="left", va="bottom", fontsize=FS_SMALL, color=INK2)
     ax.set_xticks(range(len(syss)), ["S5", "C1", "C2", "C3", "C4", "A3-v0\nsystem"])
     ax.set_ylabel("Dev nDCG@10 (macro)")
     ax.grid(axis="x", visible=False)
@@ -304,15 +305,18 @@ def fig_tradeoff(mt):
     fig, ax = plt.subplots(figsize=(W1, 2.3))
     for i, (s, l) in enumerate(lat.items()):
         ax.scatter(l, m.loc[s, "ndcg10"], s=28, color=SYS_COL[s], edgecolor="white", lw=0.7, zorder=3)
-        left = s == "E1_minilm"
+        # labels stay inside the axes: left of the point for the right-hand cluster, right of it otherwise
+        left = s in ("E1_minilm", "C4", "E1_bge")
         ax.annotate(LABELS[s].replace(" (zero-shot)", ""), (l, m.loc[s, "ndcg10"]), textcoords="offset points",
-                    xytext=(-5 if left else 5, 3 if s != "C4" else -9), ha="right" if left else "left",
-                    fontsize=6.3, color=INK)
+                    xytext=(4 if s == "C4" else (-5 if left else 5), -9 if s == "C4" else 2), ha="right" if left else "left",
+                    va="top" if s == "C4" else "bottom", fontsize=FS_SMALL, color=INK)
     ax.axhline(m.loc["Dense256", "ndcg10"], color=INK2, ls="--", lw=0.8)
-    ax.text(0.99, m.loc["Dense256", "ndcg10"], "Dense-256 (no reranking)", transform=ax.get_yaxis_transform(),
-            ha="right", va="bottom", fontsize=6.3, color=INK2)
+    ax.annotate("Dense-256 (no reranking)", (0.02, m.loc["Dense256", "ndcg10"]),
+                xycoords=("axes fraction", "data"), textcoords="offset points", xytext=(0, 2.5),
+                ha="left", va="bottom", fontsize=FS_SMALL, color=INK2)   # above its line
     ax.set_xscale("log")
-    ax.set_xlabel("Reranking latency per query (ms, log; CE on T4, LightGBM on CPU)")
+    ax.margins(x=0.08, y=0.12)
+    ax.set_xlabel("Reranking latency per query (ms, log scale)")
     ax.set_ylabel("Dev nDCG@10")
     save(fig, "fig_tradeoff", "Quality vs reranking latency per dev query, excluding first-stage retrieval (dense "
          "encoding is not measured locally). Cross-encoder time measured on a Colab T4 (fp32, median over 20 dev "
@@ -321,23 +325,24 @@ def fig_tradeoff(mt):
 
 def fig_cv_grid():
     g = pd.read_csv(ROOT / "outputs/a3/cv/a2_grid_old_vs_corrected.csv")
-    fig, axs = plt.subplots(1, 2, figsize=(W2, 2.0))
-    for ax, col, title in ((axs[0], "old_recomputed", "A2 scoring (pool-only qrels)"), (axs[1], "corrected", "Corrected (full qrels)")):
+    fig, axs = plt.subplots(1, 2, figsize=(W1, 2.2), sharey=True)   # one full column
+    for ax, col, title in ((axs[0], "old_recomputed", "A2 scoring\n(pool-only judgments)"),
+                            (axs[1], "corrected", "Corrected\n(full judgments)")):
         p = g.pivot(index="num_leaves", columns="n_estimators", values=col)
         diff = "old_minus_dense_old" if col == "old_recomputed" else "corrected_minus_dense"
         dense = float((g[col] - g[diff]).median())  # dense reference under the same scoring, from the file
         im = ax.imshow(p.to_numpy() - dense, cmap="RdBu", vmin=-0.04, vmax=0.04, aspect="auto")
         for (i, j), v in np.ndenumerate(p.to_numpy()):
-            ax.text(j, i, f"{v:.3f}", ha="center", va="center", fontsize=6.3,
+            ax.text(j, i, f"{v:.3f}", ha="center", va="center", fontsize=FS_SMALL,
                     color="white" if abs(v - dense) > 0.025 else INK)
         ax.set_xticks(range(p.shape[1]), p.columns)
         ax.set_yticks(range(p.shape[0]), p.index)
         ax.set_xlabel("n_estimators")
-        ax.set_title(f"{title}; dense = {dense:.3f}")
+        ax.set_title(f"{title}\ndense = {dense:.3f}")
         ax.grid(False)
     axs[0].set_ylabel("num_leaves")
-    cb = fig.colorbar(im, ax=axs, shrink=0.85)
-    cb.set_label("CV − dense")
+    cb = fig.colorbar(im, ax=axs, orientation="horizontal", shrink=0.8, aspect=30, pad=0.02)
+    cb.set_label("CV nDCG@10 − dense (same scoring)")
     save(fig, "fig_cv_grid_old_vs_corrected",
          "A2 hyperparameter grid (S5, 50 negatives, seed 42) under the A2 CV scoring (left; pool-only qrels, queries "
          "without in-pool gold dropped) and the corrected CV (right; full official qrels, domain-macro per fold, 73 "

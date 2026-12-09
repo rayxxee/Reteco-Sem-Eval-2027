@@ -1,8 +1,7 @@
 \section{Experimental Setup}
 \label{sec:setup}
 \paragraph{Splits and the role of dev.}
-All tuning and selection use the \NTrainQueries{} train queries of the official splits.
-The dev split was used \emph{exactly once}, after the selection was frozen, so it acts as a held-out test set; official test results are not yet available.
+All tuning and selection use the \NTrainQueries{} train queries; the dev split was used \emph{exactly once}, after the selection was frozen, so it acts as a held-out test set (official test results are not yet available).
 
 \paragraph{Corrected cross-validation.}
 We split the train queries into 5 folds (stratified by domain, grouped by query, seed 42) and froze them, so every system sees the same folds.
@@ -14,21 +13,20 @@ That protocol rated frozen dense retrieval at \DenseCVOld{} instead of \DenseCV{
 \Cref{fig:grid} shows what this does to the A2 hyperparameter grid.
 
 \begin{figure}[t]\centering\includegraphics[width=\columnwidth]{figures/fig_cv_grid_old_vs_corrected.pdf}
-\caption{The A2 hyperparameter grid (\GridN{} configurations) minus frozen dense retrieval under pool-only (left) and corrected (right) CV scoring (\NTrainQueries{} train queries, 5 folds, seed 42).}\label{fig:grid}\end{figure}
+\caption{The A2 hyperparameter grid (\GridN{} configurations) minus frozen dense retrieval under the two CV scorings (\NTrainQueries{} train queries, 5 folds, seed 42).}\label{fig:grid}\end{figure}
 
 \paragraph{Selection protocol.}
-We committed the candidate set C1--C5, the search spaces (\cref{tab:grids}) and the selection rule before any cross-encoder score or dev result existed.
+We committed the candidate set C1--C5, the search spaces (\cref{app:env}, \cref{tab:grids}) and the selection rule before any cross-encoder score or dev result existed.
 We score each configuration by corrected CV with seed 42, average the best configuration of each candidate over seeds 42--46, and take the highest as the leader.
 The leader is compared with each simpler candidate (simplicity order C1 $<$ C3 $<$ C2 $<$ C5 $<$ C4) by a paired, domain-stratified bootstrap (10k resamples) over the out-of-fold per-query scores; if the 95\% CI includes 0, the simpler candidate wins.
-The selection was frozen at commit \SelectionCommit{} and the dev protocol at \ProtocolCommit{}, and we report the dev results exactly as they came out.
+Selection and dev protocol were frozen at commits \SelectionCommit{} and \ProtocolCommit{}; we report the dev results exactly as they came out.
 
 \paragraph{Earlier iteration (A3-v0).}
-Our earlier exploratory iteration (A3-v0) selected its systems with the pool-only CV and early stopping on held-out folds, so we report them only as comparison points, marked ``selection possibly informed by dev results'' (\cref{app:a3v0}).
+Our earlier exploratory iteration (A3-v0) selected its systems with pool-only CV and early stopping on held-out folds; we report them only as comparison points, with ``selection possibly informed by dev results'' (\cref{app:a3v0}).
 
 \paragraph{Statistics.}
 We compare systems on the \NDevQueries{} dev queries with a paired two-sided sign-flip permutation test (10k permutations) on the domain-macro $\Delta$ nDCG@10 \citep{smucker2007}.
 Each comparison also gets a 95\% domain-stratified bootstrap CI \citep{efron1979} and the statistics listed in \cref{app:full}.
-Holm correction \citep{holm1979} is applied within two families fixed in advance: a primary family of \NPrimary{} tests (\cref{tab:primary}) and a secondary family of \NSecondary{} tests covering candidates, ablations and A3-v0 systems (\cref{tab:secondary}).
-We only trust a conclusion that holds both on dev and in corrected train-CV.
-Software, hardware, compute and the unit tests that guard against leakage are listed in \cref{app:env}.
+Holm correction \citep{holm1979} is applied within two families fixed in advance: a primary family of \NPrimary{} tests (\cref{tab:primary}) and a secondary family of \NSecondary{} tests covering candidates, ablations and A3-v0 systems (\cref{app:full}, \cref{tab:secondary}).
+We only trust a conclusion that holds both on dev and in corrected train-CV; software, hardware and the leakage tests are in \cref{app:env}.
 

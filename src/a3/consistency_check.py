@@ -33,7 +33,7 @@ BANNED = [r"prior[- ]team", r"rayxxee", r"\bClaude\b", r"needs human verificatio
           r"LLM-rated"]
 TODO_ALLOW: list[str] = []
 # LaTeX / package commands starting with a capital letter that are not result macros
-LATEX_CAPS = {"IfFileExists", "Cref", "Delta", "Large", "LARGE", "Huge", "Huge", "S", "Sigma", "Rightarrow", "Leftarrow",
+LATEX_CAPS = {"IfFileExists", "Cref", "Crefname", "Delta", "Large", "LARGE", "Huge", "Huge", "S", "Sigma", "Rightarrow", "Leftarrow",
               "AtBeginSection", "AtBeginSubsection", "FloatBarrier", "LaTeX", "TeX", "Pr", "Lambda", "Omega", "Phi", "Psi"}
 FAIL: list[str] = []
 

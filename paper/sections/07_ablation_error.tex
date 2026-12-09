@@ -3,67 +3,60 @@
 \input{tables/ablations}
 
 \subsection{Ablations}
-Each ablation is a variant minus its reference, on dev and in corrected train-CV (\cref{tab:ablations,fig:forest}).
-A* variants test the A2 design against S5 retrained in our harness (seeds 42--46), and P: variants test the components of Proposed (final).
-Under the verdict rules of the protocol, a component is a \emph{consistent contributor} if the CI excludes 0 and the sign holds in $\geq$2/3 domains and $\geq$4/5 seeds. It is \emph{weak / suggestive} if the sign holds in most domains and seeds but the CI includes 0.
-It is a \emph{negative contributor} if removing it consistently improves the score, and \emph{inconclusive / inactive} if the effect is indistinguishable from 0 and a coverage explanation exists.
+Each ablation is a variant minus its reference (\cref{tab:ablations}; \cref{app:figures}, \cref{fig:forest}): A* variants test the A2 design against S5, P: variants the components of Proposed (final).
+A component is a \emph{consistent contributor} if the CI excludes 0 and the sign holds in $\geq$2/3 domains and $\geq$4/5 seeds, \emph{weak / suggestive} if the sign holds in most domains and seeds but the CI includes 0, a \emph{negative contributor} if removing it consistently improves the score, and \emph{inconclusive / inactive} if the effect is indistinguishable from 0 and a coverage explanation exists.
 The leakage tests passed for every variant.
 
 \paragraph{RQ1: recall, not reranking.}
-Replacing the union pool with the BM25 top 50 (A5a) costs \AblPoolBMFiftyDelta{} on dev (CI [\AblPoolBMFiftyLo, \AblPoolBMFiftyHi], $p_\text{Holm}$ = \PoolBMFiftyVsSFiveRefPHolm{}) and \AblPoolBMFiftyCV{} in CV, with the same sign in \AblPoolBMFiftyDoms{} domains and \AblPoolBMFiftySeeds{} seeds.
-It is the only consistent contributor, and the cause is coverage rather than reranking.
-The BM25@50 pool holds \RecallDevBmTwoFiveFiveZeroMacro{} of the dev gold documents, against \RecallDevUnionMacro{} for the union (\cref{fig:recall}).
-Swapping the union for the dense top-100 pool makes no difference for S5 (A5b, \AblPoolDenseHundredDelta{}) or for Proposed (final) (P: Dense@100 pool, \AblPDensePoolDelta{}).
+Replacing the union pool with the BM25 top 50 (A5a) costs \AblPoolBMFiftyDelta{} on dev; it is the only consistent contributor, and the cause is coverage rather than reranking.
+The BM25@50 pool holds \RecallDevBmTwoFiveFiveZeroMacro{} of the dev gold documents, against \RecallDevUnionMacro{} for the union (\cref{app:figures}, \cref{fig:recall}).
+Swapping the union for the dense top-100 pool makes no difference for S5 (A5b) or for Proposed (final) (P: Dense@100 pool).
 H1 is supported.
 
 \paragraph{RQ2: what the trees use.}
-Without the dense features (A2), S5 changes by \AblNoDenseDelta{} on dev and \AblNoDenseCV{} in CV, with the same sign in \AblNoDenseDoms{} domains and \AblNoDenseSeeds{} seeds.
-The CI reaches \AblNoDenseHi{}, so this is weak evidence that the dense signal carries S5.
-A tree on the dense features alone (A10a) does not recover the dense ranking (\AblDenseOnlyDelta{} vs S5, and below Dense-256); the trees lose information that the raw dense order contains.
-Removing the lexical features (A3) helps on dev (\AblNoLexicalDelta{}) but hurts in CV (\AblNoLexicalCV{}), so we draw no conclusion.
+Without the dense features (A2), S5 changes by \AblNoDenseDelta{} on dev, but the CI reaches \AblNoDenseHi{}, so this is weak evidence that the dense signal carries S5.
+A tree on the dense features alone (A10a) stays below Dense-256: the trees lose information that the raw dense order contains.
+Removing the lexical features (A3) helps on dev but hurts in CV, so we draw no conclusion.
 The negative-sampling ratio (A11) and the listwise objective (A4) move the score by less than their MDE, and their seed SDs are smaller than the query-sampling SD.
-In the learning curve (\cref{fig:learning}), S5 rises from \AEightSFiveQuarterCV{} (a quarter of the training queries) to \AEightSFiveFullCV{} (all of them), always below Dense-256, while C4 reaches Dense-256 at about half the queries and ends at \AEightCFourFullCV{}.
+In the learning curve (\cref{app:figures}, \cref{fig:learning}), S5 rises from \AEightSFiveQuarterCV{} (a quarter of the training queries) to \AEightSFiveFullCV{} (all of them), always below Dense-256, while C4 reaches Dense-256 at about half the queries and ends at \AEightCFourFullCV{}.
 H2 is supported for the feature-based reranker.
 
 \paragraph{RQ3: temporal features are inactive.}
-Removing the 11 temporal features (A1) changes S5 by \AblNoTemporalDelta{} (CI [\AblNoTemporalLo, \AblNoTemporalHi]).
+Removing the 11 temporal features (A1) changes S5 by \AblNoTemporalDelta{}.
 Even on the \AThirteenDevN{} dev queries that contain a year, S5 scores \AThirteenDevSFive{} with them and \AThirteenDevNoTemporal{} without (\AThirteenCvN{} CV queries: \AThirteenCvSFive{} vs \AThirteenCvNoTemporal{}).
-Year overlap is non-zero on \YearOverlapDevPct{} of dev pairs, and the range features never fire.
+Year overlap is rare (\cref{sec:data}), and the range features never fire.
 H3 is supported, but as an inactivity result, not as evidence that temporal information is useless.
 
 \paragraph{Components of Proposed (final).}
-Dropping the dense anchor ($\alpha = 0$) changes the score by \AblPCEOnlyDelta{}, and replacing MiniLM by BGE-reranker by \AblPBgeDelta{}. Both effects are suggestive, and neither is significant after Holm correction.
-Interactions, the effect-versus-coverage reading of each ablation and the feature importances are discussed with the full ablation table (\cref{app:figures}).
+Dropping the dense anchor ($\alpha = 0$) and replacing MiniLM by BGE-reranker both lower the score; the effects are suggestive and not significant after Holm correction.
+Interactions, coverage readings and feature importances are in \cref{app:figures}.
 
 \subsection{Error analysis}
-We committed the taxonomy before inspecting any example (commit \TaxonomyCommit{}).
-The automatic categories (E-RECALL, E-RANK, E-VOCAB, E-TRUNC, E-NOTATION, E-TEMPORAL, E-DUP) are defined in \cref{app:figures}.
-The manual categories (E-ANNOT, E-MULTIHOP) were labelled in two passes against written criteria fixed before inspection (\cref{app:manual}).
+We committed the taxonomy before inspecting any example (commit \TaxonomyCommit{}). The automatic categories (E-RECALL, E-RANK, E-VOCAB, E-TRUNC, E-NOTATION, E-TEMPORAL, E-DUP) are defined in \cref{app:figures}; the manual ones (E-ANNOT, E-MULTIHOP) were labelled in two passes against written criteria (\cref{app:manual}).
 
 \paragraph{Counts.}
-A query fails if its nDCG@10 is 0.
-Dense-256 fails on \FailsDense{} of \NDevQueries{} dev queries, S5 on \FailsSFive{} and Proposed (final) on \FailsProp{} (\cref{tab:errors,fig:errors}).
+Dense-256 fails (nDCG@10 = 0) on \FailsDense{} of \NDevQueries{} dev queries, S5 on \FailsSFive{} and Proposed (final) on \FailsProp{} (\cref{fig:errors}; \cref{app:figures}, \cref{tab:errors}).
 Quant has the most failures for every system (\FailsDenseQuant{}, \FailsSFiveQuant{} and \FailsPropQuant{} of 10).
 Of the failures of Proposed (final), \ErrPropRECALL{} are E-RECALL, which no reranker can fix.
-S5's extra failures are all ranking errors (\ErrSFiveRANK{} E-RANK against \ErrDenseRANK{} for Dense-256); in \ErrSFiveRANKDemoted{} of them S5 pushed gold out of the dense top 10.
+S5's extra failures are all ranking errors (E-RANK); in \ErrSFiveRANKDemoted{} of them S5 pushed gold out of the dense top 10.
 E-TEMPORAL occurs \ErrPropTEMPORAL{} time and E-DUP never.
 
-\begin{figure}[t]\centering\includegraphics[width=0.85\columnwidth]{figures/fig_error_categories.pdf}
-\caption{Automatic error categories over failing dev queries (nDCG@10 = 0; \NDevQueries{} queries; S5: label in $\geq$3 of 5 seeds).}\label{fig:errors}\end{figure}
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{figures/fig_error_categories.pdf}
+\caption{Automatic error categories of failing dev queries (nDCG@10 = 0; S5: label in $\geq$3 of 5 seeds).}\label{fig:errors}\end{figure}
 
 \paragraph{Regressions.}
 S5 scores below Dense-256 on \RegSFiveN{} dev queries.
 Per-query TreeSHAP on the gold document versus the documents ranked above it puts a dense feature among the top three negative contributions in \RegSFiveDenseTopThree{} of them and \texttt{len\_doc} in \RegSFiveLenDocTopThree{} (first in \RegSFiveLenDocTopOne{}). The trees thus use the dense signal non-monotonically and penalise some gold documents for their length.
 Proposed (final) is below Dense-256 on \RegPropN{} queries.
-Because its score is a weighted sum, the gap between a gold document and a false positive splits exactly into a dense and a cross-encoder term. In the larger regression the cross-encoder term favours the false positive by \RegPropCETerm{}, against \RegPropDenseTerm{} for the dense term (Example 3).
-In the per-query plot (\cref{fig:scatter}), S5 loses mostly where dense retrieval was already good, while Proposed (final) lies on or above the diagonal for all but these \RegPropN{} queries.
+Its score gap between a gold document and a false positive splits exactly into a dense and a cross-encoder term (\cref{sec:method}); in the larger regression the cross-encoder term favours the false positive by \RegPropCETerm{}, against \RegPropDenseTerm{} for the dense term (Example 3).
+In the per-query plot (\cref{app:figures}, \cref{fig:scatter}), S5 loses mostly where dense retrieval was already good, while Proposed (final) lies on or above the diagonal for all but these \RegPropN{} queries.
 
 \paragraph{Representative examples.}
-Titles are quoted from Stack Exchange (CC BY-SA 4.0); documents are paraphrased. More examples are in \cref{app:examples}.
+Titles are quoted, documents paraphrased (\cref{sec:data}); more examples are in \cref{app:examples}.
 \begin{enumerate}[leftmargin=*,itemsep=1pt,topsep=2pt]
-\item \emph{Success (workplace, 194500\_1197): ``How can I stay relevant in the Network Engineering space if I took a 2 year gap?''} The gold pages cover skills network engineers must keep up. Dense-256 has none in its top 10; Proposed (final) brings one in. The cross-encoder matches the skill-maintenance intent that the embedding of this long personal post dilutes.
-\item \emph{Failure, possible missing judgment (quant, 79564\_1066): ``Subpar Results of Historical Portfolio Optimization with Few Assets.''} The gold is a generic definition of portfolio optimisation. The top prediction, which attributes poor results of optimised portfolios to small estimation samples, was rated relevant in both passes (E-RANK + E-ANNOT).
-\item \emph{Regression (law, 106440\_824): ``Could a husband force a paternity test and divorce in 1940s New York?''} The gold is a historical account of blood-test evidence in divorce cases; the top prediction restates the question. The cross-encoder term moves the best gold from rank \RegPropGoldRankDense{} down to \RegPropGoldRankProp{}.
+\item \emph{Success (workplace, 194500\_1197): ``How can I stay relevant in the Network Engineering space if I took a 2 year gap?''} Dense-256 has none of the gold pages (skills network engineers must keep up) in its top 10; Proposed (final) brings one in, because the cross-encoder matches the skill-maintenance intent that the embedding of this long post dilutes.
+\item \emph{Failure, possible missing judgment (quant, 79564\_1066): ``Subpar Results of Historical Portfolio Optimization with Few Assets.''} The gold is a generic definition of portfolio optimisation; the top prediction, which blames small estimation samples for poor optimised portfolios, was rated relevant in both passes (E-RANK + E-ANNOT).
+\item \emph{Regression (law, 106440\_824): ``Could a husband force a paternity test and divorce in 1940s New York?''} The gold is a historical account of blood-test evidence in divorce cases; the top prediction restates the question, and the cross-encoder term moves the best gold from rank \RegPropGoldRankDense{} down to \RegPropGoldRankProp{}.
 \end{enumerate}
 
 \paragraph{Dataset artefacts.}

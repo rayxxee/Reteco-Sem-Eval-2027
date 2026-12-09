@@ -1,7 +1,7 @@
 \section{Proposed Method}
 \label{sec:method}
 \begin{figure*}[t]\centering
-\includegraphics[width=0.85\textwidth]{figures/fig_pipeline.pdf}
+\includegraphics[width=\textwidth]{figures/fig_pipeline.pdf}
 \caption{Pipeline of Proposed (final). The frozen dense score and the zero-shot MiniLM cross-encoder logit are min-max normalised per query and interpolated with $\alpha$ = \PropAlpha{}, chosen by corrected train-CV. The non-selected candidates C1--C4 rerank the same pool with LightGBM LambdaRank.}
 \label{fig:pipeline}
 \end{figure*}
@@ -43,7 +43,7 @@ The selected candidate ranks the pool by
 f(q,d) = \alpha\,\tilde s_\text{dense}(q,d) + (1-\alpha)\,\tilde s_\text{CE}(q,d),
 \label{eq:c5}
 \end{equation}
-where $s_\text{CE}$ is the raw logit of the zero-shot cross-encoder \texttt{ms-marco-MiniLM-L-6-v2} \citep{wang2020minilm,msmarco} and $\tilde\cdot$ is \cref{eq:minmax}.
+where $s_\text{CE}$ is the raw logit of the zero-shot cross-encoder \texttt{ms-marco-MiniLM-L-6-v2} \citep{wang2020minilm,msmarco} and the tilde denotes the per-query min--max normalisation of \cref{eq:minmax}.
 Corrected train-CV chose MiniLM over BGE-reranker and set $\alpha = \PropAlpha$.
 Nothing apart from $\alpha$ is trained, and the system is deterministic.
 Its score splits exactly into a dense and a cross-encoder term, which we use in the error analysis.
@@ -53,7 +53,7 @@ With binary gains $g_i$ at rank $i$,
 $\mathrm{nDCG@10}(q) = \mathrm{DCG@10}(q)/\mathrm{IDCG@10}(q)$ with $\mathrm{DCG@10} = \sum_{i=1}^{10} g_i/\log_2(i+1)$. IDCG is computed from \emph{all} gold documents of $q$, including those outside the pool.
 The official score is
 \begin{equation}
-\mathrm{Macro} = \frac{1}{|\mathcal{M}|}\sum_{m \in \mathcal{M}} \frac{1}{|Q_m|}\sum_{q \in Q_m} \mathrm{nDCG@10}(q),
+\mathrm{Macro} = \tfrac{1}{|\mathcal{M}|}\sum_{m \in \mathcal{M}} \tfrac{1}{|Q_m|}\sum_{q \in Q_m} \mathrm{nDCG@10}(q),
 \label{eq:macro}
 \end{equation}
 over the domains $\mathcal{M}$ and the queries $Q_m$ of each domain.

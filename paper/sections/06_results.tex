@@ -4,21 +4,17 @@
 \input{tables/significance_primary}
 
 \paragraph{Selection on train.}
-C5 had the highest corrected CV (\CandCFiveCVSeedAvg{}, against \DenseCV{} for frozen Dense-256), and its paired margins over every simpler candidate have CIs that exclude 0, so the rule chose C5, which we call \emph{Proposed (final)} (\cref{tab:selection}; \cref{app:selection}).
-Nested CV, which charges each candidate for its own configuration search, lowers every estimate; C5 falls to \CandCFiveNested{} $\pm$ \CandCFiveNestedSE{} (SE) and is the only candidate still above Dense-256 (\cref{tab:nested}).
+C5 had the highest corrected CV (\CandCFiveCVSeedAvg{}, against \DenseCV{} for frozen Dense-256), and its paired margins over every simpler candidate have CIs that exclude 0, so the rule chose C5, which we call \emph{Proposed (final)} (\cref{app:selection}, \cref{tab:selection}).
+Nested CV, which charges each candidate for its own configuration search, lowers every estimate; C5 falls to \CandCFiveNested{} $\pm$ \CandCFiveNestedSE{} (SE) and is the only candidate still above Dense-256 (\cref{app:selection}, \cref{tab:nested}).
 
 \paragraph{Dev (single evaluation).}
-Proposed (final) reaches nDCG@10 \PropDev{}, against \DenseDev{} for Dense-256 and \SFiveDev{} $\pm$ \SFiveDevSD{} for S5 (\cref{tab:main,fig:main}).
-In the primary family (\cref{tab:primary}) it is above Dense-256 by \PropVsDenseDelta{} (95\% CI [\PropVsDenseLo, \PropVsDenseHi], $p_\text{Holm}$ = \PropVsDensePHolm{}, $d_z$ = \PropVsDenseDz{}).
-The win/tie/loss count is \PropVsDenseW/\PropVsDenseT/\PropVsDenseL{}, and \PropVsDenseBothZero{} of the ties are queries where both systems score 0.
-It is also above S5 by \PropVsSFiveDelta{} ($p_\text{Holm}$ = \PropVsSFivePHolm{}); the other primary comparisons are in \cref{tab:primary} and \cref{app:full}.
-In the secondary family (\cref{tab:secondary}), \NSecondarySig{} of \NSecondary{} comparisons are significant after Holm correction.
+Proposed (final) reaches nDCG@10 \PropDev{}, against \DenseDev{} for Dense-256 and \SFiveDev{} $\pm$ \SFiveDevSD{} for S5 (\cref{tab:main}; \cref{app:full}, \cref{fig:main}).
+In the primary family (\cref{tab:primary}) it is above Dense-256 by \PropVsDenseDelta{} (95\% CI [\PropVsDenseLo, \PropVsDenseHi], $p_\text{Holm}$ = \PropVsDensePHolm{}).
+It is also above S5 by \PropVsSFiveDelta{}; win/tie/loss counts and the other primary comparisons are in \cref{tab:primary} and \cref{app:full}.
+In the secondary family (\cref{app:full}, \cref{tab:secondary}), \NSecondarySig{} of \NSecondary{} comparisons are significant after Holm correction.
 Proposed (final) is within \PropVsEOneMiniDelta{} of zero-shot MiniLM reranking of the dense top 100 (E1), \PropVsCFourDelta{} of C4 and \PropVsPriorSysDelta{} of the A3-v0 system, and none of these differences is significant.
-We leave interpretation to \cref{sec:discussion}.
 
 \paragraph{Per domain and per metric.}
-Proposed (final) is above Dense-256 in each domain: quant \PropDevQuant{} vs \DenseDevQuant{}, law \PropDevLaw{} vs \DenseDevLaw{}, workplace \PropDevWorkplace{} vs \DenseDevWorkplace{} (\cref{fig:domains}).
-S5 beats Dense-256 only in workplace (\SFiveDevWorkplace{} vs \DenseDevWorkplace{}).
-Recall@10, MAP@10 and MRR put Proposed (final), Dense-256 and S5 in the same order as nDCG@10 (\cref{tab:main}).
-Sign counts over domains, metrics and seeds, the variance decomposition and the subgroup results are in \cref{app:full}.
+Proposed (final) is above Dense-256 in all three domains, while S5 beats it only in workplace (\cref{tab:main}; \cref{app:full}, \cref{fig:domains}).
+Recall@10, MAP@10 and MRR give the same order as nDCG@10; sign counts, variance and subgroups are in \cref{app:full}.
 

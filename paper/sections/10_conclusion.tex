@@ -1,10 +1,7 @@
 \section{Conclusion and Future Work}
 \label{sec:conclusion}
-Our earlier claim that a feature-based reranker beats frozen dense retrieval does not hold under a corrected protocol registered in advance; it rested on a CV that scored only judged documents inside the pool.
+Our earlier claim that a feature-based reranker beats frozen dense retrieval does not hold under a corrected, pre-registered protocol; it rested on a CV that scored only judged in-pool documents.
 With \NTrainQueries{} training queries, pretrained relevance signals did better than learned feature combinations: a training-free interpolation of dense and zero-shot cross-encoder scores, chosen by train-CV alone, improves on frozen dense retrieval on the dev split (\PropDev{} vs \DenseDev{}).
 Surface temporal features contributed nothing measurable, and candidate recall bounds every reranker.
 Our lesson as a small team is to spend effort on recall and evaluation hygiene before feature engineering.
-
-\paragraph{Future work.}
-We will submit the frozen Proposed (final) to the official evaluation window (10--31 January 2027) and report test results in the final system-description paper (scoring steps: \cref{app:repro}).
-After that, we plan the next steps of \cref{sec:discussion}: better first-stage recall, especially for quant, and normalised time expressions instead of surface years.
+As future work, we will submit the frozen Proposed (final) to the official evaluation window (10--31 January 2027) and report test results in the final system-description paper (scoring steps: \cref{app:repro}).

@@ -2,41 +2,32 @@
 \label{sec:discussion}
 \paragraph{Strongest finding.}
 \emph{We observe} that a pretrained cross-encoder interpolated with dense scores improves on frozen dense retrieval, while a feature-based LambdaRank trained on \NTrainQueries{} queries does not.
-Two sources of evidence agree: the single dev evaluation (\cref{tab:primary}) and corrected train-CV, where C5 leads Dense-256 by \SelCFiveVsDenseDelta{} (\CandCFiveNested{} nested), with the same sign in all three domains.
-\emph{We think} that with so little supervision the trees learn shortcuts that do not transfer to new queries, such as non-monotone uses of the dense rank and document length.
-The cross-encoder, in contrast, brings relevance knowledge learned on MS MARCO and needs no task supervision.
+Two sources of evidence agree: the single dev evaluation (\cref{tab:primary}) and corrected train-CV, where C5 leads Dense-256 by \SelCFiveVsDenseDelta{}, with the same sign in all three domains.
+\emph{We think} that with so little supervision the trees learn non-transferable shortcuts, such as non-monotone uses of the dense rank and document length.
+The cross-encoder instead brings relevance knowledge from MS MARCO, with no task supervision.
 
 \paragraph{Which design choices mattered.}
 First-stage recall mattered most when it was low (the BM25@50 pool; \cref{sec:ablation}).
-Among rerankers, the source of the relevance signal mattered more than the learner.
-Adding cross-encoder features to LambdaRank (C4) closed most of the gap to dense retrieval, and the training-free interpolation (C5) went past it.
-The dense anchor and the choice of MiniLM helped only suggestively.
-Most of the gain comes from the off-the-shelf cross-encoder itself. Plain zero-shot MiniLM reranking of the dense top 100 (E1) is not significantly different from Proposed (final) on dev ($p_\text{Holm}$ = \PropVsEOneMiniPHolm{}) and reaches \EOneMiniCV{} in CV.
+Among rerankers, the source of the relevance signal mattered more than the learner: cross-encoder features closed most of the gap between LambdaRank (C4) and dense retrieval, and the training-free interpolation (C5) went past it.
+Most of the gain comes from the cross-encoder itself; zero-shot MiniLM reranking (E1) is not significantly different from Proposed (final) on dev.
 We do not claim the interpolation as a new method; the contribution is the controlled comparison and the corrected protocol that exposes the reversal.
 
 \paragraph{Negative and unexpected results.}
-Most surprising to us, S5, our own A2 proposed system, is below Dense-256 on dev and in CV, contrary to what our A2 report concluded.
+Surprisingly, our A2 system (S5) is below Dense-256 on dev and in CV, contrary to our A2 report.
 The temporal features are inactive (\cref{sec:ablation}), so year matching does not address the ``temporal'' part of the task.
-The larger BGE-reranker (\ParamsCEBge{}M parameters) is worse than MiniLM, both zero-shot (\EOneBgeDev{} vs \EOneMiniDev{}) and inside the interpolation (\AblPBgeDelta{}).
-A3-v0 Dense-512 beats Dense-256 on dev (\DenseLongDev{}) but not in corrected CV (\DenseLongCV{} vs \DenseCV{}).
-Finally, restricting Proposed (final) to the Dense@100 pool scores slightly higher on dev (\AblPDensePoolDelta{}, not significant). We saw this only after the freeze and left the frozen system unchanged.
-
-\paragraph{Methodological lesson.}
-Pool-only CV scoring inflated dense retrieval, turned the reranker-versus-dense comparison around (\cref{fig:grid}) and favours low-recall pools; scoring held-out queries against the full judgments fixes this at no cost.
+The larger BGE-reranker (\ParamsCEBge{}M parameters) is worse than MiniLM, both zero-shot and inside the interpolation, and A3-v0 Dense-512 beats Dense-256 on dev but not in corrected CV (\cref{tab:main,tab:ablations}).
+Restricting Proposed (final) to the Dense@100 pool scores slightly higher on dev (not significant); we saw this only after the freeze and kept the frozen system.
+Methodologically, pool-only CV scoring inflated dense retrieval and reversed the reranker-versus-dense comparison (\cref{fig:grid}); scoring held-out queries against the full judgments fixes this at no cost.
 
 \paragraph{Threats to validity.}
-The dev set is small. With \NDevQueries{} queries the MDE against Dense-256 is \PropVsDenseMDE{}, so we cannot resolve smaller differences, including those to the A3-v0 systems.
-We also use only 3 of the 13 domains. The test set covers all 13, including domains we have not seen, and dev-to-test gaps are common, so our dev numbers are not estimates of test performance.
-Our manual error labels come from a single annotation process in two passes, without inter-annotator agreement.
-The judgments may be incomplete, since some top false positives look relevant and same-thread documents may be unjudged rather than non-relevant; absolute scores are then likely underestimated, while paired comparisons are less affected.
-Many systems are compared on the same dev set; the single evaluation, the Holm families fixed in advance and the agreement with train-CV limit this risk but do not remove it.
-CPU limits fixed the 3-domain scope and the small encoder, and the cross-encoders were scored once on a GPU.
-The 512-token and MaxP ablations (A6/A7) need GPU re-encoding and were not re-run under the corrected protocol, so H4 is untested in this study.
-Finally, non-nested CV figures of selected candidates are optimistic; the nested values are lower for every candidate (\cref{tab:nested}).
+The dev set is small: with \NDevQueries{} queries we cannot resolve differences below the MDE (\cref{tab:primary}), including those to the A3-v0 systems.
+We use only 3 of the 13 domains; the test set covers all 13, and dev-to-test gaps are common, so our dev numbers are not estimates of test performance.
+Our manual error labels come from one annotation process in two passes, without inter-annotator agreement.
+Incomplete judgments (\cref{sec:ablation}) likely lower absolute scores; paired comparisons are less affected.
+Many systems share one dev set; the single evaluation, fixed Holm families and train-CV agreement limit but do not remove this risk.
+CPU limits fixed the 3-domain scope and the small encoder; the 512-token and MaxP ablations (A6/A7) need GPU re-encoding and were not re-run, so H4 is untested.
+Non-nested CV figures of selected candidates are optimistic (nested values: \cref{tab:nested}).
 
 \paragraph{Next steps.}
 The union pool holds only \RecallDevUnionQuant{} of the quant gold documents, so first-stage recall is the binding limit.
-Query rewriting for mathematical notation and longer document context are the next experiments.
-Because explicit years are rare, temporal grounding needs signals beyond surface years, such as resolving relative expressions (``after the reform'') to dates or matching the period a document describes. These would replace our year-matching features rather than extend them.
-Fine-tuning the cross-encoder with temporal hard negatives (documents from the wrong period), with grouped CV against overfitting, and covering more of the 13 domains, which our CPU budget excluded, are further steps.
-A second annotator and a check of the same-thread documents with the organisers would make the error analysis firmer.
+Next come query rewriting for mathematical notation, longer document context, temporal signals beyond surface years (resolving relative expressions such as ``after the reform'' to dates), cross-encoder fine-tuning with temporal hard negatives under grouped CV, more of the 13 domains, and a second annotator plus a check of the same-thread documents with the organisers.

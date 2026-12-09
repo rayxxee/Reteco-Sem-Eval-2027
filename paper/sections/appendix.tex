@@ -38,23 +38,19 @@ LambdaRank \citep{burges2010ranknet} optimises nDCG through pairwise gradients. 
 where $|\Delta \mathrm{nDCG}_{ij}|$ is the change in nDCG from swapping $d_i$ and $d_j$. Document $i$ receives $\lambda_i = \sum_{j} \lambda_{ij} - \sum_{j} \lambda_{ji}$, and MART fits regression trees to these gradients.
 
 \Cref{tab:env} lists the environment and \cref{tab:grids} the hyperparameter grids of the trained candidates.
-\begin{table}[t]\centering\small
+\begin{table}[t]\centering\footnotesize
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{4.1cm}@{}}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{4.3cm}@{}}
 \toprule
 Item & Value \\
 \midrule
-CPU & \EnvCPU{} (\EnvCores{}) \\
-RAM & \EnvRAM{}\,GB \\
-GPU (CE scoring only) & Colab \CEGpu{} \\
-Python / LightGBM & \EnvPython{} / \EnvLightGBM{} \\
-NumPy / scikit-learn & \EnvNumpy{} / \EnvSklearn{} \\
-Data revision & \texttt{\EnvDataRevision} \\
-MiniLM revision & \texttt{\CEModelRevMini} \\
-CE time/pair (MiniLM / BGE) & \CEMsPairMini{} / \CEMsPairBge{}\,ms \\
+CPU (all runs) & Intel x86-64, \EnvCores{} cores, \EnvRAM{}\,GB RAM \\
+GPU (CE scoring only) & Colab \CEGpu{}; \CEMsPairMini{} / \CEMsPairBge{}\,ms per pair (MiniLM / BGE) \\
+Software & Python \EnvPython{}, LightGBM \EnvLightGBM{}, NumPy \EnvNumpy{}, scikit-learn \EnvSklearn{} \\
+Revisions & data \texttt{\EnvDataRevision}, MiniLM \texttt{\CEModelRevMini} \\
 \bottomrule
 \end{tabular}
-\caption{Environment. The full package list is in \texttt{env/requirements-lock.txt}.}
+\caption{Environment. CE = cross-encoder; revisions are Hugging Face commit prefixes. The full package list is in \texttt{env/requirements-lock.txt}.}
 \label{tab:env}
 \end{table}
 \input{tables/grids}
@@ -62,11 +58,10 @@ CE time/pair (MiniLM / BGE) & \CEMsPairMini{} / \CEMsPairBge{}\,ms \\
 \section{Selection Report and Nested CV}
 \label{app:selection}
 \input{tables/selection}
-\input{tables/nested}
 The selection report (\path{outputs/a3/selection/selection_report.md}) lists every candidate's corrected-CV score with its standard error, the chosen configuration and each step of the rule.
 C5 led on seed-averaged CV, and its paired bootstrap CIs against C1, C3 and C2 all excluded 0, so no simpler candidate could be chosen (\cref{sec:results}).
 Our first plan, to prefer any simpler candidate within one fold-level standard error, tied every candidate because that error was wide, so we switched to a paired comparison.
-\Cref{tab:selection} summarises the selection and \cref{tab:nested} gives the selection-adjusted (nested) estimates.
+\Cref{tab:selection} summarises the selection together with the selection-adjusted (nested) estimates.
 \paragraph{Selection in detail.}
 C5 had the highest corrected CV (\CandCFiveCVSeedAvg{}), followed by C4 (\CandCFourCVSeedAvg{}), C3 (\CandCThreeCVSeedAvg{}), C2 (\CandCTwoCVSeedAvg{}), C1 (\CandCOneCVSeedAvg{}) and frozen Dense-256 (\DenseCV{}) (\cref{tab:selection}).
 Its paired margins over the simpler candidates all have CIs that exclude 0: \SelCFiveVsCOneDelta{} over C1 [\SelCFiveVsCOneLo, \SelCFiveVsCOneHi], \SelCFiveVsCThreeDelta{} over C3 [\SelCFiveVsCThreeLo, \SelCFiveVsCThreeHi] and \SelCFiveVsCTwoDelta{} over C2 [\SelCFiveVsCTwoLo, \SelCFiveVsCTwoHi].
@@ -135,6 +130,8 @@ Document length (\texttt{len\_doc}) comes \LenDocShapRankSFive{}th, a shortcut t
 \caption{A8 learning curve on dev and in corrected CV; error bars are the SD over 3 subsamples $\times$ 5 seeds; dashed line: Dense-256.}\label{fig:learning}\end{figure*}
 \begin{figure*}[t]\centering\includegraphics[width=\textwidth]{figures/fig_shap.pdf}
 \caption{Mean $|$TreeSHAP$|$ on the dev pool (mean over 5 seeds; whiskers: SD over seeds).}\label{fig:shap}\end{figure*}
+\begin{figure}[!htb]\centering\includegraphics[width=\columnwidth]{figures/fig_tradeoff.pdf}
+\caption{Dev nDCG@10 against reranking latency per query (first-stage retrieval excluded; cross-encoders on a T4 GPU, LightGBM on CPU).}\label{fig:tradeoff}\end{figure}
 \begin{figure*}[t]\centering\includegraphics[width=\textwidth]{figures/fig_per_query_scatter.pdf}
 \caption{Per-query dev nDCG@10 of S5 (mean over 5 seeds) and Proposed (final) against Dense-256; the hollow circle marks queries where both score 0.}\label{fig:scatter}\end{figure*}
 \paragraph{Error categories.}
@@ -165,8 +162,6 @@ Scoring with MiniLM (\ParamsCEMini{}M parameters) is the main cost, at \LatCEMin
 The LightGBM rerankers take about \LatSFive{}\,ms per query and can be explained feature by feature through gain and SHAP.
 Proposed (final) gives an exact two-term decomposition but no insight into the cross-encoder itself.
 \input{tables/efficiency}
-\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{figures/fig_tradeoff.pdf}
-\caption{Dev nDCG@10 against reranking latency per query (first-stage retrieval excluded; cross-encoders on a T4 GPU, LightGBM on CPU).}\label{fig:tradeoff}\end{figure}
 
 \section{The A3-v0 Iteration}
 \label{app:a3v0}
@@ -177,7 +172,6 @@ We therefore re-ran selection under the pre-registered protocol and report these
 All were re-scored from their saved runs with our evaluator; where their intermediate files are absent they are not regenerable locally.
 They are in the secondary Holm family and never called proposed.
 
-\FloatBarrier
 \section{Manual Error Categories}
 \label{app:manual}
 Both criteria were written and committed before inspection (commit \TaxonomyCommit{}).
@@ -196,7 +190,6 @@ Same-thread documents fill \ThreadTopTenDense{} (Dense-256) and \ThreadTopTenPro
 Removing them from the saved runs post hoc raises every system (Proposed (final) \ThreadSensPropReported{}~$\to$~\ThreadSensPropNoThread{}, Dense-256 \ThreadSensDenseReported{}~$\to$~\ThreadSensDenseNoThread{}) and leaves the order of systems unchanged.
 Explicit years are also too rare for surface features to answer the temporal side of these questions.
 
-\FloatBarrier
 \section{Additional Examples}
 \label{app:examples}
 \begingroup\raggedright
@@ -207,7 +200,6 @@ Explicit years are also too rare for surface features to answer the temporal sid
 \end{itemize}
 \endgroup
 
-\FloatBarrier
 \section{Deviations from the Original Plan}
 \label{app:deviations}
 The repository keeps a dated log of every deviation (\path{outputs/a3/phase0/DEVIATIONS.md}). The main entries cover

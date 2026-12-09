@@ -1,9 +1,6 @@
 \section{Comparison with Relevant Work}
 \label{sec:comparison}
 
-\Cref{tab:external} classifies every external number by comparability; the full discussion is in the appendix.
-
-The official RETECO BM25 baseline is directly comparable and scores \OfficialBMDevMacro{} on dev over our three domains, against \PropDev{} for Proposed (final).
-The two strongest A3-v0 systems share our split, but their selection was possibly informed by dev results; they are within \PropVsPriorSysDelta{} and \PropVsPriorFTBgeDelta{} of Proposed (final), and neither difference is significant (\cref{tab:secondary}).
-TEMPO \citep{tempo} uses all queries and the corpus before deduplication; Proposed (final) falls between its dense and reasoning-oriented retrievers, but we do not rank it against them, and BRIGHT, ReasonIR on BRIGHT, TimeQA and RECOR are not comparable.
-The interpolation itself costs \LatInterp{}\,ms per query on a CPU, and cross-encoder scoring dominates the cost (\cref{tab:efficiency,fig:tradeoff}).
+Of the external numbers (\cref{tab:external} in the appendix), only the official RETECO BM25 baseline is directly comparable: it scores \OfficialBMDevMacro{} on dev over our three domains.
+TEMPO \citep{tempo} uses all queries and the corpus before deduplication, so we do not rank against it; BRIGHT, ReasonIR, TimeQA and RECOR are not comparable.
+The interpolation costs \LatInterp{}\,ms per query on a CPU, mostly cross-encoder scoring (\cref{tab:efficiency,fig:tradeoff} in the appendix).
